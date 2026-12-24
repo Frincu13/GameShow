@@ -1,0 +1,325 @@
+const covers = {
+  "trivia": {
+    "tile": 0,
+    "title": "Vrei să fii milionar?",
+    "color": "#6512be",
+    "rules": "Fiecare echipă alege pe rând câte o întrebare de pe aceeași tablă. Aveți 10 întrebări de echipă. Stabiliți miza înainte de întrebare. Fiecare echipă poate folosi o dată 50/50, o dată publicul simulat și o dată un apel de 30 de secunde."
+  },
+  "guess-right-order": {
+    "tile": 1,
+    "title": "Ordinea corectă",
+    "color": "#0646c6",
+    "rules": "Așezați cinci sticle de culori diferite sus, în ordine aleatorie, și cinci jos. Ascundeți modelul de sus. Pe rând, echipele schimbă între ele două sticle de jos. Arbitrul anunță doar câte poziții coincid. La 5/5 primești un punct. Dacă ambele echipe reușesc în aceeași tură, primesc câte un punct."
+  },
+  "pretul-corect": {
+    "tile": 2,
+    "title": "Prețul corect",
+    "color": "#008879",
+    "rules": "Echipele aleg categoria pe rând. Adversarii desemnează un singur jucător înainte de dezvăluire. El estimează primul, apoi echipa care a ales se sfătuiește și răspunde. Câștigă estimarea cea mai apropiată. La egalitate, mizele se restituie."
+  },
+  "shot-fake": {
+    "tile": 6,
+    "title": "Shot Fake",
+    "color": "#007147",
+    "rules": "Ascundeți un pahar cu apă printre pahare goale, opace. Toți mimează că beau. Adversarii pariază și ghicesc cine a avut apă. Dacă ghicește, miza se multiplică după numărul adversarilor activi. Rolurile se inversează în fiecare rundă."
+  },
+  "curse-de-cai": {
+    "tile": 7,
+    "title": "Curse de cai",
+    "color": "#1461bd",
+    "rules": "Pariați pe unul sau mai mulți cai, apoi porniți cursa. Cărțile extrase decid avansul. Doar calul câștigător plătește de patru ori miza."
+  },
+  "cel-mai-bun-samsar": {
+    "tile": 4,
+    "title": "Cel mai bun samsar",
+    "color": "#c25105",
+    "rules": "Citiți profilul clientului. Fiecare echipă alege un samsar care caută o mașină reală. După alegerea celor două anunțuri descoperiți cele două surprize. Copiați cazul în ChatGPT pentru verdict și introduceți mediile din tabel."
+  },
+  "film-joc-franciza-fun-fact": {
+    "tile": 3,
+    "title": "Film sau joc?",
+    "color": "#ba075d",
+    "rules": "Priviți fotografia și indiciul. Ghiciți personajul, filmul, serialul sau jocul și curiozitatea. Gazda întoarce și punctează fiecare card separat. Curiozitatea valorează triplu. Două răspunsuri corecte câștigă pariul."
+  },
+  "beer-pong": {
+    "tile": 5,
+    "title": "Beer Pong",
+    "color": "#bb1425",
+    "rules": "Jucați la masă, apoi gazda înregistrează rezultatul. Echipa câștigătoare primește bonusul și câștigul din pariu."
+  }
+};
+const icon = (name) =>
+  `<i aria-hidden="true" style="--symbol:url(assets/${name}.svg)"></i>`;
+function gameCover(id) {
+  if (id === BOTTLES) return bottleArt();
+  const {tile:index, color} = covers[id];
+  return `<span class="art" style="--shade:${color};--x:${((index % 4) * 100) / 3}%;--y:${index < 4 ? 0 : 100}%"></span>`;
+}
+function lobby() {
+  const done = state.showUi.completedGameIds;
+  return `<div class="lobby-head">
+    <h1>Alege jocul<span>.</span> <small class="edition">Ediția 02</small></h1>
+    <div class="progress-label">${icon("flag")} ${done.length} / ${GAME_CONFIG.length} jucate</div>
+    <button class="random" data-random>${icon("shuffle")} Joc aleatoriu</button>
+    </div>
+    <div class="games">${GAME_CONFIG.map(({ id }, index) => {
+      const played = done.includes(id);
+      const paused =
+        state.showUi.paused?.[id] ||
+        (state.progress.currentGame === id &&
+          state.showUi.gameNightStarted &&
+          isGameLineupReady(id));
+      return `<button class="cover" data-show-select-game="${id}" style="--delay:${index * 32}ms">
+        ${gameCover(id)}
+        <span class="number">${played ? icon("check") + " Jucat" : paused ? "Continuă" : String(index + 1).padStart(2, "0")}</span>
+        <span class="caption">${covers[id].title}<small>Miză maximă ${getBetPercent(id)}%</small></span>
+        <span class="launch">${icon("play")}</span>
+      </button>`;
+    }).join("")}</div>
+    ${isGameNightComplete() ? '<button class="primary-btn" data-show-action="go-end-screen">Vezi premiile finale</button>' : ""}`;
+}
+function gameBrief(id) {
+  const {title, rules} = covers[id];
+  const count = ["teamA", "teamB"].map((key) => countActiveWithJoker(key));
+  return `<section class="brief">
+    <div class="poster">${gameCover(id)}</div>
+    <div><p class="kicker">${getGameRoundLimit(id)} runde &nbsp; / &nbsp; Miză maximă ${getBetPercent(id)}%</p>
+    <h1>${title}</h1><p>${rules}</p></div>
+    </section>
+    ${id === "trivia" ? triviaSelector() : ""}
+    ${id==="film-joc-franciza-fun-fact"?'<button class="secondary-btn" data-cinema-editor>Personalizează cardurile</button>':""}
+    <div class="ready">
+      <button class="secondary-btn" data-show-action="go-game-select">${icon("arrow-left")} Jocuri</button>
+      <button class="secondary-btn" data-show-action="go-roster-management">${icon("users")} Editează echipele</button>
+      <button class="primary-btn" data-show-action="confirm-lineup-start" ${hasAnyCurrentGameLineupMembers() && !(id === "trivia" && state.showUi.completedGameIds.includes(id)) ? "" : "disabled"}>${icon("play")} Începe runda ${state.progress.currentRound}</button>
+    </div>
+    <details class="lineup" ${count.includes(0) || document.querySelector(".lineup[open]") ? "open" : ""}>
+    <summary>${count.includes(0)?"Alege cel puțin un jucător în fiecare echipă · ":""}Jucători activi · ${count.join(" vs ")} &nbsp; · &nbsp; Modifică selecția</summary>
+    ${renderShowPlayerAssignmentBoard()}</details>`;
+}
+let soundEnabled = false;
+try {
+  soundEnabled = localStorage.getItem("studio-sound") === "on";
+} catch {}
+let audioContext;
+function updateSound() {
+  const button = document.querySelector("[data-sound]");
+  button.innerHTML = icon(soundEnabled ? "volume-2" : "volume-x");
+  button.setAttribute("aria-pressed", String(soundEnabled));
+}
+function chime(notes) {
+  if (!soundEnabled || !window.AudioContext) return;
+  audioContext ??= new AudioContext();
+  audioContext.resume();
+  notes.forEach((hz, index) => {
+    const tone = audioContext.createOscillator(),
+      gain = audioContext.createGain();
+    const start = audioContext.currentTime + index * 0.085;
+    tone.frequency.value = hz;
+    gain.gain.setValueAtTime(0.055, start);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.25);
+    tone.connect(gain).connect(audioContext.destination);
+    tone.start(start);
+    tone.stop(start + 0.26);
+  });
+}
+function studioScreen(screen) {
+  const shell = document.querySelector(".show-shell");
+  const lobbyOpen = ["game-select", "show-home"].includes(screen);
+  const step = screen === "live-round" ? getLiveRoundStep() : "";
+  if (shell.dataset.screen !== screen || shell.dataset.step !== step)
+    window.scrollTo(0, 0);
+  shell.dataset.step = step;
+  shell.dataset.screen = screen;
+  shell.classList.toggle("lobby", lobbyOpen);
+  document.querySelectorAll(".tabs button").forEach((button) => {
+    button.setAttribute(
+      "aria-current",
+      String(
+        button.dataset.showScreenTarget ===
+          (lobbyOpen ? "game-select" : screen),
+      ),
+    );
+  });
+  document.querySelector("#showScreenTitle").textContent =
+    {
+      "roster-management": "Echipe și jucători",
+      leaderboard: "Clasament",
+      "reveal-result": "Rezultatul rundei",
+      "end-of-game": "Final de joc",
+      "end-screen": "Premiile serii",
+    }[screen] || "";
+}
+function setupStudio() {
+  updateSound();
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    if (button.matches("[data-download]")) exportSaveData();
+    if (button.matches("[data-upload]")) {
+      elements.importSaveFileInput.value = "";
+      elements.importSaveFileInput.click();
+    }
+    if (button.matches("[data-pause]")) {
+      if (isCurseRaceRunning()) return studioNotice("Așteaptă finalul cursei.");
+      setShowScreen("game-select");
+    }
+    if (button.matches("[data-full]")) toggleFullscreenMode();
+    if (button.matches("[data-sound]")) {
+      soundEnabled = !soundEnabled;
+      try {
+        localStorage.setItem("studio-sound", soundEnabled ? "on" : "off");
+      } catch {}
+      updateSound();
+    }
+    if (button.matches("[data-random]")) {
+      const games = GAME_ORDER.filter(
+        (id) => !state.showUi.completedGameIds.includes(id),
+      );
+      if(!games.length)return setShowScreen("end-screen");
+      const pool = games;
+      document
+        .querySelector(
+          `[data-show-select-game="${pool[Math.floor(Math.random() * pool.length)]}"]`,
+        )
+        .click();
+      return;
+    }
+    chime(button.matches(".primary-btn,.cover") ? [440, 659, 880] : [550]);
+  });
+}
+
+let noticeTimeout;
+function studioNotice(message) {
+  const notice = document.querySelector(".notice");
+  notice.textContent = message;
+  notice.hidden = false;
+  clearTimeout(noticeTimeout);
+  noticeTimeout = setTimeout(() => (notice.hidden = true), 4200);
+}
+
+// Preserve the step as well as the round number when switching games.
+function selectStudioGame(id) {
+  const current = state.progress.currentGame;
+  if (current === id) return;
+  const paused = (state.showUi.paused ??= {});
+  if (
+    state.showUi.gameNightStarted &&
+    !state.showUi.completedGameIds.includes(current)
+  ) {
+    paused[current] = {
+      round: state.progress.currentRound,
+      step: getLiveRoundStep(current),
+      locked: state.roundSelection.locked,
+      answerLocked: state.showUi.answerLocked,
+    };
+  }
+  const saved = paused[id];
+  if (isManualMatchGame(id)) state.manualMatch.selectedGame = id;
+  switchRoundContext(id, saved?.round || 1);
+  if (saved) {
+    state.showUi.liveRoundStep = saved.step;
+    state.showUi.answerLocked = saved.answerLocked;
+    state.roundSelection.locked = saved.locked;
+    delete paused[id];
+  }
+  renderAll();
+}
+
+// A change event can fire between pointerdown and click. Keep the next
+// control mounted while updating the text and amounts on the same form.
+let changingField = false;
+function updateStudioContent(root, html) {
+  if (changingField) {
+    const template = document.createElement("template");
+    template.innerHTML = html;
+    const before = root.querySelectorAll("*");
+    const after = template.content.querySelectorAll("*");
+    if (
+      before.length === after.length &&
+      [...before].every((el, i) => el.tagName === after[i].tagName)
+    ) {
+      before.forEach((el, i) => {
+        const next = after[i];
+        if (el.matches("input,select")) el.value = next.value;
+        if (!el.childElementCount && el.textContent !== next.textContent)
+          el.textContent = next.textContent;
+        if (el.matches("button")) el.disabled = next.disabled;
+      });
+      return;
+    }
+  }
+  root.innerHTML = html;
+  if (
+    root.querySelector(
+      '[data-show-action="next-round"],[data-show-action="finish-game-return"]',
+    )
+  ) {
+    root
+      .querySelectorAll(".show-stage-result-card :is(input,select,button)")
+      .forEach((el) => (el.disabled = true));
+  }
+  root.querySelectorAll("input,select").forEach((field) => {
+    const label =
+      field.parentElement.querySelector("h3,.show-info-label")?.textContent ||
+      field.placeholder;
+    if (label) field.setAttribute("aria-label", label);
+  });
+}
+
+function maskClue(text = "") {
+  return text.replace(/\p{L}+/gu, (word) =>
+    word.replace(/[aeiouăâî]/giu, (letter, index) => (index ? "•" : letter)),
+  );
+}
+
+function triviaInProgress() {
+  return !state.showUi.completedGameIds.includes("trivia") &&
+    (getLiveRoundStep("trivia") !== "topic-select" ||
+     Object.values(state.trivia.rounds).some(round => round.resultChecked));
+}
+
+function triviaSelector() {
+  const locked = triviaInProgress();
+  const finished = state.showUi.completedGameIds.includes("trivia");
+  const hint = finished ? "Alege o altă tablă. Bugetele se păstrează." :
+    locked ? "Continuă tabla începută." : "Alege o tablă înainte de prima întrebare.";
+  return `<section class="variants">
+    <strong>${hint}</strong>
+    <div>${triviaBoards.map((_,index)=>{
+      const id=index+1;
+      const used=state.trivia.completedVariants.includes(id);
+      return `<button class="secondary-btn" data-trivia-variant="${id}" aria-pressed="${id===state.trivia.variant && !finished}" ${locked||used?"disabled":""}>
+        ${used?"✓ ":""}Varianta ${id}</button>`;
+    }).join("")}</div>
+  </section>`;
+}
+
+function selectTriviaVariant(id) {
+  if (state.progress.currentGame !== "trivia" || ![1,2,3].includes(id) ||
+      triviaInProgress() || state.trivia.completedVariants.includes(id)) return;
+  state.trivia.variant=id;
+  state.trivia.categories=makeTriviaBoard(id);
+  state.trivia.rounds={};
+  state.trivia.turnTeamKey="teamA";
+  state.showUi.completedGameIds=state.showUi.completedGameIds.filter(game=>game!=="trivia");
+  state.showUi.triviaPage=0;
+  state.roundSelection.locked=false;
+  switchRoundContext("trivia",1);
+  renderAll();
+  saveState("Varianta "+id);
+}
+
+function triviaGrid(round) {
+  const used=new Set(round.usedCategoryIds);
+  return `<div class="show-trivia-topic-grid trivia-board">
+    ${state.trivia.categories.map((card,index)=>{
+      const played=used.has(card.id);
+      const selected=!played && round.selectedCategoryId===card.id;
+      return `<button type="button" class="show-trivia-topic-tile ${selected?"is-selected":""}" data-show-trivia-topic="${escapeHtml(card.id)}" ${played?"disabled":""}>
+        <small>${played?"✓ Jucată":String(index+1).padStart(2,"0")}</small>
+        <span class="show-trivia-topic-title">${escapeHtml(card.title)}</span>
+      </button>`;
+    }).join("")}
+  </div>`;
+}

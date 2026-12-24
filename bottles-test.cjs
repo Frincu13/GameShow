@@ -1,0 +1,47 @@
+const {chromium}=require("playwright");
+const {pathToFileURL}=require("node:url");
+const assert=require("node:assert/strict");
+(async()=>{
+  const browser=await chromium.launch();
+  try{
+    const page=await browser.newPage({viewport:{width:375,height:812}, reducedMotion:"reduce"});
+    const errors=[];
+    page.on("pageerror",error=>errors.push(error.message));
+    page.setDefaultTimeout(2500);
+    await page.goto(pathToFileURL(__dirname+"/index.html").href);
+    const click=selector=>page.locator(selector).click();
+    const next=()=>click("footer .primary-btn");
+    const enter=value=>click('[data-bottle="'+value+'"]');
+    const score=()=>page.evaluate(()=>["teamA","teamB"].map(key=>state.teams[key].score));
+    await click('[data-show-select-game="guess-right-order"]');
+    await click(".ready .primary-btn");
+    await next();
+    await enter(0);
+    await enter(1);
+    await enter(5);
+    await page.reload();
+    assert.match(await page.locator('.bottles h2').textContent(),/poate egala/);
+    await enter(3);
+    await enter("undo");
+    await enter(5);
+    assert.deepEqual(await score(),[0,0]);
+    await next();
+    assert.deepEqual(await score(),[1,1]);
+    assert.deepEqual(await page.evaluate(()=>[state.teams.teamA.money,state.teams.teamB.money]),[1000,1000]);
+    await next();
+    await enter("first");
+    await enter(2);
+    await enter(5);
+    await next();
+    assert.deepEqual(await score(),[2,1]);
+    await next();
+    await enter("first");
+    await enter(5);
+    await enter(3);
+    await next();
+    assert.deepEqual(await score(),[2,2]);
+    assert.deepEqual(await page.evaluate(()=>[bottleScore("teamA"),bottleScore("teamB")]),[2,2]);
+    assert.deepEqual(errors,[]);
+    console.log("Bottle referee OK");
+  }finally{await browser.close()}
+})();

@@ -1,0 +1,80 @@
+const {chromium}=require("playwright");
+const {pathToFileURL}=require("node:url");
+const assert=require("node:assert/strict");
+(async()=>{
+  const browser=await chromium.launch();
+  const url=pathToFileURL(__dirname+"/index.html").href;
+  const errors=[];
+  try {
+    async function check(id,test,prepare){
+      const p=await browser.newPage({viewport:{width:1366,height:768}});
+      p.setDefaultTimeout(3000);
+      p.on("pageerror",e=>errors.push(e.message));
+      await p.route(/^https?:/,route=>route.abort());
+      await p.goto(url);
+      const click=s=>p.locator(s).first().click();
+      const next=()=>click("footer .primary-btn");
+      const cash=()=>p.evaluate(()=>[state.teams.teamA.money,state.teams.teamB.money]);
+      await click("[data-show-select-game="+id+"]");
+      if(prepare)await prepare(p,click);
+      await click(".ready .primary-btn");
+      await test(p,click,next,cash);
+      const before=await cash();
+      await p.reload();
+      assert.deepEqual(await cash(),before);
+      assert.deepEqual(errors,[]);
+      console.log(id,before);
+      await p.close();
+    }
+    await check("trivia",async(p,click,next,cash)=>{
+      await p.evaluate(()=>{state.teams.teamA.money=20;renderAll()});
+      await click("[data-show-trivia-topic]");await next();
+      const key=await p.evaluate(()=>getTriviaCorrectOptionIndex(state.trivia.categories[0]));
+      await click('[data-show-trivia-option="'+key+'"]');await next();
+      assert.deepEqual(await cash(),[70,1000]);
+    });
+    await check("shot-fake",async(p,click,next,cash)=>{
+      assert.equal(await p.locator('[data-show-participant-toggle][data-team="teamA"]').count(),4);
+      await click('[data-show-participant-toggle][data-team="teamA"]');await p.reload();
+      await p.fill("[data-show-shot-sidebet-amount]","30");
+      await next();await next();
+      await click("[data-show-manual-winner=teamB]");
+      await p.selectOption("[data-show-shot-sidebet-winner]","teamA");await next();
+      assert.deepEqual(await cash(),[1030,1370]);
+      assert(await p.isDisabled("[data-show-manual-winner=teamB]"));
+    },async(p,click)=>{
+      await click(".lineup summary");
+      await click('[data-player-id="teamA-p1"][data-target-lane="out"]');
+    });
+    await check("beer-pong",async(p,click,next,cash)=>{
+      await p.fill("[data-show-manual-bet-teama]","200");
+      await next();await next();await click("[data-show-manual-winner=teamB]");await next();
+      assert.deepEqual(await cash(),[800,1200]);
+      await p.reload();
+      assert((await p.innerText(".show-stage-result-card")).includes("-$200"));
+    });
+    await check("film-joc-franciza-fun-fact",async(p,click,next,cash)=>{
+      await click("[data-show-film-topic]");await next();
+      await p.fill("#showFilmBetFlow","150");await next();
+      await next();assert.deepEqual(await cash(),[1000,1000]);
+      for(const key of ["character","franchise","funFact"])await click('[data-show-film-outcome="'+key+':wrong"]');
+      await next();await p.reload();
+      assert.deepEqual(await cash(),[850,1000]);
+      assert((await p.innerText(".show-stage-result-card")).includes("-$150"));
+    });
+    await check("curse-de-cai",async(p,click,next,cash)=>{
+      await next();
+      await p.locator("[data-show-curse-bet]").first().fill("100");
+      await next();await click("[data-show-action=curse-reset]");
+      assert.equal(await p.locator("[data-show-curse-bet]").first().inputValue(),"0");
+      await p.locator("[data-show-curse-bet]").first().fill("100");await next();
+      await next();await p.waitForFunction(()=>getOrCreateCurseRoundState().cardHistory.length>0);
+      await p.reload();
+      assert(await p.evaluate(()=>getOrCreateCurseRoundState().cardHistory.length>0));
+      await next();await p.waitForSelector(".champion",{timeout:65000});
+      const won=await p.evaluate(()=>getOrCreateCurseRoundState().winnerHorseId===state.curseRace.horses[0].id);
+      await next();await next();
+      assert.deepEqual(await cash(),[won?1300:900,1000]);
+    });
+  }finally{await browser.close()}
+})().catch(err=>{console.error(err);process.exitCode=1});

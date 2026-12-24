@@ -1,5 +1,5 @@
-const STORAGE_KEY = "gameshow-host-dashboard-v3";
-const LEGACY_STORAGE_KEYS = ["gameshow-host-dashboard-v2", "gameshow-host-dashboard-v1"];
+const STORAGE_KEY = "gameshow-edition-2";
+const LEGACY_STORAGE_KEYS = [];
 const TEAM_START_MONEY = 1000;
 const MAX_ACTIVE_PER_TEAM = 9999;
 const BET_ROUNDING_STEP = 10;
@@ -8,7 +8,7 @@ const RESULT_UNDO_LIMIT = 30;
 const SAVE_EXPORT_FORMAT_VERSION = 1;
 const CURSE_RACE_TICK_MS = 520;
 const CURSE_RACE_FINISH_REVEAL_DELAY_MS = 1500;
-const TRIVIA_TOPICS_PER_PAGE = 18;
+const TRIVIA_TOPICS_PER_PAGE = 20;
 
 const SECTION_IDS = [
   "home",
@@ -38,19 +38,19 @@ const SHOW_SCREEN_IDS = [
 ];
 
 const GAME_CONFIG = [
-  { id: "trivia", label: "Trivia de grup", section: "trivia", maxBetPercent: 10 },
-  { id: "guess-right-order", label: "Guess the Right Order", section: "manual-match", maxBetPercent: 10 },
-  { id: "pretul-corect", label: "Pretul corect", section: "pretul-corect", maxBetPercent: 15 },
+  { id: "trivia", label: "Vrei să fii milionar?", section: "trivia", maxBetPercent: 10 },
+  { id: "guess-right-order", label: "Ordinea corectă", section: "manual-match", maxBetPercent: 10 },
+  { id: "pretul-corect", label: "Prețul corect", section: "pretul-corect", maxBetPercent: 15 },
+  { id: "shot-fake", label: "Shot Fake", section: "manual-match", maxBetPercent: 25 },
+  { id: "curse-de-cai", label: "Curse de cai", section: "curse-de-cai", maxBetPercent: 30 },
+  { id: "cel-mai-bun-samsar", label: "Cel mai bun samsar", section: "cel-mai-bun-samsar", maxBetPercent: 20 },
   {
     id: "film-joc-franciza-fun-fact",
-    label: "Film / Joc / Franciza / Fun Fact",
+    label: "Film sau joc?",
     section: "film-joc-franciza",
     maxBetPercent: 15
   },
-  { id: "cel-mai-bun-samsar", label: "Cel mai bun samsar", section: "cel-mai-bun-samsar", maxBetPercent: 20 },
-  { id: "beer-pong", label: "Beer Pong", section: "manual-match", maxBetPercent: 20 },
-  { id: "shot-fake", label: "Shot Fake", section: "manual-match", maxBetPercent: 25 },
-  { id: "curse-de-cai", label: "Curse de cai", section: "curse-de-cai", maxBetPercent: 30 }
+  { id: "beer-pong", label: "Beer Pong", section: "manual-match", maxBetPercent: 20 }
 ];
 
 const GAME_ORDER = GAME_CONFIG.map((game) => game.id);
@@ -65,7 +65,7 @@ const STANDARD_FIXED_BONUS_BY_GAME = {
   "curse-de-cai": 0
 };
 const GAME_ROUND_LIMITS = {
-  trivia: 18,
+  trivia: TRIVIA_TOPICS_PER_PAGE,
   "guess-right-order": 3,
   "pretul-corect": 12,
   "film-joc-franciza-fun-fact": 12,
@@ -129,9 +129,16 @@ const GAME_FLOW_DEFINITIONS = {
       },
       {
         id: "product-reveal",
-        label: "Product + Guesses",
-        description: "Show product image and enter both guesses on the same stage.",
-        visible: ["product image", "both guesses", "hidden real price source"],
+        label: "Estimarea individuală",
+        description: "Răspunde reprezentantul adversarilor.",
+        visible: ["product image", "solo guess"],
+        actions: ["lock first guess"]
+      },
+      {
+        id: "answer-entry",
+        label: "Estimarea echipei",
+        description: "Echipa care a ales categoria răspunde a doua.",
+        visible: ["product image", "first estimate"],
         actions: ["auto winner + payout"]
       },
       {
@@ -344,752 +351,9 @@ const GAME_FLOW_DEFINITIONS = {
   }
 };
 const DEFAULT_RESULT_SUMMARY = "Niciun rezultat aplicat inca.";
-const DEFAULT_TRIVIA_CATEGORIES = [
-  {
-    id: "0",
-    title: "Chimie & skincare",
-    question: "Ce ingredient activ este cunoscut pentru exfoliere chimica si este des folosit in produse anti-acnee?",
-    options: ["Ceramide", "Acid salicilic", "Squalane", "Niacinamida"],
-    correctAnswerIndex: 1,
-    answer: "Acid salicilic"
-  },
-  {
-    id: "1",
-    title: "Arta & curente",
-    question: "Care dintre urmatoarele caracterizeaza cel mai bine stilul baroc?",
-    options: [
-      "Dramatism, ornament bogat si contrast puternic",
-      "Linii simple si decor minim",
-      "Forme industriale si beton aparent",
-      "Simetrie rigida fara decoratiuni"
-    ],
-    correctAnswerIndex: 0,
-    answer: "Dramatism, ornament bogat si contrast puternic"
-  },
-  {
-    id: "2",
-    title: "Sah",
-    question: "Cum se numeste situatia in care este randul tau sa muti, dar orice mutare legala iti inrautateste pozitia?",
-    options: ["Pat", "Remiza prin repetare", "Mat", "Zugzwang"],
-    correctAnswerIndex: 3,
-    answer: "Zugzwang"
-  },
-  {
-    id: "3",
-    title: "Medicina & dinti",
-    question: "Care este stratul cel mai dur din corpul uman?",
-    options: ["Dentina", "Osul cortical", "Cementul dentar", "Smaltul dentar"],
-    correctAnswerIndex: 3,
-    answer: "Smaltul dentar"
-  },
-  {
-    id: "4",
-    title: "Catan",
-    question: "In varianta clasica de Catan, cate orase are la dispozitie fiecare jucator in culoarea sa?",
-    options: ["4", "3", "5", "6"],
-    correctAnswerIndex: 0,
-    answer: "4"
-  },
-  {
-    id: "5",
-    title: "Animatie",
-    question: "In Frozen, cum se numeste renul lui Kristoff?",
-    options: ["Olaf", "Hans", "Pabbie", "Sven"],
-    correctAnswerIndex: 3,
-    answer: "Sven"
-  },
-  {
-    id: "6",
-    title: "Al Doilea Razboi Mondial",
-    question: "Cum se numea planul german pentru invadarea Uniunii Sovietice in 1941?",
-    options: ["Operatiunea Torch", "Operatiunea Overlord", "Operatiunea Barbarossa", "Operatiunea Market Garden"],
-    correctAnswerIndex: 2,
-    answer: "Operatiunea Barbarossa"
-  },
-  {
-    id: "7",
-    title: "Europa & giganti",
-    question: "Ce echipa i-a invins in UEFA Champions League de 10 ori pe Barcelona si de 11 ori pe Real Madrid?",
-    options: ["Liverpool", "AC Milan", "Bayern Munchen", "Juventus"],
-    correctAnswerIndex: 2,
-    answer: "Bayern Munchen"
-  },
-  {
-    id: "8",
-    title: "Franta 2016",
-    question: "Cine a invins Franta in finala EURO 2016?",
-    options: ["Italia", "Portugalia", "Germania", "Spania"],
-    correctAnswerIndex: 1,
-    answer: "Portugalia"
-  },
-  {
-    id: "9",
-    title: "Motoare & BMW",
-    question: "BMW B58 este cunoscut in principal ca fiind ce tip de motor?",
-    options: [
-      "L4 turbo de 2.0 litri",
-      "V6 biturbo de 3.0 litri",
-      "L6 turbo de 3.0 litri",
-      "V8 aspirat de 4.0 litri"
-    ],
-    correctAnswerIndex: 2,
-    answer: "L6 turbo de 3.0 litri"
-  },
-  {
-    id: "10",
-    title: "F1 & citate",
-    question: "Cine a spus despre Max Verstappen ca este \"clar unul dintre cei mai mari din toate timpurile\"?",
-    options: ["Fernando Alonso", "Sebastian Vettel", "Adrian Newey", "Helmut Marko"],
-    correctAnswerIndex: 2,
-    answer: "Adrian Newey"
-  },
-  {
-    id: "11",
-    title: "Romania & cultura",
-    question: "In ce an a fost publicat pentru prima data romanul \"Maitreyi\" de Mircea Eliade?",
-    options: ["1933", "1928", "1940", "1956"],
-    correctAnswerIndex: 0,
-    answer: "1933"
-  },
-  {
-    id: "12",
-    title: "Vedete & replici",
-    question: "La ce persoana face referire citatul: \"Cand spui <<...>>, spui o personalitate\"?",
-    options: ["Sanziana Buruiana", "Andreea Tonciu", "Daniela Crudu", "Ana Maria Prodan"],
-    correctAnswerIndex: 1,
-    answer: "Andreea Tonciu"
-  },
-  {
-    id: "13",
-    title: "Pictura & muzee",
-    question: "In ce muzeu se afla astazi celebra lucrare \"Noaptea instelata\" de Vincent van Gogh?",
-    options: ["Louvre, Paris", "Van Gogh Museum, Amsterdam", "MoMA, New York", "Tate Modern, Londra"],
-    correctAnswerIndex: 2,
-    answer: "MoMA, New York"
-  },
-  {
-    id: "14",
-    title: "Business",
-    question:
-      "Cum se numeste strategia prin care un produs este lansat la pret mare, apoi pretul este redus treptat pentru a atrage si alte segmente de clienti?",
-    options: ["Cross-selling", "Bundling", "Penetrare de piata", "Skimming"],
-    correctAnswerIndex: 3,
-    answer: "Skimming"
-  },
-  {
-    id: "15",
-    title: "F1 piloti",
-    question: "La ce echipa a debutat Max Verstappen in Formula 1?",
-    options: ["Toro Rosso", "Red Bull", "Ferrari", "Renault"],
-    correctAnswerIndex: 0,
-    answer: "Toro Rosso"
-  },
-  {
-    id: "16",
-    title: "Sasii din Transilvania",
-    question:
-      "Cum se numea decretul din 1224 prin care sasii din Transilvania au primit privilegii importante din partea coroanei maghiare?",
-    options: ["Unio Trium Nationum", "Andreanum", "Diploma Leopoldinum", "Bula de Aur"],
-    correctAnswerIndex: 1,
-    answer: "Andreanum"
-  },
-  {
-    id: "17",
-    title: "Lumina & atmosfera",
-    question: "Ce schimbare face de obicei o camera sa para mai plata si fara atmosfera?",
-    options: [
-      "Mai multe surse de lumina, pe zone diferite",
-      "Lumina de accent pe texturi si colturi",
-      "Layered lighting cu intensitati diferite",
-      "O singura lumina centrala foarte puternica"
-    ],
-    correctAnswerIndex: 3,
-    answer: "O singura lumina centrala foarte puternica"
-  },
-  {
-    id: "19",
-    title: "Skincare activi",
-    question: "Ce ingredient este cunoscut in special pentru efectul de calmare si reparare a barierei pielii?",
-    options: ["Niacinamide", "Retinol", "Benzoyl peroxide", "AHA"],
-    correctAnswerIndex: 0,
-    answer: "Niacinamide"
-  },
-  {
-    id: "20",
-    title: "Chimie de baza",
-    question: "Care dintre urmatoarele este simbolul chimic al sodiului?",
-    options: ["So", "Sd", "Na", "S"],
-    correctAnswerIndex: 2,
-    answer: "Na"
-  },
-  {
-    id: "21",
-    title: "Arhitectura & stiluri",
-    question: "Ce stil este asociat frecvent cu arcade ascutite, vitralii mari si catedrale inalte?",
-    options: ["Baroc", "Gotic", "Rococo", "Brutalist"],
-    correctAnswerIndex: 1,
-    answer: "Gotic"
-  },
-  {
-    id: "22",
-    title: "Pictura celebra",
-    question: "Cine a pictat lucrarea \"Guernica\"?",
-    options: ["Salvador Dali", "Francisco Goya", "Pablo Picasso", "Diego Velazquez"],
-    correctAnswerIndex: 2,
-    answer: "Pablo Picasso"
-  },
-  {
-    id: "23",
-    title: "Sah tactic",
-    question: "Cum se numeste situatia in care o piesa ataca simultan doua tinte importante?",
-    options: ["Pin", "Fork", "Skewer", "Gambit"],
-    correctAnswerIndex: 1,
-    answer: "Fork"
-  },
-  {
-    id: "24",
-    title: "Sah campioni",
-    question: "Cine a devenit campion mondial de sah in 2013, invingandu-l pe Viswanathan Anand?",
-    options: ["Fabiano Caruana", "Magnus Carlsen", "Hikaru Nakamura", "Ding Liren"],
-    correctAnswerIndex: 1,
-    answer: "Magnus Carlsen"
-  },
-  {
-    id: "25",
-    title: "Stomatologie",
-    question: "Cum se numeste procedura prin care se indeparteaza nervul din interiorul dintelui?",
-    options: ["Detartraj", "Obturatie", "Tratament endodontic", "Albire"],
-    correctAnswerIndex: 2,
-    answer: "Tratament endodontic"
-  },
-  {
-    id: "26",
-    title: "Medicina generala",
-    question: "Care este organul principal responsabil pentru filtrarea sangelui si producerea urinei?",
-    options: ["Ficatul", "Pancreasul", "Rinichiul", "Plamanul"],
-    correctAnswerIndex: 2,
-    answer: "Rinichiul"
-  },
-  {
-    id: "27",
-    title: "Catan avansat",
-    question: "In Catan, cate puncte valoreaza in mod normal o asezare?",
-    options: ["1", "2", "3", "0"],
-    correctAnswerIndex: 0,
-    answer: "1"
-  },
-  {
-    id: "28",
-    title: "Board games",
-    question: "In Ticket to Ride, scopul principal este sa conectezi ce?",
-    options: ["Insule", "Orase", "Aeroporturi", "Porturi"],
-    correctAnswerIndex: 1,
-    answer: "Orase"
-  },
-  {
-    id: "29",
-    title: "Disney",
-    question: "Cum se numeste pestele-clovn din Finding Nemo?",
-    options: ["Marlin", "Dory", "Gill", "Bruce"],
-    correctAnswerIndex: 0,
-    answer: "Marlin"
-  },
-  {
-    id: "30",
-    title: "Copii & personaje",
-    question: "Cum se numeste porcusorul din serialul animat pentru copii care are un frate pe nume George?",
-    options: ["Masha", "Peppa", "Bluey", "Dora"],
-    correctAnswerIndex: 1,
-    answer: "Peppa"
-  },
-  {
-    id: "31",
-    title: "WWII fronturi",
-    question: "Debarcarea din Normandia este cunoscuta si sub numele de:",
-    options: ["D-Day", "VE Day", "VJ Day", "Battle of Britain"],
-    correctAnswerIndex: 0,
-    answer: "D-Day"
-  },
-  {
-    id: "32",
-    title: "WWII lideri",
-    question: "Cine era prim-ministrul Marii Britanii in cea mai mare parte a celui de-Al Doilea Razboi Mondial?",
-    options: ["Neville Chamberlain", "Winston Churchill", "Clement Attlee", "Edward Heath"],
-    correctAnswerIndex: 1,
-    answer: "Winston Churchill"
-  },
-  {
-    id: "33",
-    title: "Fotbal competitii",
-    question: "Ce echipa nationala a castigat Cupa Mondiala din 2018?",
-    options: ["Croatia", "Franta", "Germania", "Argentina"],
-    correctAnswerIndex: 1,
-    answer: "Franta"
-  },
-  {
-    id: "34",
-    title: "Fotbal cluburi",
-    question: "Pe ce stadion joaca FC Barcelona meciurile de acasa, traditional?",
-    options: ["Santiago Bernabeu", "Camp Nou", "Metropolitano", "Mestalla"],
-    correctAnswerIndex: 1,
-    answer: "Camp Nou"
-  },
-  {
-    id: "35",
-    title: "EURO 2016",
-    question: "Cine a marcat golul victoriei Portugaliei in finala EURO 2016?",
-    options: ["Cristiano Ronaldo", "Nani", "Eder", "Joao Mario"],
-    correctAnswerIndex: 2,
-    answer: "Eder"
-  },
-  {
-    id: "36",
-    title: "Franta & legende",
-    question: "Cine purta tricoul cu numarul 7 pentru Franta la EURO 2016?",
-    options: ["Griezmann", "Payet", "Pogba", "Giroud"],
-    correctAnswerIndex: 0,
-    answer: "Griezmann"
-  },
-  {
-    id: "37",
-    title: "Motoare BMW",
-    question: "BMW B58 este succesorul direct al carui motor celebru?",
-    options: ["S55", "N54/N55 family", "B48", "M54"],
-    correctAnswerIndex: 1,
-    answer: "N54/N55 family"
-  },
-  {
-    id: "38",
-    title: "Masini & tractiune",
-    question: "Ce configuratie ofera, in general, cea mai buna distributie a puterii catre toate cele 4 roti?",
-    options: ["FWD", "RWD", "AWD", "2WD"],
-    correctAnswerIndex: 2,
-    answer: "AWD"
-  },
-  {
-    id: "39",
-    title: "Supercar tech",
-    question: "Ce inseamna, in mod obisnuit, abrevierea ABS la o masina?",
-    options: ["Automatic Balance System", "Anti-lock Braking System", "Active Brake Suspension", "Advanced Body Stability"],
-    correctAnswerIndex: 1,
-    answer: "Anti-lock Braking System"
-  },
-  {
-    id: "40",
-    title: "F1 2020+",
-    question: "In ce an a debutat regulamentul de monoposturi F1 cu efect de sol in era moderna recenta?",
-    options: ["2020", "2021", "2022", "2023"],
-    correctAnswerIndex: 2,
-    answer: "2022"
-  },
-  {
-    id: "41",
-    title: "F1 echipe",
-    question: "Ce echipa folosea numele AlphaTauri inainte de a fi redenumita astfel?",
-    options: ["Toro Rosso", "Sauber", "Force India", "Williams"],
-    correctAnswerIndex: 0,
-    answer: "Toro Rosso"
-  },
-  {
-    id: "42",
-    title: "Max quotes",
-    question:
-      "Cine a spus despre Verstappen, in esenta, ca este \"cel mai bun de pe grila si foarte greu de invins cand are masina potrivita\"?",
-    options: ["Fernando Alonso", "George Russell", "Zak Brown", "Jacques Villeneuve"],
-    correctAnswerIndex: 0,
-    answer: "Fernando Alonso"
-  },
-  {
-    id: "43",
-    title: "Design interior",
-    question: "Ce stil de design interior pune accent pe materiale brute, metal, beton si look urban?",
-    options: ["Scandinav", "Industrial", "Art Deco", "Coastal"],
-    correctAnswerIndex: 1,
-    answer: "Industrial"
-  },
-  {
-    id: "44",
-    title: "Design & culori",
-    question: "Cum se numesc culorile precum bej, grej, crem si alb cald, folosite frecvent ca baza in interioare?",
-    options: ["Neon", "Primare", "Neutre", "Complementare"],
-    correctAnswerIndex: 2,
-    answer: "Neutre"
-  },
-  {
-    id: "45",
-    title: "Business termeni",
-    question: "Cum se numeste profitul ramas dupa ce din venituri se scad toate cheltuielile?",
-    options: ["Cashflow", "Marja bruta", "Profit net", "Break-even"],
-    correctAnswerIndex: 2,
-    answer: "Profit net"
-  },
-  {
-    id: "46",
-    title: "Marketing",
-    question: "Cum se numeste procesul prin care o companie construieste imaginea si identitatea unui produs sau brand?",
-    options: ["Outsourcing", "Branding", "Forecasting", "Auditing"],
-    correctAnswerIndex: 1,
-    answer: "Branding"
-  },
-  {
-    id: "47",
-    title: "Literatura romana",
-    question: "Cine a scris romanul \"Morometii\"?",
-    options: ["Marin Preda", "Mihail Sadoveanu", "Liviu Rebreanu", "George Calinescu"],
-    correctAnswerIndex: 0,
-    answer: "Marin Preda"
-  },
-  {
-    id: "48",
-    title: "Mircea Eliade",
-    question: "Cum se numeste nuvela lui Mircea Eliade cu personajul Gavrilescu?",
-    options: ["La tiganci", "Domnisoara Christina", "Maitreyi", "Nunta in cer"],
-    correctAnswerIndex: 0,
-    answer: "La tiganci"
-  },
-  {
-    id: "49",
-    title: "Istoria Romaniei",
-    question: "Cum se numea spatiul locuit de geto-daci in Antichitate, in linii mari?",
-    options: ["Iliria", "Dacia", "Moesia", "Pannonia"],
-    correctAnswerIndex: 1,
-    answer: "Dacia"
-  },
-  {
-    id: "50",
-    title: "Arhitectura veche",
-    question: "Stilul brancovenesc este asociat cel mai mult cu ce spatiu cultural?",
-    options: ["Transilvania medievala", "Tara Romaneasca", "Moldova fanariota", "Dobrogea otomana"],
-    correctAnswerIndex: 1,
-    answer: "Tara Romaneasca"
-  },
-  {
-    id: "51",
-    title: "Vedete Romania",
-    question:
-      "Cine a fost cunoscuta in tabloide si reality TV pentru replici memorabile si aparitii foarte extravagante, fiind des asociata cu perioada 'wow monden' de la TV?",
-    options: ["Andreea Tonciu", "Andreea Esca", "Irina Rimes", "Andreea Marin"],
-    correctAnswerIndex: 0,
-    answer: "Andreea Tonciu"
-  },
-  {
-    id: "52",
-    title: "Replici mondene",
-    question:
-      "Cine este vedeta cunoscuta pentru imaginea de 'bomba sexy' si aparitiile frecvente in presa tabloida, asociata adesea cu replici amuzante si viata mondena intensa?",
-    options: ["Daniela Crudu", "Monica Birladeanu", "Teo Trandafir", "Andra"],
-    correctAnswerIndex: 0,
-    answer: "Daniela Crudu"
-  },
-  {
-    id: "53",
-    title: "Romania orase",
-    question: "In ce oras se afla Palatul Culturii, cladire emblematica a Moldovei?",
-    options: ["Bacau", "Suceava", "Iasi", "Piatra Neamt"],
-    correctAnswerIndex: 2,
-    answer: "Iasi"
-  },
-  {
-    id: "54",
-    title: "Geografie generala",
-    question: "Care este cel mai mare continent ca suprafata?",
-    options: ["Africa", "Asia", "Europa", "America de Sud"],
-    correctAnswerIndex: 1,
-    answer: "Asia"
-  },
-  {
-    id: "55",
-    title: "Capitale",
-    question: "Care este capitala Canadei?",
-    options: ["Toronto", "Vancouver", "Ottawa", "Montreal"],
-    correctAnswerIndex: 2,
-    answer: "Ottawa"
-  },
-  {
-    id: "56",
-    title: "Seriale",
-    question: "Cum se numeste familia principala din serialul Succession?",
-    options: ["Logan", "Roy", "Pierce", "Murdock"],
-    correctAnswerIndex: 1,
-    answer: "Roy"
-  },
-  {
-    id: "57",
-    title: "Filme Marvel",
-    question: "Cum se numeste metalul fictiv din care este facut scutul lui Captain America?",
-    options: ["Adamantium", "Vibranium", "Beskar", "Titansteel"],
-    correctAnswerIndex: 1,
-    answer: "Vibranium"
-  },
-  {
-    id: "58",
-    title: "Muzica pop culture",
-    question: "Ce artista este cunoscuta pentru albumul \"1989\"?",
-    options: ["Ariana Grande", "Taylor Swift", "Dua Lipa", "Selena Gomez"],
-    correctAnswerIndex: 1,
-    answer: "Taylor Swift"
-  },
-  {
-    id: "59",
-    title: "General knowledge",
-    question: "Ce planeta este cunoscuta drept \"Planeta Rosie\"?",
-    options: ["Venus", "Jupiter", "Marte", "Mercur"],
-    correctAnswerIndex: 2,
-    answer: "Marte"
-  },
-  {
-    id: "60",
-    title: "Istorie europeana",
-    question: "In ce oras se afla celebrul turn Eiffel?",
-    options: ["Lyon", "Marsilia", "Paris", "Bruxelles"],
-    correctAnswerIndex: 2,
-    answer: "Paris"
-  },
-  {
-    id: "61",
-    title: "Interior & materiale",
-    question:
-      "Cum se numeste materialul compozit foarte folosit la blaturi moderne de bucatarie, apreciat pentru rezistenta si aspect uniform?",
-    options: ["Rigips", "Quartz compozit", "OSB", "PVC expandat"],
-    correctAnswerIndex: 1,
-    answer: "Quartz compozit"
-  },
-  {
-    id: "62",
-    title: "Fotbal jucatori",
-    question: "Pentru ce tara a jucat Zinedine Zidane la nivel de echipa nationala?",
-    options: ["Algeria", "Franta", "Belgia", "Tunisia"],
-    correctAnswerIndex: 1,
-    answer: "Franta"
-  },
-  {
-    id: "63",
-    title: "Masini premium",
-    question: "In gama BMW, litera 'M' este asociata in principal cu:",
-    options: [
-      "Modele electrice entry-level",
-      "Modele de performanta si motorsport",
-      "Modele diesel de flota",
-      "Modele exclusiv SUV"
-    ],
-    correctAnswerIndex: 1,
-    answer: "Modele de performanta si motorsport"
-  },
-  {
-    id: "64",
-    title: "F1 circuite",
-    question: "Pe ce circuit se desfasoara traditional Marele Premiu al Principatului Monaco?",
-    options: ["Monza", "Spa-Francorchamps", "Circuit de Monaco", "Imola"],
-    correctAnswerIndex: 2,
-    answer: "Circuit de Monaco"
-  },
-  {
-    id: "65",
-    title: "Cultura generala fun",
-    question: "Ce animal este simbolul folosit frecvent pentru jocul de sah la piesa calului?",
-    options: ["Cerb", "Cal", "Leu", "Lup"],
-    correctAnswerIndex: 1,
-    answer: "Cal"
-  },
-  {
-    id: "66",
-    title: "Istorie & migratii",
-    question: "Ce popor migrator a exercitat o influenta importanta in spatiul romanesc in Evul Mediu timpuriu?",
-    options: ["Vikingii", "Slavii", "Celtii", "Normanzii"],
-    correctAnswerIndex: 1,
-    answer: "Slavii"
-  },
-  {
-    id: "67",
-    title: "Business strategie",
-    question: "Cum se numeste punctul in care veniturile totale sunt egale cu costurile totale?",
-    options: ["Cashout point", "Break-even point", "Profit threshold", "Margin point"],
-    correctAnswerIndex: 1,
-    answer: "Break-even point"
-  },
-  {
-    id: "68",
-    title: "Vedete & TV",
-    question:
-      "Cine este cunoscuta pentru expresia si stilul foarte direct, fiind una dintre cele mai recognoscibile prezente mondene din Romania anilor 2010?",
-    options: ["Andreea Tonciu", "Paula Seling", "Delia", "Andreea Raicu"],
-    correctAnswerIndex: 0,
-    answer: "Andreea Tonciu"
-  }
-];
 const PRETUL_PRODUCT_PLACEHOLDER =
   "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 960 540'><defs><linearGradient id='g' x1='0' x2='1' y1='0' y2='1'><stop offset='0' stop-color='%23131f43'/><stop offset='1' stop-color='%232b3c7c'/></linearGradient></defs><rect width='960' height='540' fill='url(%23g)'/><text x='50%25' y='46%25' fill='%23f5f7ff' font-size='40' font-family='Arial' text-anchor='middle'>PRETUL CORECT</text><text x='50%25' y='57%25' fill='%23d4dcff' font-size='24' font-family='Arial' text-anchor='middle'>Product reveal placeholder</text></svg>";
-const PRETUL_PRODUCT_IMAGE_BY_URL = {
-  "https://www.emag.ro/televizor-samsung-qled-50q7f2-125-cm-smart-4k-ultra-hd-clasa-g-model-2025-qe50q7f2auxxh/pd/DN3GRT3BM/":
-    "https://s13emagst.akamaized.net/products/93125/93124846/images/res_6f60c0330dea93a9f6ba8c519d2d75ae.jpg?width=450&height=450&hash=0111B5BA1055588FBE2D814F5CD5A9E8",
-  "https://www.emag.ro/espressor-automat-philips-seria-2300-lattego-4-tipuri-de-bauturi-ecran-tactil-intuitiv-tehnologie-noua-silentbrew-aplicatie-homeid-rasnita-ceramica-negru-mat-ep2330-10/pd/D3PXSMYBM/":
-    "https://s13emagst.akamaized.net/products/58702/58701138/images/res_9ac4ef3d77054707198c7db0c602879a.jpg?width=450&height=450&hash=1BDC6F7D23B9D4B4E829A54FC7F15A25",
-  "https://www.emag.ro/legor-icons-flori-de-prun-10369-327-piese-5702017719696/pd/DVQRNFYBM/":
-    "https://s13emagst.akamaized.net/products/71405/71404023/images/res_ea213341bba17269064c3bab7b9cb547.jpg?width=450&height=450&hash=234469978DD876EDA56036F3B648B55E",
-  "https://www.emag.ro/laptop-gaming-lenovo-loq-15arp10e-cu-procesor-amd-ryzentm-7-7735hs-pana-la-4-75ghz-15-6-full-hd-ips-144hz-16gb-ddr5-ram-512gb-ssd-nvidiar-geforce-rtxtm-4050-6gb-gddr6-no-os-luna-grey-83s0002rrm/pd/DZY2BG3BM/":
-    "https://s13emagst.akamaized.net/products/112674/112673490/images/res_cb4a8b0c25566bf25a3168c7a72ce6e6.png?width=450&height=450&hash=4B46DCA4F30FF19FC5F9D60423485228",
-  "https://www.emag.ro/robot-de-aspirare-xiaomi-s40-wi-fi-10000pa-5200mah-aspirare-spalare-simultana-sistem-de-navigatie-lds-520ml-rezervor-pentru-praf-si-270ml-rezervor-de-apa-alb-bhr084aeu/pd/DH9NNS3BM/":
-    "https://s13emagst.akamaized.net/products/101865/101864523/images/res_8f6c89564b88ec0f66b0dc66920a52bc.jpg?width=450&height=450&hash=1F99399C4F58918368CD0D92C2915581",
-  "https://www.emag.ro/friteuza-cu-aer-cald-ninja-flex-drawer-2470-w-10-4-l-capacitate-mancare-2-kg-interval-temperatura-40-240-c-doua-zone-de-gatit-7-programe-negru-af500eu/pd/DD4DV0YBM/":
-    "https://s13emagst.akamaized.net/products/67037/67036111/images/res_73e45582c1fe55bae38b36f8f9a2f123.jpg?width=450&height=450&hash=7621761D2CE2B6B98FAA2AF78B66DFE9",
-  "https://www.emag.ro/apa-de-parfum-lattafa-opulent-musk-unisex-100-ml-6291107450445/pd/D0530WBBM/":
-    "https://s13emagst.akamaized.net/products/28008/28007239/images/res_499aa4b6ceb9cd7c4a59946380005e5e.jpg?width=450&height=450&hash=1D56A81C829E621D81FD890DCF43D0F1",
-  "https://www.emag.ro/telefon-mobil-samsung-galaxy-s24-fe-dual-sim-8gb-ram-128gb-5g-graphite-sm-s721bzkdeue/pd/D0J1YZYBM/":
-    "https://s13emagst.akamaized.net/products/77658/77657955/images/res_ff11f356f99b3af89e0e67b5537d3fa6.jpg?width=450&height=450&hash=A6592347AE5ED88F8E74F3B853F67744",
-  "https://www.emag.ro/consola-playstation-5-digital-edition-ps5-slim-825gb-ssd-e-chassis-1000049751/pd/D4LQQL3BM/":
-    "https://s13emagst.akamaized.net/products/64933/64932189/images/res_b51e79599e34411e9f4ff16d3266e32f.jpg?width=450&height=450&hash=1A8234F59CED8C9A3094B94FA160C471",
-  "https://www.emag.ro/casti-apple-airpods-pro-3-carcasa-magsafe-usb-c-mfhp4zm-a/pd/DZ68XV3BM/":
-    "https://s13emagst.akamaized.net/products/102926/102925881/images/res_9ece9931dcc5bbfd309ee2bb6bcadb79.jpg?width=450&height=450&hash=B11AE26DED82E9D6514A1060B98E336C",
-  "https://www.emag.ro/smartwatch-xiaomi-watch-5-green-bhr07wpgl/pd/D8VWHB2BM/":
-    "https://s13emagst.akamaized.net/products/114874/114873721/images/res_7b57979b60386f2f0ceed0dbe5390072.jpg?width=450&height=450&hash=4E7B03DBE88A1F428F11D47C80C52E32",
-  "https://www.emag.ro/mixer-planetar-cu-bol-din-inox-goldmann-2800-w-10-l-inox-5-accesorii-6-viteze-cu-pulse-angrenaje-metalice-carcasa-din-inox-argintiu-gm-1115ed/pd/D89KY13BM/":
-    "https://s13emagst.akamaized.net/products/107197/107196168/images/res_f9522c9f8802a2c9376bc70594f0b72e.jpg?width=450&height=450&hash=2854E270543A02B01A882015C557BC66"
-};
-const DEFAULT_PRETUL_ITEMS = [
-  {
-    id: "0",
-    category: "TV & entertainment",
-    productTitle: "Televizor Samsung QLED 50Q7F2, 125 cm, Smart 4K",
-    productUrl:
-      "https://www.emag.ro/televizor-samsung-qled-50q7f2-125-cm-smart-4k-ultra-hd-clasa-g-model-2025-qe50q7f2auxxh/pd/DN3GRT3BM/",
-    imageUrl:
-      "https://s13emagst.akamaized.net/products/93125/93124846/images/res_6f60c0330dea93a9f6ba8c519d2d75ae.jpg?width=450&height=450&hash=0111B5BA1055588FBE2D814F5CD5A9E8",
-    actualPriceLei: 1799.99,
-    imageHint: "TV Samsung QLED pe fundal luminos",
-    quickSpecs: ["125 cm", "QLED", "Smart TV", "4K UHD"]
-  },
-  {
-    id: "1",
-    category: "Cafea & electrocasnice",
-    productTitle: "Espressor automat Philips Seria 2300 LatteGo EP2330/10",
-    productUrl:
-      "https://www.emag.ro/espressor-automat-philips-seria-2300-lattego-4-tipuri-de-bauturi-ecran-tactil-intuitiv-tehnologie-noua-silentbrew-aplicatie-homeid-rasnita-ceramica-negru-mat-ep2330-10/pd/D3PXSMYBM/",
-    imageUrl:
-      "https://s13emagst.akamaized.net/products/58702/58701138/images/res_9ac4ef3d77054707198c7db0c602879a.jpg?width=450&height=450&hash=1BDC6F7D23B9D4B4E829A54FC7F15A25",
-    actualPriceLei: 1599.3,
-    imageHint: "Espressor automat negru Philips",
-    quickSpecs: ["LatteGo", "4 bauturi", "ecran tactil", "rasnita ceramica"]
-  },
-  {
-    id: "2",
-    category: "LEGO & hobby",
-    productTitle: "LEGO Icons Flori de prun 10369, 327 piese",
-    productUrl:
-      "https://www.emag.ro/legor-icons-flori-de-prun-10369-327-piese-5702017719696/pd/DVQRNFYBM/",
-    imageUrl:
-      "https://s13emagst.akamaized.net/products/71405/71404023/images/res_ea213341bba17269064c3bab7b9cb547.jpg?width=450&height=450&hash=234469978DD876EDA56036F3B648B55E",
-    actualPriceLei: 127.99,
-    imageHint: "Set LEGO floral decorativ",
-    quickSpecs: ["327 piese", "LEGO Icons", "decor floral", "set adult"]
-  },
-  {
-    id: "3",
-    category: "Gaming laptop",
-    productTitle: "Laptop gaming Lenovo LOQ 15ARP10E, Ryzen 7 7735HS, RTX 4050",
-    productUrl:
-      "https://www.emag.ro/laptop-gaming-lenovo-loq-15arp10e-cu-procesor-amd-ryzentm-7-7735hs-pana-la-4-75ghz-15-6-full-hd-ips-144hz-16gb-ddr5-ram-512gb-ssd-nvidiar-geforce-rtxtm-4050-6gb-gddr6-no-os-luna-grey-83s0002rrm/pd/DZY2BG3BM/",
-    imageUrl:
-      "https://s13emagst.akamaized.net/products/112674/112673490/images/res_cb4a8b0c25566bf25a3168c7a72ce6e6.png?width=450&height=450&hash=4B46DCA4F30FF19FC5F9D60423485228",
-    actualPriceLei: 3799.99,
-    imageHint: "Laptop gaming Lenovo LOQ deschis",
-    quickSpecs: ["15.6 inch", "144Hz", "RTX 4050", "16GB RAM"]
-  },
-  {
-    id: "4",
-    category: "Casa smart",
-    productTitle: "Robot de aspirare Xiaomi S40, aspirare + spalare",
-    productUrl:
-      "https://www.emag.ro/robot-de-aspirare-xiaomi-s40-wi-fi-10000pa-5200mah-aspirare-spalare-simultana-sistem-de-navigatie-lds-520ml-rezervor-pentru-praf-si-270ml-rezervor-de-apa-alb-bhr084aeu/pd/DH9NNS3BM/",
-    imageUrl:
-      "https://s13emagst.akamaized.net/products/101865/101864523/images/res_8f6c89564b88ec0f66b0dc66920a52bc.jpg?width=450&height=450&hash=1F99399C4F58918368CD0D92C2915581",
-    actualPriceLei: 905.2,
-    imageHint: "Robot aspirator alb Xiaomi",
-    quickSpecs: ["10000Pa", "5200mAh", "LDS", "aspirare + spalare"]
-  },
-  {
-    id: "5",
-    category: "Bucatarie",
-    productTitle: "Friteuza cu aer cald Ninja FlexDrawer AF500EU, 10.4 L",
-    productUrl:
-      "https://www.emag.ro/friteuza-cu-aer-cald-ninja-flex-drawer-2470-w-10-4-l-capacitate-mancare-2-kg-interval-temperatura-40-240-c-doua-zone-de-gatit-7-programe-negru-af500eu/pd/DD4DV0YBM/",
-    imageUrl:
-      "https://s13emagst.akamaized.net/products/67037/67036111/images/res_73e45582c1fe55bae38b36f8f9a2f123.jpg?width=450&height=450&hash=7621761D2CE2B6B98FAA2AF78B66DFE9",
-    actualPriceLei: 951.4,
-    imageHint: "Air fryer Ninja negru, capacitate mare",
-    quickSpecs: ["10.4 L", "2470W", "2 zone", "7 programe"]
-  },
-  {
-    id: "6",
-    category: "Parfumuri",
-    productTitle: "Apa de parfum Lattafa Opulent Musk, Unisex, 100 ml",
-    productUrl:
-      "https://www.emag.ro/apa-de-parfum-lattafa-opulent-musk-unisex-100-ml-6291107450445/pd/D0530WBBM/",
-    imageUrl:
-      "https://s13emagst.akamaized.net/products/28008/28007239/images/res_499aa4b6ceb9cd7c4a59946380005e5e.jpg?width=450&height=450&hash=1D56A81C829E621D81FD890DCF43D0F1",
-    actualPriceLei: 70.13,
-    imageHint: "Sticla de parfum eleganta",
-    quickSpecs: ["100 ml", "unisex", "eau de parfum", "Lattafa"]
-  },
-  {
-    id: "7",
-    category: "Telefoane",
-    productTitle: "Samsung Galaxy S24 FE, 8GB RAM, 128GB, 5G",
-    productUrl:
-      "https://www.emag.ro/telefon-mobil-samsung-galaxy-s24-fe-dual-sim-8gb-ram-128gb-5g-graphite-sm-s721bzkdeue/pd/D0J1YZYBM/",
-    imageUrl:
-      "https://s13emagst.akamaized.net/products/77658/77657955/images/res_ff11f356f99b3af89e0e67b5537d3fa6.jpg?width=450&height=450&hash=A6592347AE5ED88F8E74F3B853F67744",
-    actualPriceLei: 2319.0,
-    imageHint: "Telefon Samsung Galaxy S24 FE",
-    quickSpecs: ["128GB", "8GB RAM", "5G", "Dual SIM"]
-  },
-  {
-    id: "8",
-    category: "Console",
-    productTitle: "Consola PlayStation 5 Digital Edition Slim, 825GB SSD",
-    productUrl:
-      "https://www.emag.ro/consola-playstation-5-digital-edition-ps5-slim-825gb-ssd-e-chassis-1000049751/pd/D4LQQL3BM/",
-    imageUrl:
-      "https://s13emagst.akamaized.net/products/64933/64932189/images/res_b51e79599e34411e9f4ff16d3266e32f.jpg?width=450&height=450&hash=1A8234F59CED8C9A3094B94FA160C471",
-    actualPriceLei: 2299.0,
-    imageHint: "PS5 Slim Digital Edition",
-    quickSpecs: ["Digital Edition", "825GB SSD", "PS5 Slim", "Sony"]
-  },
-  {
-    id: "9",
-    category: "Audio premium",
-    productTitle: "Casti Apple AirPods Pro 3, carcasa MagSafe USB-C",
-    productUrl:
-      "https://www.emag.ro/casti-apple-airpods-pro-3-carcasa-magsafe-usb-c-mfhp4zm-a/pd/DZ68XV3BM/",
-    imageUrl:
-      "https://s13emagst.akamaized.net/products/102926/102925881/images/res_9ece9931dcc5bbfd309ee2bb6bcadb79.jpg?width=450&height=450&hash=B11AE26DED82E9D6514A1060B98E336C",
-    actualPriceLei: 1249.99,
-    imageHint: "AirPods Pro cu carcasa alba",
-    quickSpecs: ["MagSafe", "USB-C", "true wireless", "Apple"]
-  },
-  {
-    id: "10",
-    category: "Wearables",
-    productTitle: "Smartwatch Xiaomi Watch 5, Green",
-    productUrl: "https://www.emag.ro/smartwatch-xiaomi-watch-5-green-bhr07wpgl/pd/D8VWHB2BM/",
-    imageUrl:
-      "https://s13emagst.akamaized.net/products/114874/114873721/images/res_7b57979b60386f2f0ceed0dbe5390072.jpg?width=450&height=450&hash=4E7B03DBE88A1F428F11D47C80C52E32",
-    actualPriceLei: 1299.0,
-    imageHint: "Smartwatch Xiaomi verde",
-    quickSpecs: ["smartwatch", "Xiaomi", "green", "wearable"]
-  },
-  {
-    id: "11",
-    category: "Mixer & baking",
-    productTitle: "Mixer planetar Goldmann, 2800 W, bol inox 10 L",
-    productUrl:
-      "https://www.emag.ro/mixer-planetar-cu-bol-din-inox-goldmann-2800-w-10-l-inox-5-accesorii-6-viteze-cu-pulse-angrenaje-metalice-carcasa-din-inox-argintiu-gm-1115ed/pd/D89KY13BM/",
-    imageUrl:
-      "https://s13emagst.akamaized.net/products/107197/107196168/images/res_f9522c9f8802a2c9376bc70594f0b72e.jpg?width=450&height=450&hash=2854E270543A02B01A882015C557BC66",
-    actualPriceLei: 599.99,
-    imageHint: "Mixer planetar mare cu bol inox",
-    quickSpecs: ["2800W", "10 L", "inox", "6 viteze"]
-  }
-];
+const PRETUL_PRODUCT_IMAGE_BY_URL = {};
 const FILM_FALLBACK_IMAGE =
   "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 960 540'><defs><linearGradient id='g' x1='0' x2='1' y1='0' y2='1'><stop offset='0' stop-color='%23111a33'/><stop offset='1' stop-color='%2328386d'/></linearGradient></defs><rect width='960' height='540' fill='url(%23g)'/><text x='50%25' y='45%25' fill='%23f5f7ff' font-size='42' font-family='Arial' text-anchor='middle'>DEMO ROUND IMAGE</text><text x='50%25' y='56%25' fill='%23d4dcff' font-size='24' font-family='Arial' text-anchor='middle'>Replace with your real round visual</text></svg>";
 const FILM_COMPONENT_KEYS = ["character", "franchise", "funFact"];
@@ -1098,410 +362,6 @@ const FILM_COMPONENT_WEIGHTS = {
   franchise: 1,
   funFact: 3
 };
-const DEFAULT_FILM_ROUND_LIBRARY = [
-  {
-    id: 0,
-    category: "Character / Franchise / Wild Fact",
-    imageSourcePageUrl: "https://peaky-blinders.fandom.com/wiki/Thomas_Shelby",
-    imageSearchHint: "Thomas Shelby Peaky Blinders portrait",
-    characterOrTitle: {
-      answer: "Thomas Shelby",
-      imageSourcePageUrl: "https://peaky-blinders.fandom.com/wiki/Thomas_Shelby",
-      imageSearchHint: "Thomas Shelby Peaky Blinders portrait"
-    },
-    franchise: {
-      answer: "Peaky Blinders",
-      imageSourcePageUrl: "https://www.netflix.com/tudum/articles/peaky-blinders-real-life-true-story",
-      imageSearchHint: "Peaky Blinders official promo"
-    },
-    funFact: {
-      targetFact: "Pentru Thomas Shelby, Cillian Murphy a tras mii de tigari din plante la filmari.",
-      imageSourcePageUrl: "https://peaky-blinders.fandom.com/wiki/Thomas_Shelby",
-      imageSearchHint: "Thomas Shelby smoking Peaky Blinders still"
-    }
-  },
-  {
-    id: 1,
-    category: "Character / Franchise / Wild Fact",
-    imageSourcePageUrl: "https://breakingbad.fandom.com/wiki/Jesse_Pinkman",
-    imageSearchHint: "Jesse Pinkman Breaking Bad portrait",
-    characterOrTitle: {
-      answer: "Jesse Pinkman",
-      imageSourcePageUrl: "https://breakingbad.fandom.com/wiki/Jesse_Pinkman",
-      imageSearchHint: "Jesse Pinkman Breaking Bad portrait"
-    },
-    franchise: {
-      answer: "Breaking Bad",
-      imageSourcePageUrl: "https://breakingbad.fandom.com/wiki/Breaking_Bad",
-      imageSearchHint: "Breaking Bad official poster"
-    },
-    funFact: {
-      targetFact: "Jesse trebuia sa moara in sezonul 1.",
-      imageSourcePageUrl: "https://breakingbad.fandom.com/wiki/Jesse_Pinkman",
-      imageSearchHint: "Jesse Pinkman Breaking Bad promo"
-    }
-  },
-  {
-    id: 2,
-    category: "Character / Franchise / Wild Fact",
-    imageSourcePageUrl: "https://strangerthings.fandom.com/wiki/Dustin_Henderson",
-    imageSearchHint: "Dustin Henderson Stranger Things portrait",
-    characterOrTitle: {
-      answer: "Dustin Henderson",
-      imageSourcePageUrl: "https://strangerthings.fandom.com/wiki/Dustin_Henderson",
-      imageSearchHint: "Dustin Henderson Stranger Things portrait"
-    },
-    franchise: {
-      answer: "Stranger Things",
-      imageSourcePageUrl: "https://www.netflix.com/tudum/articles/stranger-things-steve-harrington-joe-keery",
-      imageSearchHint: "Stranger Things official poster"
-    },
-    funFact: {
-      targetFact: "Actorul lui Dustin chiar are aceeasi boala rara ca personajul: cleidocranial dysplasia.",
-      imageSourcePageUrl: "https://strangerthings.fandom.com/wiki/Dustin_Henderson",
-      imageSearchHint: "Dustin Henderson close up Stranger Things"
-    }
-  },
-  {
-    id: 3,
-    category: "Character / Franchise / Wild Fact",
-    imageSourcePageUrl: "https://addamsfamily.fandom.com/wiki/Enid_Sinclair",
-    imageSearchHint: "Enid Sinclair Wednesday portrait",
-    characterOrTitle: {
-      answer: "Enid Sinclair",
-      imageSourcePageUrl: "https://addamsfamily.fandom.com/wiki/Enid_Sinclair",
-      imageSearchHint: "Enid Sinclair Wednesday portrait"
-    },
-    franchise: {
-      answer: "Wednesday",
-      imageSourcePageUrl: "https://www.netflix.com/tudum/articles/wednesday-character-cast-guide-season-1",
-      imageSearchHint: "Wednesday Netflix official poster"
-    },
-    funFact: {
-      targetFact: "Jenna Ortega si-a inventat singura dansul viral.",
-      imageSourcePageUrl: "https://www.netflix.com/tudum/articles/wednesday-character-cast-guide-season-1",
-      imageSearchHint: "Wednesday dance scene Jenna Ortega"
-    }
-  },
-  {
-    id: 4,
-    category: "Character / Franchise / Wild Fact",
-    imageSourcePageUrl: "https://theoffice.fandom.com/wiki/Angela_Martin",
-    imageSearchHint: "Angela Martin The Office portrait",
-    characterOrTitle: {
-      answer: "Angela Martin",
-      imageSourcePageUrl: "https://theoffice.fandom.com/wiki/Angela_Martin",
-      imageSearchHint: "Angela Martin The Office portrait"
-    },
-    franchise: {
-      answer: "The Office",
-      imageSourcePageUrl: "https://theoffice.fandom.com/wiki/The_Office_(US)",
-      imageSearchHint: "The Office US cast promo"
-    },
-    funFact: {
-      targetFact: "Pisica aruncata in tavan in The Office era un fake de 12.000 de dolari.",
-      imageSourcePageUrl: "https://theoffice.fandom.com/wiki/Stress_Relief",
-      imageSearchHint: "The Office Stress Relief cat scene"
-    }
-  },
-  {
-    id: 5,
-    category: "Character / Franchise / Wild Fact",
-    imageSourcePageUrl: "https://naruto.fandom.com/wiki/Tenten",
-    imageSearchHint: "Tenten Naruto portrait",
-    characterOrTitle: {
-      answer: "Tenten",
-      imageSourcePageUrl: "https://naruto.fandom.com/wiki/Tenten",
-      imageSearchHint: "Tenten Naruto portrait"
-    },
-    franchise: {
-      answer: "Naruto",
-      imageSourcePageUrl: "https://naruto.fandom.com/wiki/Naruto_(series)",
-      imageSearchHint: "Naruto anime official poster"
-    },
-    funFact: {
-      targetFact: "Potrivit unor numaratori facute de fani, Tenten ar avea mai putin screen time decat swing-kun.",
-      imageSourcePageUrl: "https://naruto.fandom.com/wiki/Tenten",
-      imageSearchHint: "Tenten Naruto anime still"
-    }
-  },
-  {
-    id: 6,
-    category: "Character / Franchise / Wild Fact",
-    imageSourcePageUrl: "https://gta.fandom.com/wiki/Lester_Crest",
-    imageSearchHint: "Lester Crest GTA 5 artwork",
-    characterOrTitle: {
-      answer: "Lester Crest",
-      imageSourcePageUrl: "https://gta.fandom.com/wiki/Lester_Crest",
-      imageSearchHint: "Lester Crest GTA 5 artwork"
-    },
-    franchise: {
-      answer: "GTA 5",
-      imageSourcePageUrl: "https://gta.fandom.com/wiki/Grand_Theft_Auto_V",
-      imageSearchHint: "GTA 5 official key art"
-    },
-    funFact: {
-      targetFact: "GTA 5 a facut peste 800 de milioane de dolari chiar din prima zi.",
-      imageSourcePageUrl: "https://gta.fandom.com/wiki/Grand_Theft_Auto_V",
-      imageSearchHint: "GTA 5 launch artwork"
-    }
-  },
-  {
-    id: 7,
-    category: "Character / Franchise / Wild Fact",
-    imageSourcePageUrl: "https://bridgerton.fandom.com/wiki/Queen_Charlotte",
-    imageSearchHint: "Queen Charlotte Bridgerton portrait",
-    characterOrTitle: {
-      answer: "Queen Charlotte",
-      imageSourcePageUrl: "https://bridgerton.fandom.com/wiki/Queen_Charlotte",
-      imageSearchHint: "Queen Charlotte Bridgerton portrait"
-    },
-    franchise: {
-      answer: "Bridgerton",
-      imageSourcePageUrl: "https://www.netflix.com/tudum/articles/queen-charlotte-bridgerton-cast-guide",
-      imageSearchHint: "Bridgerton official poster"
-    },
-    funFact: {
-      targetFact: "Queen Charlotte a adus Pomeranianii in Anglia.",
-      imageSourcePageUrl: "https://www.netflix.com/tudum/articles/queen-charlotte-bridgerton-cast-guide",
-      imageSearchHint: "Queen Charlotte Pomeranian Bridgerton"
-    }
-  },
-  {
-    id: 8,
-    category: "Character / Franchise / Wild Fact",
-    imageSourcePageUrl: "https://emilyinparis.fandom.com/wiki/Mindy_Chen",
-    imageSearchHint: "Mindy Chen Emily in Paris portrait",
-    characterOrTitle: {
-      answer: "Mindy Chen",
-      imageSourcePageUrl: "https://emilyinparis.fandom.com/wiki/Mindy_Chen",
-      imageSearchHint: "Mindy Chen Emily in Paris portrait"
-    },
-    franchise: {
-      answer: "Emily in Paris",
-      imageSourcePageUrl: "https://www.netflix.com/tudum/articles/emily-in-paris-season-5-ending-explained-recap",
-      imageSearchHint: "Emily in Paris official poster"
-    },
-    funFact: {
-      targetFact: "Mindy si Emily sunt aproape sogorite: au impartit acelasi barbat, pe Alfie.",
-      imageSourcePageUrl: "https://www.netflix.com/tudum/articles/emily-in-paris-season-5-ending-explained-recap",
-      imageSearchHint: "Mindy Chen Alfie Emily in Paris still"
-    }
-  },
-  {
-    id: 9,
-    category: "Character / Franchise / Wild Fact",
-    imageSourcePageUrl: "https://marvel.fandom.com/wiki/Virginia_Potts_(Earth-199999)",
-    imageSearchHint: "Pepper Potts Iron Man movie portrait",
-    characterOrTitle: {
-      answer: "Pepper Potts",
-      imageSourcePageUrl: "https://marvel.fandom.com/wiki/Virginia_Potts_(Earth-199999)",
-      imageSearchHint: "Pepper Potts Iron Man movie portrait"
-    },
-    franchise: {
-      answer: "Iron Man",
-      imageSourcePageUrl: "https://www.marvel.com/characters/iron-man-tony-stark",
-      imageSearchHint: "Iron Man official movie poster"
-    },
-    funFact: {
-      targetFact: "Daca Iron Man nu era un succes, MCU-ul putea sa dea faliment.",
-      imageSourcePageUrl: "https://www.marvel.com/characters/iron-man-tony-stark",
-      imageSearchHint: "Iron Man 2008 movie still"
-    }
-  },
-  {
-    id: 10,
-    category: "Character / Franchise / Wild Fact",
-    imageSourcePageUrl: "https://the-blacklist.fandom.com/wiki/Dembe_Zuma",
-    imageSearchHint: "Dembe Zuma The Blacklist portrait",
-    characterOrTitle: {
-      answer: "Dembe Zuma",
-      imageSourcePageUrl: "https://the-blacklist.fandom.com/wiki/Dembe_Zuma",
-      imageSearchHint: "Dembe Zuma The Blacklist portrait"
-    },
-    franchise: {
-      answer: "The Blacklist",
-      imageSourcePageUrl: "https://the-blacklist.fandom.com/wiki/The_Blacklist",
-      imageSearchHint: "The Blacklist official poster"
-    },
-    funFact: {
-      targetFact: "James Spader a intrat pe rolul lui Red cu doar 3 zile inainte de filmari.",
-      imageSourcePageUrl: "https://the-blacklist.fandom.com/wiki/Raymond_Reddington",
-      imageSearchHint: "Raymond Reddington The Blacklist promo"
-    }
-  },
-  {
-    id: 11,
-    category: "Character / Franchise / Wild Fact",
-    imageSourcePageUrl: "https://high-school-musical.fandom.com/wiki/Sharpay_Evans",
-    imageSearchHint: "Sharpay Evans High School Musical promo",
-    characterOrTitle: {
-      answer: "Sharpay Evans",
-      imageSourcePageUrl: "https://high-school-musical.fandom.com/wiki/Sharpay_Evans",
-      imageSearchHint: "Sharpay Evans High School Musical promo"
-    },
-    franchise: {
-      answer: "High School Musical",
-      imageSourcePageUrl: "https://www.eonline.com/photos/29378/25-high-school-musical-secrets-revealed",
-      imageSearchHint: "High School Musical official poster"
-    },
-    funFact: {
-      targetFact: "Ashley Tisdale a dat prima proba pentru Gabriella, nu pentru Sharpay.",
-      imageSourcePageUrl: "https://www.eonline.com/photos/29378/25-high-school-musical-secrets-revealed",
-      imageSearchHint: "Ashley Tisdale High School Musical audition era"
-    }
-  }
-];
-
-const CHARACTER_IMAGE_LINKS = [
-  {
-    id: 0,
-    character: "Thomas Shelby",
-    imageUrl: "https://static.wikia.nocookie.net/peaky-blinders/images/8/8e/Tommys3.jpg/revision/latest?cb=20190715140230"
-  },
-  {
-    id: 1,
-    character: "Jesse Pinkman",
-    imageUrl: "https://static.wikia.nocookie.net/breakingbad/images/c/ca/Jesse_Season_5B.jpg/revision/latest?cb=20220611094739"
-  },
-  {
-    id: 2,
-    character: "Dustin Henderson",
-    imageUrl: "https://static.wikia.nocookie.net/strangerthings8338/images/4/4f/Dustin_Henderson_1989.png/revision/latest?cb=20260313155936"
-  },
-  {
-    id: 3,
-    character: "Enid Sinclair",
-    imageUrl: "https://static.wikia.nocookie.net/addamsfamily/images/0/0b/Enid_Sinclair_%282022%29_001.jpg/revision/latest?cb=20231107202042"
-  },
-  {
-    id: 4,
-    character: "Angela Martin",
-    imageUrl: "https://static.wikia.nocookie.net/theoffice/images/0/0b/Angela_Martin.jpg/revision/latest?cb=20170701090232"
-  },
-  {
-    id: 5,
-    character: "Tenten",
-    imageUrl: "https://static.wikia.nocookie.net/naruto/images/d/da/Tenten_Part_I.png/revision/latest/scale-to-width-down/97?cb=20150321090834"
-  },
-  {
-    id: 6,
-    character: "Lester Crest",
-    imageUrl: "https://static.wikia.nocookie.net/gtawiki/images/4/49/LesterCrest-GTAVee.png/revision/latest?cb=20220322175049"
-  },
-  {
-    id: 7,
-    character: "Queen Charlotte",
-    imageUrl: "https://static.wikia.nocookie.net/bridgerton/images/0/0f/QC1x01-1.jpeg/revision/latest/scale-to-width-down/203?cb=20230115235620"
-  },
-  {
-    id: 8,
-    character: "Mindy Chen",
-    imageUrl: "https://static.wikia.nocookie.net/spykids-mc/images/3/31/EIP_Mindy-Infobox.png/revision/latest?cb=20241029045100"
-  },
-  {
-    id: 9,
-    character: "Pepper Potts",
-    imageUrl:
-      "https://static.wikia.nocookie.net/marveldatabase/images/1/11/Virginia_Potts_%28Earth-199999%29_from_Avengers_Endgame_promotional_art_002.jpg/revision/latest?cb=20190510232319"
-  },
-  {
-    id: 10,
-    character: "Dembe Zuma",
-    imageUrl: "https://static.wikia.nocookie.net/blacklist/images/e/e8/Dembe_Zuma.png/revision/latest?cb=20170501124352"
-  },
-  {
-    id: 11,
-    character: "Sharpay Evans",
-    imageUrl: "https://static.wikia.nocookie.net/hsm/images/0/03/SharpayEvansHSM1.jpg/revision/latest?cb=20160127025051"
-  }
-];
-const CHARACTER_IMAGE_LINKS_BY_ID = new Map(
-  CHARACTER_IMAGE_LINKS.filter((entry) => typeof entry?.imageUrl === "string" && entry.imageUrl.trim()).map((entry) => [
-    Number(entry.id),
-    entry.imageUrl.trim()
-  ])
-);
-
-const DEFAULT_FILM_ITEMS = DEFAULT_FILM_ROUND_LIBRARY.map((entry, index) => ({
-  ...(() => {
-    const mainImageUrl = CHARACTER_IMAGE_LINKS_BY_ID.get(Number(entry.id)) || FILM_FALLBACK_IMAGE;
-    return {
-      imageUrl: mainImageUrl,
-      characterImageUrl: mainImageUrl
-    };
-  })(),
-  id: `film-item-${index + 1}`,
-  title: `Card ${index + 1}`,
-  imageAlt: entry.imageSearchHint || `Round ${index + 1} image`,
-  imageSourcePageUrl: entry.imageSourcePageUrl || "",
-  imageSearchHint: entry.imageSearchHint || "",
-  characterPrompt: entry.characterOrTitle?.answer || "Text reveal Character/Title.",
-  characterSourcePageUrl: entry.characterOrTitle?.imageSourcePageUrl || "",
-  characterImageHint: entry.characterOrTitle?.imageSearchHint || "",
-  franchisePrompt: entry.franchise?.answer || "Text reveal Franchise.",
-  franchiseSourcePageUrl: entry.franchise?.imageSourcePageUrl || "",
-  franchiseImageHint: entry.franchise?.imageSearchHint || "",
-  funFactPrompt: entry.funFact?.targetFact || "Text reveal Fun Fact.",
-  funFactSourcePageUrl: entry.funFact?.imageSourcePageUrl || "",
-  funFactImageHint: entry.funFact?.imageSearchHint || ""
-}));
-const DEFAULT_SAMSAR_ROUNDS = [
-  {
-    id: "samsar-round-1",
-    personaTitle: "Persoana 1 - Andrei Pavel",
-    personaRequirements:
-      "Profil: masculin, 29 ani, sales consultant, oras mare, ~24.000 km/an (oras + interurban), condus des seara, uzual 1-2 pasageri, bagaje frecvente: laptop/rucsac/acte/troler mic. " +
-      "Buget tinta 16.000-23.000 EUR, maxim absolut 25.000 EUR; Price Fit se noteaza separat 0-10 in media finala. " +
-      "Top 6 criterii: costuri de rulare, risc sh, business look, practic, confort drum lung, usurinta in oras. " +
-      "Surprize codate: fdusodb, fdphud."
-  },
-  {
-    id: "samsar-round-2",
-    personaTitle: "Persoana 2 - Bianca Ionescu",
-    personaRequirements:
-      "Profil: feminin, 34 ani, marketing manager, oras mare, ~18.000 km/an, birou + evenimente + escapade de weekend, condus des seara, de regula singura sau cu 1 pasager, bagaje: laptop + cumparaturi + bagaj weekend. " +
-      "Buget tinta 38.000-52.000 EUR, maxim absolut 58.000 EUR; Price Fit separat 0-10 in media finala. " +
-      "Top 6 criterii: business look, rafinament interior, confort drum lung, usurinta in oras, risc sh, tehnologie utila. " +
-      "Surprize codate: fdphud, fdusodb."
-  },
-  {
-    id: "samsar-round-3",
-    personaTitle: "Persoana 3 - Radu Muresan",
-    personaRequirements:
-      "Profil: masculin, 36 ani, arhitect senior, oras mare, ~22.000 km/an, mult oras + drumuri lungi pe autostrada, condus frecvent seara/noaptea, uneori transporta clienti, bagaje: laptop/planuri/geanta/troler mic. " +
-      "Buget tinta 42.000-58.000 EUR, maxim absolut 64.000 EUR; Price Fit separat 0-10 in media finala. " +
-      "Top 6 criterii: business look, confort drum lung, rafinament interior, lumini/vizibilitate noaptea, risc sh, costuri de rulare. " +
-      "Surprize codate: fdusodb, kxg."
-  },
-  {
-    id: "samsar-round-4",
-    personaTitle: "Persoana 4 - Mihai Dragomir",
-    personaRequirements:
-      "Profil: masculin, 41 ani, antreprenor, ~26.000 km/an, mix oras/autostrada, iarna merge la munte, condus si noaptea, de obicei 2-3 persoane (uneori familie completa), bagaje de familie + echipament sport + obiecte voluminoase. " +
-      "Buget tinta 50.000-68.000 EUR, maxim absolut 72.000 EUR; Price Fit separat 0-10 in media finala. " +
-      "Top 6 criterii: confort drum lung, practic, iarna/aderenta, risc sh, costuri de rulare, business look. " +
-      "Surprize codate: dzg, wudsd sdqrudplfd."
-  },
-  {
-    id: "samsar-round-5",
-    personaTitle: "Persoana 5 - Alexandra Toma",
-    personaRequirements:
-      "Profil: feminin, 38 ani, fondatoare agentie de design, ~20.000 km/an, mix oras/autostrada, condus des seara, de regula singura sau cu 1 pasager, bagaje: laptop/materiale prezentare/bagaj cabina. " +
-      "Buget tinta 76.000-92.000 EUR, maxim absolut 100.000 EUR; Price Fit separat 0-10 in media finala. " +
-      "Top 6 criterii: business look, rafinament interior, confort drum lung, tehnologie utila, lumini/vizibilitate noaptea, risc sh. " +
-      "Surprize codate: pdvdm, kdupdq ndugrq."
-  },
-  {
-    id: "samsar-round-6",
-    personaTitle: "Persoana 6 - Victor Ene",
-    personaRequirements:
-      "Profil: masculin, 43 ani, tech investor, ~14.000 km/an, mix oras/autostrada, iesiri de placere, condus si noaptea, de regula singur sau cu 1 pasager, bagaje putine (weekend + laptop). " +
-      "Buget tinta 120.000-165.000 EUR, maxim absolut 190.000 EUR; Price Fit separat 0-10 in media finala. " +
-      "Top 6 criterii: fun, business look, ostentativ, rafinament interior, confort drum lung, tehnologie utila. " +
-      "Surprize codate: kxg, vfdxqh yhqwlodwh."
-  }
-];
 const DEFAULT_CURSE_HORSES = [
   {
     id: "horse-1",
@@ -1540,13 +400,13 @@ const CURSE_RACE_CARD_DECK = [
   { label: "Sprint", emoji: "🃏", steps: 1 },
   { label: "Turbo", emoji: "⚡", steps: 2 },
   { label: "Nitro", emoji: "🚀", steps: 3 },
-  { label: "Slipstream", emoji: "💨", steps: 2 },
-  { label: "Steady Pace", emoji: "🎴", steps: 1 }
+  { label: "Aspirație", emoji: "💨", steps: 2 },
+  { label: "Trap", emoji: "🎴", steps: 1 }
 ];
 const DEFAULT_MANUAL_SIDEBET = {
   id: "shot-side-1",
   label: "Duel 1v1",
-  amount: 50,
+  amount: 0,
   winner: "draw"
 };
 const FIXED_TITLE_PLAYER_NAME = "Frincu";
@@ -1562,7 +422,7 @@ const SECTION_NOTES_DEFAULTS = {
   samsarRules:
     "- Joc in 6 runde, fiecare cu persona si cerinte clare.\n- Fiecare echipa trimite un jucator activ.\n- Scor mai mare castiga, scor egal = draw.\n- Payout standard Samsar cu limita de bet a jocului.",
   manualMatchups:
-    "Guess the Right Order - team vs team, payout standard, draw permis.\nBeer Pong - team vs team, payout standard, draw permis.\nShot Fake - o echipa ia shot (fara bet), cealalta pune bet pentru discover; discover corect = bonus fix + bet x adversari, altfel shot team ia doar bonus fix.",
+    "Guess the Right Order - team vs team, payout standard, draw permis.\nBeer Pong - team vs team, payout standard, draw permis.\nShot Fake - o echipa ia shot (fara bet), cealalta pune bet pentru discover; discover corect = bonus fix + miză × adversari, altfel shot team ia doar bonus fix.",
   curseBets:
     "- Bet-only mode, fara bonus fix.\n- Multi-bet permis pe mai multi cai.\n- Cursa ruleaza automat prin card draw.\n- Doar pariul pe calul castigator plateste x4.\n- Restul pariurilor se pierd.\n- Limita de echipa ramane 30%, rotunjit la 10."
 };
@@ -1635,6 +495,8 @@ const DEFAULT_STATE = {
   trivia: {
     fixedBonus: getStandardFixedBonus("trivia"),
     turnTeamKey: "teamA",
+    variant: 1,
+    completedVariants: [],
     categories: DEFAULT_TRIVIA_CATEGORIES,
     rounds: {}
   },
@@ -1924,7 +786,7 @@ const elements = {
   settingsMultiBetRuleLine: document.getElementById("settingsMultiBetRuleLine")
 };
 
-let state = loadState();
+let state = cloneDefaultState();
 let resultUndoStack = [];
 let curseRaceRuntime = {
   intervalId: null,
@@ -2369,10 +1231,10 @@ function reconcileStateAfterMigration(clean) {
   }
 
   for (const rawRound of Object.values(clean.samsarGame.rounds)) {
-    if (!teamAIds.has(rawRound.activePlayerTeamAId)) {
+    if (!allPlayerIds.has(rawRound.activePlayerTeamAId)) {
       rawRound.activePlayerTeamAId = "";
     }
-    if (!teamBIds.has(rawRound.activePlayerTeamBId)) {
+    if (!allPlayerIds.has(rawRound.activePlayerTeamBId)) {
       rawRound.activePlayerTeamBId = "";
     }
   }
@@ -2441,7 +1303,7 @@ function makePlayerId(teamKey) {
 
 function sanitizePlayerList(rawPlayers, teamKey) {
   const fallbackPlayers = cloneDefaultState().teams[teamKey].players;
-  if (!Array.isArray(rawPlayers) || rawPlayers.length === 0) {
+  if (!Array.isArray(rawPlayers)) {
     return fallbackPlayers;
   }
 
@@ -2462,7 +1324,7 @@ function sanitizePlayerList(rawPlayers, teamKey) {
     sanitized.push({ id, name: rawName, status });
   }
 
-  return sanitized.length > 0 ? sanitized : fallbackPlayers;
+  return rawPlayers.length && !sanitized.length ? fallbackPlayers : sanitized;
 }
 
 function createEmptyPlayerStatsEntry() {
@@ -2662,6 +1524,7 @@ function sanitizeTriviaCategories(rawCategories) {
 
 function sanitizeTriviaRoundState(rawRoundState) {
   const safeState = {
+    help: readHelp(rawRoundState?.help),
     teamKey: "teamA",
     usedCategoryIds: [],
     selectedCategoryId: "",
@@ -2863,6 +1726,9 @@ function sanitizePretulRoundState(rawRoundState) {
     selectedItemId: "",
     usedItemIds: [],
     chooserTeamKey: "teamA",
+    speakerId: sanitizeString(rawRoundState?.speakerId, ""),
+    speakerName: sanitizeString(rawRoundState?.speakerName, ""),
+    firstLocked: Boolean(rawRoundState?.firstLocked),
     participantsTeamA: [],
     participantsTeamB: [],
     answerTeamA: 0,
@@ -2887,8 +1753,8 @@ function sanitizePretulRoundState(rawRoundState) {
     : "teamA";
   safeState.participantsTeamA = sanitizeRoundParticipantIds(rawRoundState.participantsTeamA, "teamA");
   safeState.participantsTeamB = sanitizeRoundParticipantIds(rawRoundState.participantsTeamB, "teamB");
-  safeState.answerTeamA = Math.max(0, Math.round(sanitizeNumber(rawRoundState.answerTeamA, 0)));
-  safeState.answerTeamB = Math.max(0, Math.round(sanitizeNumber(rawRoundState.answerTeamB, 0)));
+  safeState.answerTeamA = Math.max(0, Math.round(sanitizeNumber(rawRoundState.answerTeamA, 0) * 100) / 100);
+  safeState.answerTeamB = Math.max(0, Math.round(sanitizeNumber(rawRoundState.answerTeamB, 0) * 100) / 100);
   safeState.realPrice = Math.max(0, Math.round(sanitizeNumber(rawRoundState.realPrice, 0) * 100) / 100);
   safeState.betTeamA = normalizeBetAmount(rawRoundState.betTeamA);
   safeState.betTeamB = normalizeBetAmount(rawRoundState.betTeamB);
@@ -2902,6 +1768,7 @@ function getPretulUsedItemIdSet() {
   const used = new Set();
   for (const rawRoundState of Object.values(state.pretul.rounds || {})) {
     const safeRoundState = sanitizePretulRoundState(rawRoundState);
+    if (!safeRoundState.payoutApplied) continue;
     for (const itemId of safeRoundState.usedItemIds) {
       if (itemIdSet.has(itemId)) {
         used.add(itemId);
@@ -3238,6 +2105,8 @@ function sanitizeSamsarRoundsData(rawRoundsData) {
 
 function sanitizeSamsarRoundState(rawRoundState) {
   const safeState = {
+    urlA: sanitizeString(rawRoundState?.urlA,""),
+    urlB: sanitizeString(rawRoundState?.urlB,""),
     activePlayerTeamAId: "",
     activePlayerTeamBId: "",
     scoreTeamA: 0,
@@ -3254,8 +2123,8 @@ function sanitizeSamsarRoundState(rawRoundState) {
 
   safeState.activePlayerTeamAId = sanitizeString(rawRoundState.activePlayerTeamAId, "");
   safeState.activePlayerTeamBId = sanitizeString(rawRoundState.activePlayerTeamBId, "");
-  safeState.scoreTeamA = Math.max(0, Math.round(sanitizeNumber(rawRoundState.scoreTeamA, 0)));
-  safeState.scoreTeamB = Math.max(0, Math.round(sanitizeNumber(rawRoundState.scoreTeamB, 0)));
+  safeState.scoreTeamA = carScore(sanitizeNumber(rawRoundState.scoreTeamA, 0));
+  safeState.scoreTeamB = carScore(sanitizeNumber(rawRoundState.scoreTeamB, 0));
   safeState.betTeamA = Math.max(0, normalizeBetAmount(rawRoundState.betTeamA ?? SAMSAR_STANDARD_BET));
   safeState.betTeamB = Math.max(0, normalizeBetAmount(rawRoundState.betTeamB ?? SAMSAR_STANDARD_BET));
   safeState.payoutApplied = Boolean(rawRoundState.payoutApplied);
@@ -3311,6 +2180,12 @@ function sanitizeShotFakeSideBet(rawSideBet, index = 0) {
 
 function sanitizeManualMatchRoundState(rawRoundState) {
   const safeState = {
+    lineup: sanitizeString(rawRoundState?.lineup, ""),
+    paidDeltas: Array.isArray(rawRoundState?.paidDeltas) ? rawRoundState.paidDeltas.map(Number) : null,
+    bottleFirst: rawRoundState?.bottleFirst === "teamB" ? "teamB" : "teamA",
+    bottleMoves: Array.isArray(rawRoundState?.bottleMoves)
+      ? rawRoundState.bottleMoves.filter(value => bottleCounts.includes(value))
+      : [],
     scoreTeamA: 0,
     scoreTeamB: 0,
     winner: "draw",
@@ -3337,8 +2212,8 @@ function sanitizeManualMatchRoundState(rawRoundState) {
   safeState.winner = ["teamA", "teamB", "draw"].includes(rawRoundState.winner) ? rawRoundState.winner : "draw";
   safeState.betTeamA = normalizeBetAmount(rawRoundState.betTeamA);
   safeState.betTeamB = normalizeBetAmount(rawRoundState.betTeamB);
-  safeState.participantsTeamA = sanitizeRoundParticipantIds(rawRoundState.participantsTeamA, "teamA");
-  safeState.participantsTeamB = sanitizeRoundParticipantIds(rawRoundState.participantsTeamB, "teamB");
+  safeState.participantsTeamA = Array.isArray(rawRoundState.participantsTeamA) ? [...new Set(rawRoundState.participantsTeamA.filter(id=>typeof id==="string"))] : [];
+  safeState.participantsTeamB = Array.isArray(rawRoundState.participantsTeamB) ? [...new Set(rawRoundState.participantsTeamB.filter(id=>typeof id==="string"))] : [];
   safeState.payoutApplied = Boolean(rawRoundState.payoutApplied);
   safeState.lastResult = sanitizeString(rawRoundState.lastResult, "");
   safeState.shotFake.multiplier = Math.max(0, Math.round(sanitizeNumber(rawRoundState.shotFake?.multiplier, 10)));
@@ -3367,8 +2242,8 @@ function getOrCreateManualMatchRoundState(gameId = state.progress.currentGame, r
   const safeGameId = isManualMatchGame(gameId) ? gameId : "guess-right-order";
   const roundKey = getManualMatchRoundKey(safeGameId, roundNumber);
   if (!state.manualMatch.rounds[roundKey]) {
-    const defaultParticipantsA = getAvailablePlayersForTeam("teamA").map((player) => player.id);
-    const defaultParticipantsB = getAvailablePlayersForTeam("teamB").map((player) => player.id);
+    const defaultParticipantsA = getActiveParticipantsForTeam("teamA").map((player) => player.id);
+    const defaultParticipantsB = getActiveParticipantsForTeam("teamB").map((player) => player.id);
     state.manualMatch.rounds[roundKey] = sanitizeManualMatchRoundState({
       scoreTeamA: 0,
       scoreTeamB: 0,
@@ -3388,6 +2263,20 @@ function getOrCreateManualMatchRoundState(gameId = state.progress.currentGame, r
     });
   }
   const roundState = sanitizeManualMatchRoundState(state.manualMatch.rounds[roundKey]);
+  if (state.progress.currentGame === safeGameId && !roundState.payoutApplied) {
+    const ids = key => getActiveParticipantsForTeam(key).map(p=>p.id);
+    const a=ids("teamA"), b=ids("teamB");
+    const lineup=JSON.stringify([a,b]);
+    if (roundState.lineup !== lineup) {
+      const keep = (selected, active) => {
+        const valid = selected.filter(id => active.includes(id));
+        return !roundState.lineup && valid.length ? valid : active;
+      };
+      roundState.participantsTeamA=keep(roundState.participantsTeamA,a);
+      roundState.participantsTeamB=keep(roundState.participantsTeamB,b);
+      roundState.lineup=lineup;
+    }
+  }
   state.manualMatch.rounds[roundKey] = roundState;
   return roundState;
 }
@@ -3414,16 +2303,7 @@ function getShotFakeRoundRoles(roundNumber = state.progress.currentRound) {
 }
 
 function getShotFakeOpponentCount(roundState, teamKey) {
-  const key = teamKey === "teamA" ? "participantsTeamA" : "participantsTeamB";
-  const selected = sanitizeRoundParticipantIds(roundState?.[key], teamKey).length;
-  if (selected > 0) {
-    return selected;
-  }
-  const active = countActiveWithJoker(teamKey);
-  if (active > 0) {
-    return active;
-  }
-  return Math.max(1, getAvailablePlayersForTeam(teamKey).length);
+  return roundState[teamKey==="teamA"?"participantsTeamA":"participantsTeamB"].length;
 }
 
 function sanitizeCurseHorse(rawHorse, index = 0) {
@@ -3493,6 +2373,7 @@ function sanitizeCurseRoundState(rawRoundState, horseIds = state.curseRace?.hors
     moveSteps: 1,
     winnerHorseId: "",
     cardHistory: [],
+    turnCount: 0,
     payoutApplied: false,
     lastResult: "",
     participantsTeamA: [],
@@ -3513,6 +2394,7 @@ function sanitizeCurseRoundState(rawRoundState, horseIds = state.curseRace?.hors
   safe.moveHorseId = safeHorseIds.includes(rawRoundState.moveHorseId) ? rawRoundState.moveHorseId : fallbackHorseId;
   safe.moveSteps = Math.max(1, Math.round(sanitizeNumber(rawRoundState.moveSteps, 1)));
   safe.winnerHorseId = safeHorseIds.includes(rawRoundState.winnerHorseId) ? rawRoundState.winnerHorseId : "";
+  safe.turnCount = Math.max(0, Math.round(sanitizeNumber(rawRoundState.turnCount, rawRoundState.cardHistory?.length || 0)));
   safe.cardHistory = Array.isArray(rawRoundState.cardHistory)
     ? rawRoundState.cardHistory
         .map((entry) => sanitizeString(entry, "").trim())
@@ -3615,6 +2497,18 @@ function sanitizeState(rawState) {
   clean.showUi.completedGameIds = Array.isArray(source.showUi?.completedGameIds)
     ? Array.from(new Set(source.showUi.completedGameIds.filter((gameId) => GAME_ORDER.includes(gameId))))
     : [];
+  clean.showUi.paused = {};
+  for (const id of GAME_ORDER) {
+    const saved = source.showUi?.paused?.[id];
+    if (saved && getGameFlowState(id, saved.step)) {
+      clean.showUi.paused[id] = {
+        round: clampNumber(Math.round(sanitizeNumber(saved.round, 1)), 1, getGameRoundLimit(id)),
+        step: saved.step,
+        locked: Boolean(saved.locked),
+        answerLocked: Boolean(saved.answerLocked)
+      };
+    }
+  }
   clean.showUi.lineupReadyByGame = {};
   if (source.showUi?.lineupReadyByGame && typeof source.showUi.lineupReadyByGame === "object") {
     for (const gameId of GAME_ORDER) {
@@ -3664,7 +2558,25 @@ function sanitizeState(rawState) {
   clean.trivia.turnTeamKey = ["teamA", "teamB"].includes(source.trivia?.turnTeamKey)
     ? source.trivia.turnTeamKey
     : clean.trivia.turnTeamKey;
-  clean.trivia.categories = sanitizeTriviaCategories(source.trivia?.categories);
+  const trivia = source.trivia || {};
+  clean.trivia.completedVariants = [1,2,3].filter(id => Array.isArray(trivia.completedVariants) && trivia.completedVariants.includes(id));
+  clean.trivia.variant = [1,2,3].includes(trivia.variant) ? trivia.variant : 1;
+  if (trivia.variant && trivia.categories?.length === TRIVIA_TOPICS_PER_PAGE) {
+    // Preserve the shuffled answer order across reloads.
+    clean.trivia.categories = sanitizeTriviaCategories(trivia.categories);
+  } else if (trivia.categories?.length > TRIVIA_TOPICS_PER_PAGE &&
+      (Object.values(trivia.rounds || {}).some(round => round?.resultChecked) ||
+       (clean.progress.currentGame === "trivia" && clean.showUi.liveRoundStep !== "topic-select"))) {
+    // Keep previously answered and selected cards when opening an old edition 2 save.
+    const pinned = new Set(Object.values(trivia.rounds || {}).flatMap(r => [r?.resultCategoryId, ...(r?.usedCategoryIds || [])]));
+    pinned.add(trivia.rounds?.[getTriviaRoundKey(clean.progress.currentRound)]?.selectedCategoryId);
+    clean.trivia.categories = sanitizeTriviaCategories(trivia.categories)
+      .sort((a,b)=>Number(pinned.has(b.id))-Number(pinned.has(a.id))).slice(0,TRIVIA_TOPICS_PER_PAGE);
+    clean.trivia.variant = 0;
+  } else if (trivia.variant === 0 && trivia.categories?.length === TRIVIA_TOPICS_PER_PAGE) {
+    clean.trivia.variant = 0;
+    clean.trivia.categories = sanitizeTriviaCategories(trivia.categories);
+  }
   const categoryIdSet = new Set(clean.trivia.categories.map((category) => category.id));
 
   if (source.trivia?.rounds && typeof source.trivia.rounds === "object") {
@@ -3678,7 +2590,29 @@ function sanitizeState(rawState) {
     }
   }
 
-  clean.pretul.items = sanitizePretulItems(source.pretul?.items);
+  // Keep the result history and any question already open when updating a saved board.
+  if (clean.trivia.variant === 1) {
+    const pinned = new Set(Object.values(clean.trivia.rounds).flatMap(round =>
+      [...round.usedCategoryIds, round.resultCategoryId]));
+    const active = clean.progress.currentGame === "trivia"
+      ? { round: clean.progress.currentRound, step: clean.showUi.liveRoundStep }
+      : clean.showUi.paused?.trivia;
+    if (active && active.step !== "topic-select") {
+      pinned.add(clean.trivia.rounds[getTriviaRoundKey(active.round)]?.selectedCategoryId);
+    }
+    clean.trivia.categories = clean.trivia.categories.map((card, index) => {
+      const updated = DEFAULT_TRIVIA_CATEGORIES[index];
+      if (!updated || pinned.has(card.id) || card.question === updated.question) return card;
+      return { ...updated, options: [...updated.options], correctOptionIndex: updated.correctAnswerIndex };
+    });
+  }
+
+  // Update unused cards in older saves, retaining historical references.
+  const playedPrices = new Set(Object.values(source.pretul?.rounds || {})
+    .filter(r => r?.payoutApplied).map(r => r.selectedItemId));
+  const savedItems = sanitizePretulItems(source.pretul?.items);
+  clean.pretul.items = sanitizePretulItems(DEFAULT_PRETUL_ITEMS.map(item =>
+    playedPrices.has(item.id) ? savedItems.find(old => old.id === item.id) || item : item));
   const pretulItemIdSet = new Set(clean.pretul.items.map((item) => item.id));
 
   if (source.pretul?.rounds && typeof source.pretul.rounds === "object") {
@@ -3692,7 +2626,7 @@ function sanitizeState(rawState) {
     }
   }
 
-  clean.filmGame.items = sanitizeFilmItems(source.filmGame?.items);
+  clean.filmGame.items = sanitizeFilmItems(DEFAULT_FILM_ITEMS);
   const filmItemIdSet = new Set(clean.filmGame.items.map((item) => item.id));
 
   if (source.filmGame?.rounds && typeof source.filmGame.rounds === "object") {
@@ -3706,7 +2640,7 @@ function sanitizeState(rawState) {
     }
   }
 
-  clean.samsarGame.roundsData = sanitizeSamsarRoundsData(source.samsarGame?.roundsData);
+  clean.samsarGame.roundsData = sanitizeSamsarRoundsData(DEFAULT_SAMSAR_ROUNDS);
   if (source.samsarGame?.rounds && typeof source.samsarGame.rounds === "object") {
     for (const [roundKey, rawRoundState] of Object.entries(source.samsarGame.rounds)) {
       clean.samsarGame.rounds[roundKey] = sanitizeSamsarRoundState(rawRoundState);
@@ -3774,7 +2708,7 @@ function loadState() {
         continue;
       }
       const parsed = JSON.parse(stored);
-      return sanitizeState(parsed);
+      return parsed;
     }
     return cloneDefaultState();
   } catch (error) {
@@ -4436,7 +3370,7 @@ function saveState(statusMessage) {
       `Saved at ${new Date(state.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
     setSaveStatus(label);
   } catch (error) {
-    setSaveStatus("Save failed. Check browser storage permissions.");
+    studioNotice("Partida nu s-a putut salva. Exportă o copie din panoul gazdei.");
   }
 }
 
@@ -4528,6 +3462,7 @@ function buildSaveExportPayload() {
   saveCurrentRoundSnapshot();
   return {
     app: "gameshow-host-dashboard",
+    edition: 2,
     formatVersion: SAVE_EXPORT_FORMAT_VERSION,
     exportedAt: new Date().toISOString(),
     state: sanitizeState(JSON.parse(JSON.stringify(state)))
@@ -4572,16 +3507,22 @@ function importSaveDataFromText(rawText) {
 
   try {
     const parsed = JSON.parse(source);
+    if (parsed?.edition !== 2) {
+      studioNotice("Alege o salvare din ediția 2. Partida curentă a fost păstrată.");
+      return;
+    }
     const importedState =
       parsed && typeof parsed === "object" && parsed.state && typeof parsed.state === "object"
         ? parsed.state
         : parsed;
-    if (!importedState || typeof importedState !== "object") {
+    if (!importedState?.teams?.teamA || !importedState.teams.teamB || !importedState.progress) {
       throw new Error("Invalid payload");
     }
 
     stopCurseRaceSimulation({ render: false, persist: false });
     state = sanitizeState(importedState);
+    state.showUi.hostPanelOpen = false;
+    studioNotice("Partidă importată.");
     loadCurrentRoundSnapshot();
     resultUndoStack = [];
     renderAll();
@@ -4597,7 +3538,7 @@ function importSaveDataFromText(rawText) {
     saveState("Save imported.");
   } catch (error) {
     setSaveTransferStatus("Import failed: invalid JSON format.", true);
-    saveState("Save import failed.");
+    studioNotice("Fișierul nu conține o partidă GameShow validă.");
   }
 }
 
@@ -4781,10 +3722,7 @@ function getSelectableGameLineupPlayers(teamKey) {
   if (!["teamA", "teamB"].includes(teamKey)) {
     return [];
   }
-  const activeIds = new Set(state.roundSelection.activeByTeam[teamKey] || []);
-  const availablePlayers = state.teams[teamKey].players.filter((player) => player.status === "available");
-  const lineupPlayers = availablePlayers.filter((player) => activeIds.has(player.id));
-  return lineupPlayers.length > 0 ? lineupPlayers : availablePlayers;
+  return getActiveParticipantsForTeam(teamKey).map(({id}) => findPlayerRecordById(id).player);
 }
 
 function getShowScreenTitle(screenId = state.showUi?.activeScreen) {
@@ -5004,7 +3942,7 @@ function setGameLineupReady(gameId, nextReady) {
 }
 
 function hasAnyCurrentGameLineupMembers() {
-  return countActiveWithJoker("teamA") > 0 || countActiveWithJoker("teamB") > 0;
+  return countActiveWithJoker("teamA") > 0 && countActiveWithJoker("teamB") > 0;
 }
 
 function isOverlayAnswerLocked() {
@@ -5050,6 +3988,7 @@ function startGameNightFlow(options = {}) {
   ensureShowUiState();
   state.showUi.gameNightStarted = true;
   state.showUi.completedGameIds = [];
+  state.showUi.paused = {};
   for (const gameId of GAME_ORDER) {
     state.showUi.lineupReadyByGame[gameId] = false;
     state.roundSelection.history[getGameLineupKey(gameId)] = buildDefaultTeamLineupSnapshot();
@@ -5070,9 +4009,13 @@ function finishCurrentGameAndReturn(options = {}) {
   const persist = options.persist !== false;
   ensureShowUiState();
   const finishedGameId = state.progress.currentGame;
+  if (finishedGameId === "trivia" && state.trivia.variant && !state.trivia.completedVariants.includes(state.trivia.variant)) {
+    state.trivia.completedVariants.push(state.trivia.variant);
+  }
   if (!state.showUi.completedGameIds.includes(finishedGameId)) {
     state.showUi.completedGameIds.push(finishedGameId);
   }
+  delete state.showUi.paused?.[finishedGameId];
   state.showUi.lineupReadyByGame[finishedGameId] = false;
   state.roundSelection.history[getGameLineupKey(finishedGameId)] = buildDefaultTeamLineupSnapshot();
   if (isGameNightComplete()) {
@@ -5086,7 +4029,7 @@ function finishCurrentGameAndReturn(options = {}) {
   }
 
   const nextGameId = getNextUnfinishedGameId();
-  switchRoundContext(nextGameId, 1, { navigateToSection: false });
+  selectStudioGame(nextGameId);
   state.showUi.activeScreen = "game-select";
   setLastResultSummary(`${getGameLabel(nextGameId)} is next. Choose when ready.`);
   renderAll();
@@ -5176,74 +4119,6 @@ function getCurrentRoundResultForShow(gameId) {
   return "";
 }
 
-function getGameIntroRules(gameId) {
-  if (gameId === "trivia") {
-    return [
-      "One team plays each round; turn switches automatically after result.",
-      "Flow: Topic Select -> Bet -> Question+Answers -> Result -> next topic.",
-      `Multiple choice topics are disabled after use; correct gives +${formatMoney(getStandardFixedBonus("trivia"))} bonus + bet win.`,
-      `Game ends after ${getGameRoundLimit("trivia")} topics.`
-    ];
-  }
-  if (gameId === "pretul-corect") {
-    return [
-      "Both teams submit a price estimate and a bet.",
-      "Winner is auto-detected by closest distance to real price.",
-      `Equal distance is a tie and both bets are returned. Winner payout: +${formatMoney(getStandardFixedBonus("pretul-corect"))} bonus + bet win.`,
-      `Game ends after ${getGameRoundLimit("pretul-corect")} products.`
-    ];
-  }
-  if (gameId === "film-joc-franciza-fun-fact") {
-    return [
-      "Team-vs-team visual round with Character/Title, Franchise, and Fun Fact components.",
-      "Image and reveal cards are played together on the same live stage step.",
-      "Partial payout is based on component scores (1/1/3).",
-      "Bet activates only with minimum 2 of 3 components correct (per team).",
-      `Game ends after ${getGameRoundLimit("film-joc-franciza-fun-fact")} rounds.`
-    ];
-  }
-  if (gameId === "cel-mai-bun-samsar") {
-    return [
-      "Fast flow: Bet setup -> Live duel -> Result + payout.",
-      "Round persona + duelist selection are inside Live Duel screen.",
-      `Higher manual score wins the round; tie returns bets. Winner gets +${formatMoney(getStandardFixedBonus("cel-mai-bun-samsar"))} bonus + bet win.`,
-      `Game ends after ${getGameRoundLimit("cel-mai-bun-samsar")} rounds.`
-    ];
-  }
-  if (gameId === "guess-right-order") {
-    return [
-      "Team vs team manual result entry.",
-      `Standard payout with draw allowed (+${formatMoney(getStandardFixedBonus("guess-right-order"))} winner bonus + bet win).`,
-      `Game lineup is selected once at game start, ${getGameRoundLimit("guess-right-order")} rounds total.`
-    ];
-  }
-  if (gameId === "beer-pong") {
-    return [
-      "Team vs team manual result entry.",
-      `Standard payout with draw allowed (+${formatMoney(getStandardFixedBonus("beer-pong"))} winner bonus + bet win).`,
-      `Game lineup is selected once at game start, ${getGameRoundLimit("beer-pong")} rounds total.`
-    ];
-  }
-  if (gameId === "shot-fake") {
-    return [
-      "Round roles alternate automatically: one shot team (no bet), one detector team (places bet).",
-      "If detector wins: +winner bonus + detector bet x active opponents.",
-      "If shot team wins: shot team gets only winner bonus, detector loses its bet.",
-      "Round can include multiple side bets and optional manual adjust.",
-      `${getGameRoundLimit("shot-fake")} rounds total (3 per side).`
-    ];
-  }
-  if (gameId === "curse-de-cai") {
-    return [
-      "Bet-only horse race with automatic card-draw simulation.",
-      "Multiple horse bets are allowed per team.",
-      "Only the winning horse bet pays x4; all others lose.",
-      `${getGameRoundLimit("curse-de-cai")} races total.`
-    ];
-  }
-  return ["Regulile acestui joc pot fi completate din Settings."];
-}
-
 function shouldShowLiveStageControls(gameId, liveStep) {
   const _gameId = gameId;
   const _liveStep = liveStep;
@@ -5260,10 +4135,12 @@ function renderShowStageControls(gameId = state.progress.currentGame, liveStep =
   const triviaTeam = state.progress.currentGame === "trivia" ? getCurrentTriviaTeam() : "";
   const filmTeam = state.progress.currentGame === "film-joc-franciza-fun-fact" ? getCurrentFilmTeam() : "";
   const activeGameTeam = triviaTeam || filmTeam;
-  const infoLabel = activeGameTeam
-    ? `${state.teams[activeGameTeam].name} is up`
+  const infoLabel = gameId === BOTTLES
+    ? `${state.teams.teamA.name}  ${bottleScore("teamA")} – ${bottleScore("teamB")}  ${state.teams.teamB.name}`
+    : activeGameTeam
+    ? `La rând · ${state.teams[activeGameTeam].name}`
     : `${state.teams.teamA.name} vs ${state.teams.teamB.name}`;
-  const compactStatus = `${getGameLabel(gameId)} - Round ${state.progress.currentRound}`;
+  const compactStatus = gameId === "trivia" ? `Vrei să fii milionar? · ${state.progress.currentRound} / 20` : `${covers[gameId].title} · Runda ${state.progress.currentRound}`;
 
   return `
     <div class="show-control-strip">
@@ -5391,13 +4268,13 @@ function renderShowPlayerAssignmentBoard() {
         <div class="show-assignment-chip-actions">
           <button class="pill-btn ${currentLane === "teamA" ? "is-active" : ""}" type="button" data-show-player-assign data-player-id="${
             token.id
-          }" data-target-lane="teamA" ${disabledTeamA} title="Move left to ${escapeHtml(state.teams.teamA.name)}">L</button>
+          }" data-target-lane="teamA" ${disabledTeamA} title="Move left to ${escapeHtml(state.teams.teamA.name)}">A</button>
           <button class="pill-btn ${currentLane === "out" ? "is-active" : ""}" type="button" data-show-player-assign data-player-id="${
             token.id
-          }" data-target-lane="out" ${disabledBench} title="Move to bench">Bench</button>
+          }" data-target-lane="out" ${disabledBench} title="Move to bench">Rezervă</button>
           <button class="pill-btn ${currentLane === "teamB" ? "is-active" : ""}" type="button" data-show-player-assign data-player-id="${
             token.id
-          }" data-target-lane="teamB" ${disabledTeamB} title="Move right to ${escapeHtml(state.teams.teamB.name)}">R</button>
+          }" data-target-lane="teamB" ${disabledTeamB} title="Move right to ${escapeHtml(state.teams.teamB.name)}">B</button>
         </div>
       </article>
     `);
@@ -5407,17 +4284,17 @@ function renderShowPlayerAssignmentBoard() {
     {
       lane: "teamA",
       title: state.teams.teamA.name,
-      subtitle: `${countActiveWithJoker("teamA")} active`
+      subtitle: `${countActiveWithJoker("teamA")} activi`
     },
     {
       lane: "out",
-      title: "Bench / Inactive",
-      subtitle: `${laneBuckets.out.length} tokens`
+      title: "Rezerve",
+      subtitle: `${laneBuckets.out.length} pe bancă`
     },
     {
       lane: "teamB",
       title: state.teams.teamB.name,
-      subtitle: `${countActiveWithJoker("teamB")} active`
+      subtitle: `${countActiveWithJoker("teamB")} activi`
     }
   ]
     .map((laneCard) => {
@@ -5428,7 +4305,7 @@ function renderShowPlayerAssignmentBoard() {
             <p class="show-info-label">${escapeHtml(laneCard.title)}</p>
             <p class="show-info-sub">${escapeHtml(laneCard.subtitle)}</p>
           </div>
-          <div class="show-assignment-lane-body">${tokensHtml || '<p class="show-round-copy">No players.</p>'}</div>
+          <div class="show-assignment-lane-body">${tokensHtml || '<p class="show-round-copy">Niciun jucător.</p>'}</div>
         </section>
       `;
     })
@@ -5437,11 +4314,11 @@ function renderShowPlayerAssignmentBoard() {
   return `
     <article class="show-player-assignment-board">
       <div class="show-player-assignment-head">
-        <h3>Lineup Board</h3>
+        <h3>Selecția pentru acest joc</h3>
         <p class="show-control-note">${
           isLocked
-            ? "Lineup is locked. Unlock to move tokens."
-            : "Move tokens Left / Bench / Right. Lineup stays active for this whole game."
+            ? "Deblochează selecția din panoul gazdei."
+            : "Alege echipa A, B sau banca de rezerve pentru fiecare jucător."
         }</p>
       </div>
       <div class="show-assignment-grid">${laneCards}</div>
@@ -5462,11 +4339,11 @@ function renderShowRosterManagementTeam(teamKey) {
             data-show-roster-name
           >
           <select class="text-input compact-input" data-show-roster-status>
-            <option value="available" ${player.status === "available" ? "selected" : ""}>Available</option>
-            <option value="bench" ${player.status === "bench" ? "selected" : ""}>Bench</option>
-            <option value="unavailable" ${player.status === "unavailable" ? "selected" : ""}>Unavailable</option>
+            <option value="available" ${player.status === "available" ? "selected" : ""}>Disponibil</option>
+            <option value="bench" ${player.status === "bench" ? "selected" : ""}>Rezervă</option>
+            <option value="unavailable" ${player.status === "unavailable" ? "selected" : ""}>Indisponibil</option>
           </select>
-          <button class="pill-btn" type="button" data-show-roster-remove>Remove</button>
+          <button class="pill-btn" type="button" data-show-roster-remove>Elimină</button>
         </article>
       `;
     })
@@ -5474,13 +4351,13 @@ function renderShowRosterManagementTeam(teamKey) {
 
   return `
     <article class="show-control-card show-roster-team-card" data-team="${teamKey}">
-      <h3>${escapeHtml(team.name)} roster</h3>
+      <h3>${escapeHtml(team.name)} · Jucători</h3>
       <div class="show-roster-add-row">
-        <input class="text-input" type="text" placeholder="Add new player..." data-show-roster-add-name data-team="${teamKey}">
-        <button class="primary-btn" type="button" data-show-roster-add data-team="${teamKey}">Add Player</button>
+        <input class="text-input" type="text" placeholder="Nume jucător" data-show-roster-add-name data-team="${teamKey}">
+        <button class="primary-btn" type="button" data-show-roster-add data-team="${teamKey}">Adaugă</button>
       </div>
       <div class="show-roster-list">
-        ${rows || '<p class="show-round-copy">No players yet.</p>'}
+        ${rows || '<p class="show-round-copy">Adaugă primul jucător.</p>'}
       </div>
     </article>
   `;
@@ -5659,11 +4536,11 @@ function buildLegacyLiveRoundContent(gameId, options = {}) {
       <div class="show-info-grid">
         <div class="show-info-card">
           <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} answer</p>
-          <p class="show-info-value">${formatMoney(roundState.answerTeamA)}</p>
+          <p class="show-info-value">${productMoney(item, roundState.answerTeamA)}</p>
         </div>
         <div class="show-info-card">
           <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} answer</p>
-          <p class="show-info-value">${formatMoney(roundState.answerTeamB)}</p>
+          <p class="show-info-value">${productMoney(item, roundState.answerTeamB)}</p>
         </div>
       </div>
       <p class="show-round-copy">Real price is set in host controls and revealed during result screen.</p>
@@ -5741,7 +4618,7 @@ function buildLegacyLiveRoundContent(gameId, options = {}) {
         <p class="show-round-copy">Component score: ${breakdown.totalPoints}/${breakdown.maxPoints} | Correct: ${breakdown.correctCount}/3</p>
       </div>
       <div class="show-info-grid">
-        ${formatComponent("character", "Character / Title")}
+        ${formatComponent("character", "Personaj sau titlu")}
         ${formatComponent("franchise", "Franchise")}
         ${formatComponent("funFact", "Fun Fact")}
       </div>
@@ -5821,8 +4698,8 @@ function buildLegacyLiveRoundContent(gameId, options = {}) {
       .join("");
     const maxBetA = getMaxBetAmount(state.teams.teamA.money, "cel-mai-bun-samsar");
     const maxBetB = getMaxBetAmount(state.teams.teamB.money, "cel-mai-bun-samsar");
-    roundState.betTeamA = maxBetA <= 0 ? 0 : Math.min(normalizeBetAmount(roundState.betTeamA), maxBetA);
-    roundState.betTeamB = maxBetB <= 0 ? 0 : Math.min(normalizeBetAmount(roundState.betTeamB), maxBetB);
+    if (!roundState.payoutApplied) roundState.betTeamA = Math.min(normalizeBetAmount(roundState.betTeamA), maxBetA);
+    if (!roundState.payoutApplied) roundState.betTeamB = Math.min(normalizeBetAmount(roundState.betTeamB), maxBetB);
 
     return `
       ${topBlock}
@@ -5835,12 +4712,12 @@ function buildLegacyLiveRoundContent(gameId, options = {}) {
         <div class="show-info-card">
           <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} active</p>
           <p class="show-info-value">${escapeHtml(playerA?.name || "Not selected")}</p>
-          <p class="show-info-sub">Score: ${roundState.scoreTeamA}</p>
+          <p class="show-info-sub">Punctaj · ${roundState.scoreTeamA}</p>
         </div>
         <div class="show-info-card">
           <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} active</p>
           <p class="show-info-value">${escapeHtml(playerB?.name || "Not selected")}</p>
-          <p class="show-info-sub">Score: ${roundState.scoreTeamB}</p>
+          <p class="show-info-sub">Punctaj · ${roundState.scoreTeamB}</p>
         </div>
       </div>
       <div class="show-overlay-grid two-col">
@@ -5892,6 +4769,7 @@ function buildLegacyLiveRoundContent(gameId, options = {}) {
       }
     }
     const settlement = calculateManualMatchSettlement(manualGameId, roundState);
+    if(roundState.payoutApplied && roundState.paidDeltas) [settlement.deltaA,settlement.deltaB]=roundState.paidDeltas;
     const maxBetA = getMaxBetAmount(state.teams.teamA.money, manualGameId);
     const maxBetB = getMaxBetAmount(state.teams.teamB.money, manualGameId);
     const winnerLabel =
@@ -5920,7 +4798,7 @@ function buildLegacyLiveRoundContent(gameId, options = {}) {
             ${roundState.shotFake.sideBets
               .map((sideBet) => {
                 return `
-                  <div class="show-sidebet-row" data-show-shot-sidebet-id="${sideBet.id}">
+                  <div class="show-sidebet-row" data-show-shot-sidebet-id="${escapeHtml(sideBet.id)}">
                     <input class="text-input" data-show-shot-sidebet-label value="${escapeHtml(sideBet.label)}">
                     <input class="text-input compact-input" data-show-shot-sidebet-amount type="number" min="0" step="10" value="${sideBet.amount}">
                     <select class="text-input compact-input" data-show-shot-sidebet-winner>
@@ -5928,7 +4806,7 @@ function buildLegacyLiveRoundContent(gameId, options = {}) {
                       <option value="teamA" ${sideBet.winner === "teamA" ? "selected" : ""}>Team 1</option>
                       <option value="teamB" ${sideBet.winner === "teamB" ? "selected" : ""}>Team 2</option>
                     </select>
-                    <button class="pill-btn" type="button" data-show-action="manual-sidebet-remove" data-sidebet-id="${sideBet.id}">Remove</button>
+                    <button class="pill-btn" type="button" data-show-action="manual-sidebet-remove" data-sidebet-id="${escapeHtml(sideBet.id)}">Elimină</button>
                   </div>
                 `;
               })
@@ -5941,7 +4819,7 @@ function buildLegacyLiveRoundContent(gameId, options = {}) {
       <div class="show-round-card">
         <p class="show-info-label">${escapeHtml(getGameLabel(manualGameId))}</p>
         <p class="show-round-title">${escapeHtml(state.teams.teamA.name)} ${roundState.scoreTeamA} - ${roundState.scoreTeamB} ${escapeHtml(state.teams.teamB.name)}</p>
-        <p class="show-round-copy">Winner preview: ${escapeHtml(winnerLabel)} | Bets: ${formatMoney(settlement.effectiveBetA)} / ${formatMoney(settlement.effectiveBetB)}</p>
+        <p class="show-round-copy">Winner preview: ${escapeHtml(winnerLabel)} | Mize · ${formatMoney(settlement.effectiveBetA)} / ${formatMoney(settlement.effectiveBetB)}</p>
         <p class="show-round-copy">${capLine}</p>
         ${shotFakeLine}
       </div>
@@ -5991,7 +4869,7 @@ function buildLegacyLiveRoundContent(gameId, options = {}) {
                 <p class="show-info-sub">Detector multiplier this round: x${
                   shotFakeRoles.detectorTeamKey === "teamA" ? settlement.shotFakeBetMultiplierTeamA : settlement.shotFakeBetMultiplierTeamB
                 }</p>
-                <p class="show-info-sub">Discover success: +${formatMoney(settlement.fixedBonus)} + bet x multiplier</p>
+                <p class="show-info-sub">Discover success: +${formatMoney(settlement.fixedBonus)} + miză × multiplier</p>
                 <p class="show-info-sub">Not discovered: shot team gets +${formatMoney(settlement.fixedBonus)} only</p>
               </div>
               <div>
@@ -6215,22 +5093,22 @@ function buildLiveRoundExperienceContent(gameId, liveStep) {
 
 function renderSetupParticipantPicker(contextKey, teamKey, selectedIds = []) {
   const team = state.teams[teamKey];
-  const availablePlayers = getAvailablePlayersForTeam(teamKey);
-  const selectedSet = new Set(sanitizeRoundParticipantIds(selectedIds, teamKey));
+  const availablePlayers = getSelectableGameLineupPlayers(teamKey);
+  const selectedSet = new Set(selectedIds);
   const selectedCount = selectedSet.size;
   const totalCount = availablePlayers.length;
 
   return `
     <article class="show-stage-mini-card show-participant-picker">
       <div class="show-participant-picker-head">
-        <p class="show-info-label">${escapeHtml(team.name)} participants</p>
-        <p class="show-info-sub">${selectedCount}/${totalCount} selected</p>
+        <p class="show-info-label">${escapeHtml(team.name)} · Participanți</p>
+        <p class="show-info-sub">${selectedCount}/${totalCount} selectați</p>
       </div>
       <div class="show-participant-picker-actions">
         <button class="pill-btn" type="button" data-show-participant-all data-context="${escapeHtml(
           contextKey
         )}" data-team="${teamKey}">
-          All team
+          Toată echipa
         </button>
       </div>
       <div class="show-participant-picker-grid">
@@ -6256,14 +5134,24 @@ function renderSetupParticipantPicker(contextKey, teamKey, selectedIds = []) {
   `;
 }
 
+function shotVerdicts(round) {
+  const wagers=round.shotFake.sideBets.filter(bet=>bet.amount>0);
+  if (!wagers.length) return "";
+  return `<div class="show-sidebet-list"><p class="show-info-label">Cine a câștigat pariurile suplimentare?</p>
+    ${wagers.map(bet=>`<label class="show-sidebet-card" data-show-shot-sidebet-id="${escapeHtml(bet.id)}">
+      ${escapeHtml(bet.label)} · ${formatMoney(bet.amount)}
+      <select class="text-input" data-show-shot-sidebet-winner>
+        ${["draw","teamA","teamB"].map(key=>`<option value="${key}" ${bet.winner===key?"selected":""}>${key==="draw"?"Fără transfer":escapeHtml(state.teams[key].name)}</option>`).join("")}
+      </select>
+    </label>`).join("")}</div>`;
+}
+
 function buildLiveRoundFocusContent(gameId, liveStep) {
   if (gameId === "trivia") {
     const roundState = getOrCreateTriviaRoundState();
     const playingTeam = state.teams[roundState.teamKey];
     const maxBet = getMaxBetAmount(playingTeam.money, "trivia");
-    const triviaBet = normalizeBetAmount(
-      roundState.betAmount || elements.triviaBetAmountInput?.value || 100
-    );
+    const triviaBet = Math.min(maxBet,normalizeBetAmount(roundState.betAmount));
     const categoryId =
       liveStep === "result-screen" && roundState.resultCategoryId
         ? roundState.resultCategoryId
@@ -6290,65 +5178,19 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
     ).sort((left, right) => left - right);
 
     if (liveStep === "topic-select") {
-      const totalPages = getTriviaTopicPageCount();
-      const pageIndex = clampTriviaTopicPageIndex(state.showUi.triviaPage, totalPages);
-      const pageStart = pageIndex * TRIVIA_TOPICS_PER_PAGE;
-      const pageCategories = state.trivia.categories.slice(pageStart, pageStart + TRIVIA_TOPICS_PER_PAGE);
-      const topicTiles = pageCategories
-        .map((entry) => {
-          const isUsed = roundState.usedCategoryIds.includes(entry.id);
-          const isSelected = entry.id === roundState.selectedCategoryId;
-          const statusLabel = isUsed ? "USED" : "TOPIC";
-          return `
-            <button class="show-trivia-topic-tile ${isSelected ? "is-selected" : ""}" type="button" data-show-trivia-topic="${
-              entry.id
-            }" ${isUsed ? "disabled" : ""}>
-              <span class="show-trivia-topic-status ${isUsed ? "is-used" : ""}">${statusLabel}</span>
-              <span class="show-trivia-topic-title">${escapeHtml(entry.title)}</span>
-            </button>
-          `;
-        })
-        .join("");
-      const pageButtons =
-        totalPages > 1
-          ? Array.from({ length: totalPages }, (_, idx) => {
-              const active = idx === pageIndex ? "is-active" : "";
-              return `<button class="pill-btn show-trivia-page-btn ${active}" type="button" data-show-trivia-page="${idx}">${
-                idx + 1
-              }</button>`;
-            }).join("")
-          : "";
-      const prevDisabled = pageIndex <= 0 ? "disabled" : "";
-      const nextDisabled = pageIndex >= totalPages - 1 ? "disabled" : "";
-      return `
-        <div class="show-round-card show-trivia-turn-card">
-          <p class="show-info-label">Active Team</p>
-          <p class="show-round-title show-trivia-turn-team">${escapeHtml(playingTeam.name)}</p>
-          <p class="show-round-copy">Pick one topic card.</p>
-        </div>
-        <div class="show-trivia-topic-grid">${topicTiles}</div>
-        ${
-          totalPages > 1
-            ? `<div class="show-trivia-topic-pagination">
-                <button class="pill-btn show-trivia-page-nav" type="button" data-show-trivia-page="prev" ${prevDisabled}>Prev</button>
-                <div class="show-trivia-topic-pages">${pageButtons}</div>
-                <button class="pill-btn show-trivia-page-nav" type="button" data-show-trivia-page="next" ${nextDisabled}>Next</button>
-              </div>`
-            : ""
-        }
-      `;
+      return triviaGrid(roundState);
     }
 
     if (liveStep === "bet-screen") {
       return `
         <article class="show-control-card show-trivia-bet-stage">
-          <p class="show-info-label">Bet Screen</p>
+          <p class="show-info-label">Miza</p>
           <p class="show-round-title show-trivia-topic-focus">${escapeHtml(category?.title || "Select topic first")}</p>
-          <p class="show-round-copy show-trivia-bet-team">Team in play: ${escapeHtml(playingTeam.name)}</p>
+          <p class="show-round-copy show-trivia-bet-team">La rând · ${escapeHtml(playingTeam.name)}</p>
           <div class="show-trivia-bet-core">
-            <label class="show-info-label show-trivia-bet-label" for="showTriviaBetFlow">Bet amount</label>
-            <input id="showTriviaBetFlow" class="text-input show-trivia-bet-input" type="number" min="0" step="10" value="${triviaBet}" data-show-trivia-bet>
-            <p class="show-control-note show-trivia-bet-max">Max bet: ${formatMoney(maxBet)}</p>
+            <label class="show-info-label show-trivia-bet-label" for="showTriviaBetFlow">Miza echipei</label>
+            <input id="showTriviaBetFlow" class="text-input show-trivia-bet-input" type="number" min="0" step="10" value="${triviaBet}" ${maxBet===0?"disabled":""} data-show-trivia-bet>
+            <p class="show-control-note show-trivia-bet-max">${maxBet===0?"Fără miză · poți câștiga bonusul":"Miză maximă · "+formatMoney(maxBet)}</p>
           </div>
           <div class="show-trivia-bet-presets">
             ${betPresets
@@ -6372,12 +5214,13 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
           : `Question missing for ${category?.title || "Trivia topic"}.`;
       return `
         <section class="show-trivia-qa-stage">
-          <p class="show-info-label">Topic</p>
+          <p class="show-info-label">Categorie</p>
           <p class="show-trivia-category-title">${escapeHtml(category?.title || "No topic selected")}</p>
           <h2 class="show-trivia-question">${escapeHtml(questionText)}</h2>
           <div class="show-trivia-options-grid">
             ${options
               .map((option, index) => {
+                if (roundState.help.half?.includes(index)) return `<div class="quiz-removed">${"ABCD"[index]} · Eliminat</div>`;
                 const selected = selectedOptionIndex === index ? "is-selected" : "";
                 return `
                   <button class="show-trivia-answer-btn ${selected}" type="button" data-show-trivia-option="${index}">
@@ -6388,6 +5231,7 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
               })
               .join("")}
           </div>
+          ${showHelp(roundState)}
         </section>
       `;
     }
@@ -6400,7 +5244,7 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
       roundState.isCorrect === true
         ? "CORECT"
         : roundState.isCorrect === false
-          ? "GRESIT"
+          ? "GREȘIT"
           : "RESULT PENDING";
     const verdictTone = roundState.isCorrect === true ? "is-correct" : roundState.isCorrect === false ? "is-wrong" : "";
     const deltaTone = roundState.lastDelta >= 0 ? "is-positive" : "is-negative";
@@ -6411,17 +5255,17 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
       <div class="show-round-card show-trivia-result-stage ${verdictTone}">
         <p class="show-trivia-verdict">${verdictLabel}</p>
         <div class="show-trivia-answer-compare">
-          <p class="show-info-label">Selected</p>
+          <p class="show-info-label">Răspuns ales</p>
           <p class="show-round-copy">${escapeHtml(selectedOptionText || "No answer selected")}</p>
         </div>
         <div class="show-trivia-answer-compare">
-          <p class="show-info-label">Correct</p>
+          <p class="show-info-label">Corect</p>
           <p class="show-round-copy">${escapeHtml(options[correctIndex] || category?.answer || "N/A")}</p>
         </div>
-        <p class="show-round-copy">Bet impact: <strong>${betDeltaLabel}</strong></p>
-        <p class="show-round-copy">Fixed bonus impact: <strong>${bonusDeltaLabel}</strong></p>
+        <p class="show-round-copy">Pariu · <strong>${betDeltaLabel}</strong></p>
+        <p class="show-round-copy">Bonus · <strong>${bonusDeltaLabel}</strong></p>
         <p class="show-trivia-delta ${deltaTone}">${deltaLabel}</p>
-        <p class="show-round-copy">${escapeHtml(playingTeam.name)} now has ${formatMoney(playingTeam.money)}.</p>
+        <p class="show-round-copy">${escapeHtml(playingTeam.name)} are acum ${formatMoney(playingTeam.money)}.</p>
       </div>
     `;
   }
@@ -6438,14 +5282,16 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
     const item = state.pretul.items.find((entry) => entry.id === roundState.selectedItemId) || null;
     const productTitle = getPretulItemTitle(item);
     const categoryTitle = getPretulItemCategory(item);
-    const sourceUrl = sanitizeString(item?.productUrl, "").trim();
+    const sourceUrl = item && shopName(item) !== "Magazin" ? item.productUrl : "";
     const quickSpecs = Array.isArray(item?.quickSpecs)
       ? item.quickSpecs.map((spec) => sanitizeString(spec, "").trim()).filter((spec) => spec.length > 0).slice(0, 4)
       : [];
     const maxBetA = getMaxBetAmount(state.teams.teamA.money, "pretul-corect");
     const maxBetB = getMaxBetAmount(state.teams.teamB.money, "pretul-corect");
-    roundState.betTeamA = maxBetA <= 0 ? 0 : Math.min(normalizeBetAmount(roundState.betTeamA), maxBetA);
-    roundState.betTeamB = maxBetB <= 0 ? 0 : Math.min(normalizeBetAmount(roundState.betTeamB), maxBetB);
+    if (!roundState.payoutApplied) {
+      roundState.betTeamA = Math.min(normalizeBetAmount(roundState.betTeamA), maxBetA);
+      roundState.betTeamB = Math.min(normalizeBetAmount(roundState.betTeamB), maxBetB);
+    }
     if (roundState.participantsTeamA.length === 0) {
       roundState.participantsTeamA = getAvailablePlayersForTeam("teamA").map((player) => player.id);
     }
@@ -6454,24 +5300,11 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
     }
     roundState.chooserTeamKey = ["teamA", "teamB"].includes(roundState.chooserTeamKey) ? roundState.chooserTeamKey : "teamA";
     roundState.realPrice = getPretulItemActualPrice(item);
-    const diffA = Math.abs(roundState.answerTeamA - roundState.realPrice);
-    const diffB = Math.abs(roundState.answerTeamB - roundState.realPrice);
+    const diffA = priceDistance(roundState.answerTeamA, roundState.realPrice);
+    const diffB = priceDistance(roundState.answerTeamB, roundState.realPrice);
     const winnerLabel =
-      diffA < diffB ? state.teams.teamA.name : diffB < diffA ? state.teams.teamB.name : "Tie (equal distance)";
+      diffA < diffB ? state.teams.teamA.name : diffB < diffA ? state.teams.teamB.name : "Egalitate";
     const chooserTeam = state.teams[roundState.chooserTeamKey];
-    const scaleMin = Math.max(
-      0,
-      Math.min(roundState.answerTeamA, roundState.answerTeamB, roundState.realPrice) - 100
-    );
-    const scaleMax =
-      Math.max(roundState.answerTeamA, roundState.answerTeamB, roundState.realPrice) + 100;
-    const scaleSpan = Math.max(1, scaleMax - scaleMin);
-    const markerPosition = (value) =>
-      Math.max(0, Math.min(100, Math.round(((value - scaleMin) / scaleSpan) * 100)));
-    const realPos = markerPosition(roundState.realPrice);
-    const guessPosA = markerPosition(roundState.answerTeamA);
-    const guessPosB = markerPosition(roundState.answerTeamB);
-
     if (liveStep === "topic-select") {
       const cards = state.pretul.items
         .map((entry) => {
@@ -6483,7 +5316,7 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
             }" ${
               isUsed ? "disabled" : ""
             }>
-              <span class="show-stage-topic-status">${isUsed ? "USED" : "TOPIC"}</span>
+              <span class="show-stage-topic-status">${isUsed ? "JUCAT" : "CATEGORIE"}</span>
               <span class="show-stage-topic-title">${escapeHtml(getPretulItemCategory(entry))}</span>
             </button>
           `;
@@ -6492,90 +5325,18 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
       const hasAvailable = state.pretul.items.some((entry) => !usedItemIds.has(entry.id));
       return `
         <section class="show-stage-stack">
-          <p class="show-info-label">Pretul Corect / Topic Select</p>
-          <p class="show-round-title">Pick the next category</p>
+          <p class="kicker">Categoria ${state.progress.currentRound} din 12</p>
+          <p class="show-round-title">${escapeHtml(chooserTeam.name)} · Alegeți categoria</p>
           <div class="show-stage-topic-grid">${cards}</div>
-          ${hasAvailable ? "" : '<p class="show-round-copy">All category cards are used. Finish game to return to Game Select.</p>'}
+          ${hasAvailable ? "" : '<p class="show-round-copy">Toate categoriile au fost jucate. Încheie jocul pentru a reveni la meniu.</p>'}
         </section>
       `;
     }
 
-    if (liveStep === "bet-screen") {
-      return `
-        <section class="show-stage-stack">
-          <p class="show-info-label">Bet Screen</p>
-          <p class="show-round-title">${escapeHtml(categoryTitle || "Select category first")}</p>
-          <article class="show-stage-mini-card">
-            <p class="show-info-label">Category chooser</p>
-            <select class="text-input" data-show-pretul-chooser-team>
-              <option value="teamA" ${roundState.chooserTeamKey === "teamA" ? "selected" : ""}>${escapeHtml(
-                state.teams.teamA.name
-              )}</option>
-              <option value="teamB" ${roundState.chooserTeamKey === "teamB" ? "selected" : ""}>${escapeHtml(
-                state.teams.teamB.name
-              )}</option>
-            </select>
-            <p class="show-info-sub">${escapeHtml(chooserTeam.name)} locked this category for the round.</p>
-          </article>
-          <div class="show-vs-input-grid">
-            <article class="show-stage-mini-card">
-              <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} Bet</p>
-              <input class="text-input show-stage-money-input" type="number" min="0" step="10" value="${roundState.betTeamA}" data-show-pretul-bet-teama>
-              <p class="show-info-sub">Max: ${formatMoney(maxBetA)}</p>
-            </article>
-            <article class="show-stage-mini-card">
-              <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} Bet</p>
-              <input class="text-input show-stage-money-input" type="number" min="0" step="10" value="${roundState.betTeamB}" data-show-pretul-bet-teamb>
-              <p class="show-info-sub">Max: ${formatMoney(maxBetB)}</p>
-            </article>
-          </div>
-          <div class="show-vs-input-grid">
-            ${renderSetupParticipantPicker("pretul-corect", "teamA", roundState.participantsTeamA)}
-            ${renderSetupParticipantPicker("pretul-corect", "teamB", roundState.participantsTeamB)}
-          </div>
-        </section>
-      `;
-    }
-
-    if (["product-reveal", "answer-entry", "price-reveal"].includes(liveStep)) {
-      return `
-        <section class="show-stage-stack show-pretul-product-stage">
-          <p class="show-info-label">Product + Guesses</p>
-          <p class="show-round-title">${escapeHtml(productTitle || "No product selected")}</p>
-          <p class="show-round-copy">Category: ${escapeHtml(categoryTitle || "N/A")}</p>
-          <figure class="show-film-stage-figure">
-            <img src="${escapeHtml(item?.imageUrl || PRETUL_PRODUCT_PLACEHOLDER)}" alt="${escapeHtml(
-              productTitle || "Product reveal"
-            )}">
-            <figcaption>${escapeHtml(item?.imageHint || productTitle || "No product selected")}</figcaption>
-          </figure>
-          ${
-            sourceUrl
-              ? `<p class="show-round-copy">Source: <a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
-                  sourceUrl
-                )}</a></p>`
-              : ""
-          }
-          ${
-            quickSpecs.length > 0
-              ? `<ul class="show-pretul-spec-strip">${quickSpecs
-                  .map((spec) => `<li>${escapeHtml(spec)}</li>`)
-                  .join("")}</ul>`
-              : ""
-          }
-          <div class="show-vs-input-grid">
-            <article class="show-stage-mini-card">
-              <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} Guess</p>
-              <input class="text-input show-stage-money-input" type="number" min="0" step="1" value="${roundState.answerTeamA}" data-show-pretul-answer-teama>
-            </article>
-            <article class="show-stage-mini-card">
-              <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} Guess</p>
-              <input class="text-input show-stage-money-input" type="number" min="0" step="1" value="${roundState.answerTeamB}" data-show-pretul-answer-teamb>
-            </article>
-          </div>
-          <p class="show-round-copy">Real price stays hidden until result reveal. Press <strong>Auto Winner + Payout</strong> when ready.</p>
-        </section>
-      `;
+    if (liveStep === "bet-screen") return priceSetup(roundState, categoryTitle);
+    if (!item) return '<p>Toate produsele au fost jucate.</p>';
+    if (liveStep === "product-reveal" || liveStep === "answer-entry") {
+      return priceGuess(roundState, item, liveStep === "answer-entry");
     }
 
     const fixedBonus = getStandardFixedBonus("pretul-corect");
@@ -6586,56 +5347,48 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
     const deltaB = winnerTeamKey === "teamB" ? winnerPayout : winnerTeamKey === "teamA" ? -roundState.betTeamB : 0;
     return `
       <section class="show-stage-stack show-stage-result-card">
-        <p class="show-info-label">Auto Winner</p>
+        <p class="show-info-label">Câștigător</p>
         <p class="show-stage-result-headline">${escapeHtml(winnerLabel)}</p>
         <p class="show-round-copy">${escapeHtml(productTitle || "Selected product")} (${escapeHtml(
           categoryTitle || "Category"
         )})</p>
-        ${
-          sourceUrl
-            ? `<p class="show-round-copy">Source: <a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
-                sourceUrl
-              )}</a></p>`
-            : ""
-        }
-        <div class="show-pretul-scale">
-          <div class="show-pretul-scale-track"></div>
-          <div class="show-pretul-scale-marker is-real" style="left:${realPos}%;">Real ${formatMoney(roundState.realPrice)}</div>
-          <div class="show-pretul-scale-marker is-team-a" style="left:${guessPosA}%;">${escapeHtml(
-            state.teams.teamA.name
-          )}: ${formatMoney(roundState.answerTeamA)}</div>
-          <div class="show-pretul-scale-marker is-team-b" style="left:${guessPosB}%;">${escapeHtml(
-            state.teams.teamB.name
-          )}: ${formatMoney(roundState.answerTeamB)}</div>
+        <div class="shopping final-price">
+          <img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.imageHint)}">
+          <div>
+            <p class="kicker">${priceUnit(item)==="EUR"?"Preț de listă":"Preț de referință"}</p>
+            <h2>${productMoney(item, roundState.realPrice)}</h2>
+            <a class="source" href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">Vezi produsul pe ${shopName(item)} ↗</a>
+            <p class="show-info-sub">Prețul din magazin se poate schimba.</p>
+          </div>
         </div>
         <div class="show-vs-input-grid">
           <article class="show-stage-mini-card">
-            <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} estimate</p>
-            <p class="show-info-value">${formatMoney(roundState.answerTeamA)}</p>
-            <p class="show-info-sub">Absolute distance: ${formatMoney(diffA)}</p>
+            <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} · Estimare în ${priceUnit(item)}</p>
+            <p class="show-info-value">${productMoney(item, roundState.answerTeamA)}</p>
+            <p class="show-info-sub">Diferență · ${productMoney(item, diffA)}</p>
           </article>
           <article class="show-stage-mini-card">
-            <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} estimate</p>
-            <p class="show-info-value">${formatMoney(roundState.answerTeamB)}</p>
-            <p class="show-info-sub">Absolute distance: ${formatMoney(diffB)}</p>
+            <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} · Estimare în ${priceUnit(item)}</p>
+            <p class="show-info-value">${productMoney(item, roundState.answerTeamB)}</p>
+            <p class="show-info-sub">Diferență · ${productMoney(item, diffB)}</p>
           </article>
         </div>
         <div class="show-stage-mini-card">
-          <p class="show-info-label">Payout summary</p>
+          <p class="show-info-label">Câștiguri</p>
           ${
             winnerTeamKey === "draw"
-              ? `<p class="show-round-copy">Round is draw. Distances are equal, no team payout is applied.</p>`
-              : `<p class="show-round-copy"><strong>${escapeHtml(state.teams[winnerTeamKey].name)}</strong> wins <strong>+${formatMoney(
+              ? `<p class="show-round-copy">Egalitate. Ambele echipe își recuperează mizele.</p>`
+              : `<p class="show-round-copy"><strong>${escapeHtml(state.teams[winnerTeamKey].name)}</strong> câștigă <strong>+${formatMoney(
                   winnerPayout
-                )}</strong> (bonus + bet), while <strong>${
+                )}</strong> (bonus și pariu), iar <strong>${
                   winnerTeamKey === "teamA" ? escapeHtml(state.teams.teamB.name) : escapeHtml(state.teams.teamA.name)
-                }</strong> loses <strong>-${formatMoney(loserPayout)}</strong>.</p>`
+                }</strong> pierde <strong>-${formatMoney(loserPayout)}</strong>.</p>`
           }
           <p class="show-info-sub">${escapeHtml(state.teams.teamA.name)}: ${formatSignedMoney(deltaA)} | ${escapeHtml(
             state.teams.teamB.name
           )}: ${formatSignedMoney(deltaB)}</p>
         </div>
-        <p class="show-round-copy">${escapeHtml(roundState.lastResult || "Apply payout to generate round result.")}</p>
+
       </section>
     `;
   }
@@ -6643,7 +5396,7 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
     const roundState = getOrCreateFilmRoundState();
     const itemIdSet = new Set(state.filmGame.items.map((entry) => entry.id));
     roundState.usedItemIds = Array.from(getFilmUsedItemIdSet()).filter((id) => itemIdSet.has(id));
-    if (!itemIdSet.has(roundState.selectedItemId) || roundState.usedItemIds.includes(roundState.selectedItemId)) {
+    if (!itemIdSet.has(roundState.selectedItemId) || (!roundState.payoutApplied && roundState.usedItemIds.includes(roundState.selectedItemId))) {
       const nextAvailable = state.filmGame.items.find((entry) => !roundState.usedItemIds.includes(entry.id));
       roundState.selectedItemId = nextAvailable?.id || "";
     }
@@ -6653,39 +5406,15 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
     const maxBet = getMaxBetAmount(playingTeam.money, "film-joc-franciza-fun-fact");
     roundState.teamKey = playingTeamKey;
     if (playingTeamKey === "teamA") {
-      roundState.betTeamA = maxBet <= 0 ? 0 : Math.min(normalizeBetAmount(roundState.betTeamA), maxBet);
+      if (!roundState.payoutApplied) roundState.betTeamA = Math.min(normalizeBetAmount(roundState.betTeamA), maxBet);
       roundState.betAmount = roundState.betTeamA;
     } else {
-      roundState.betTeamB = maxBet <= 0 ? 0 : Math.min(normalizeBetAmount(roundState.betTeamB), maxBet);
+      if (!roundState.payoutApplied) roundState.betTeamB = Math.min(normalizeBetAmount(roundState.betTeamB), maxBet);
       roundState.betAmount = roundState.betTeamB;
     }
     roundState.outcomes = { ...roundState.outcomesByTeam[playingTeamKey] };
-    const item = state.filmGame.items.find((entry) => entry.id === roundState.selectedItemId);
-    const stageImageUrl = resolveFilmImageUrl(item?.imageUrl, {
-      defaultImageUrl: CHARACTER_IMAGE_LINKS_BY_ID.get(Math.max(0, Number(item?.id?.replace("film-item-", "")) - 1)),
-      fallbackUrl: FILM_FALLBACK_IMAGE
-    });
-    const stageImageProxyUrl = buildRemoteImageProxyUrl(stageImageUrl);
-    const stageImagePrimaryUrl = stageImageProxyUrl || stageImageUrl;
-    const stageImageFallbackUrl = stageImagePrimaryUrl !== stageImageUrl ? stageImageUrl : FILM_FALLBACK_IMAGE;
+    const item = cinemaItem(state.filmGame.items.find((entry) => entry.id === roundState.selectedItemId));
     const breakdown = getFilmRoundBreakdown(roundState, roundState.betAmount, playingTeamKey);
-    const cardConfig = [
-      {
-        key: "character",
-        title: "Character / Title",
-        revealText: item?.characterPrompt || "Placeholder character/title"
-      },
-      {
-        key: "franchise",
-        title: "Franchise",
-        revealText: item?.franchisePrompt || "Placeholder franchise"
-      },
-      {
-        key: "funFact",
-        title: "Fun Fact",
-        revealText: item?.funFactPrompt || "Placeholder fun fact"
-      }
-    ];
     const betPresets = Array.from(
       new Set(
         [BET_ROUNDING_STEP, Math.round(maxBet * 0.25), Math.round(maxBet * 0.5), Math.round(maxBet * 0.75), maxBet]
@@ -6703,23 +5432,23 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
             <button class="show-trivia-topic-tile ${isSelected ? "is-selected" : ""}" type="button" data-show-film-topic="${
               entry.id
             }" ${isUsed ? "disabled" : ""}>
-              <span class="show-trivia-topic-status ${isUsed ? "is-used" : ""}">${isUsed ? "USED" : "CATEGORY"}</span>
-              <span class="show-trivia-topic-title">${escapeHtml(entry.title)}</span>
+              <span class="show-trivia-topic-status ${isUsed ? "is-used" : ""}">${isUsed ? "JUCAT" : "CARD"}</span>
+              <span class="show-trivia-topic-title">${escapeHtml(cinemaItem(entry).title)}</span>
             </button>
           `;
         })
         .join("");
       return `
         <div class="show-round-card show-trivia-turn-card">
-          <p class="show-info-label">Active Team</p>
+          <p class="show-info-label">La rând</p>
           <p class="show-round-title show-trivia-turn-team">${escapeHtml(playingTeam.name)}</p>
-          <p class="show-round-copy">Choose one category card.</p>
+          <p class="show-round-copy">Alege un card</p>
         </div>
         <div class="show-trivia-topic-grid">${topicTiles}</div>
         ${
           topicTiles.trim()
             ? ""
-            : `<p class="show-round-copy">No categories left. Use <strong>Finish Film/Joc</strong> to return to Game Select.</p>`
+            : `<p class="show-round-copy">Toate categoriile au fost jucate. Apasă <strong>Încheie jocul</strong> pentru a reveni la meniu.</p>`
         }
       `;
     }
@@ -6727,13 +5456,13 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
     if (liveStep === "bet-screen") {
       return `
         <section class="show-stage-stack show-trivia-bet-stage">
-          <p class="show-info-label">Bet Screen</p>
+          <p class="show-info-label">Miza</p>
           <p class="show-round-title show-trivia-topic-focus">${escapeHtml(item?.title || "Select category first")}</p>
-          <p class="show-round-copy show-trivia-bet-team">Team in play: ${escapeHtml(playingTeam.name)}</p>
+          <p class="show-round-copy show-trivia-bet-team">La rând · ${escapeHtml(playingTeam.name)}</p>
           <div class="show-trivia-bet-core">
-            <label class="show-info-label show-trivia-bet-label" for="showFilmBetFlow">Bet amount</label>
+            <label class="show-info-label show-trivia-bet-label" for="showFilmBetFlow">Miza echipei</label>
             <input id="showFilmBetFlow" class="text-input show-trivia-bet-input" type="number" min="0" step="10" value="${roundState.betAmount}" data-show-film-bet>
-            <p class="show-control-note show-trivia-bet-max">Max bet: ${formatMoney(maxBet)}</p>
+            <p class="show-control-note show-trivia-bet-max">Miză maximă · ${formatMoney(maxBet)}</p>
           </div>
           <div class="show-trivia-bet-presets">
             ${betPresets
@@ -6749,72 +5478,33 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
       `;
     }
 
-    if (liveStep === "card-reveal") {
-      return `
-        <section class="show-stage-stack">
-          <p class="show-info-label">Image + Cards</p>
-          <div class="show-film-stage-layout">
-            <figure class="show-film-stage-figure show-film-stage-figure-portrait">
-              <img
-                src="${escapeHtml(stageImagePrimaryUrl)}"
-                alt="${escapeHtml(item?.imageAlt || "Round image")}"
-                data-fallback-src="${escapeHtml(stageImageFallbackUrl)}"
-                data-ultimate-fallback-src="${escapeHtml(FILM_FALLBACK_IMAGE)}"
-              >
-              <figcaption>${escapeHtml(item?.title || "No round item selected")}</figcaption>
-            </figure>
-            <div class="show-film-card-column">
-              ${cardConfig
-                .map((card) => {
-                  const revealState = roundState.revealed[card.key];
-                  const activeOutcome = roundState.outcomesByTeam[playingTeamKey][card.key];
-                  return `
-                    <article class="show-film-reveal-card ${revealState ? "is-open" : ""}">
-                      <div class="show-film-card-head">
-                        <p class="show-info-label">${escapeHtml(card.title)}</p>
-                        <button class="pill-btn" type="button" data-show-film-reveal="${card.key}">${revealState ? "Hide" : "Reveal"}</button>
-                      </div>
-                      <p class="show-round-copy">${escapeHtml(revealState ? card.revealText : "Hidden until reveal")}</p>
-                      <div class="show-film-outcome-row">
-                        <span class="show-info-sub">${escapeHtml(playingTeam.name)}</span>
-                        <button class="pill-btn ${activeOutcome === "correct" ? "is-active" : ""}" type="button" data-show-film-outcome="${card.key}:correct">Correct</button>
-                        <button class="pill-btn ${activeOutcome === "wrong" ? "is-active" : ""}" type="button" data-show-film-outcome="${card.key}:wrong">Wrong</button>
-                      </div>
-                    </article>
-                  `;
-                })
-                .join("")}
-            </div>
-          </div>
-        </section>
-      `;
-    }
+    if (liveStep === "card-reveal") return cinemaRound(item,roundState,playingTeamKey);
 
     return `
       <section class="show-stage-stack show-stage-result-card">
-        <p class="show-info-label">Result / Breakdown</p>
+        <p class="show-info-label">Rezultat</p>
         <div class="show-film-breakdown-grid">
           <article class="show-stage-mini-card">
             <p class="show-info-label">${escapeHtml(playingTeam.name)}</p>
             <p class="show-info-value">${breakdown.totalPoints}/${breakdown.maxPoints}</p>
-            <p class="show-info-sub">Correct: ${breakdown.correctCount}/3 | Bet: ${breakdown.betEligible ? "ON" : "OFF"}</p>
-            <p class="show-info-sub">Component payout: +${formatMoney(breakdown.componentPayout)}</p>
-            <p class="show-info-sub">Bet delta: ${formatSignedMoney(breakdown.betDelta)}</p>
-            <p class="show-info-sub">Total delta: ${formatSignedMoney(breakdown.totalDelta)}</p>
+            <p class="show-info-sub">Corecte · ${breakdown.correctCount}/3 | Pariu · ${breakdown.betEligible ? "câștigat" : "pierdut"}</p>
+            <p class="show-info-sub">Puncte convertite · +${formatMoney(breakdown.componentPayout)}</p>
+            <p class="show-info-sub">Pariu · ${formatSignedMoney(breakdown.betDelta)}</p>
+            <p class="show-info-sub">Total · ${formatSignedMoney(breakdown.totalDelta)}</p>
           </article>
         </div>
-        <p class="show-round-copy">Only active team (${escapeHtml(playingTeam.name)}) is scored this round. Next turn goes to ${escapeHtml(
+        <p class="show-round-copy">Punctează doar echipa activă (${escapeHtml(playingTeam.name)}). Urmează ${escapeHtml(
           state.teams[otherTeamKey].name
         )}.</p>
-        <p class="show-round-copy">Scoring weights: Character x1, Franchise x1, Fun Fact x3.</p>
-        <p class="show-round-copy">${escapeHtml(roundState.lastResult || "Apply result to generate payout breakdown.")}</p>
+        <p class="show-round-copy">Personaj · ${breakdown.points.character}/1 &nbsp; Franciză · ${breakdown.points.franchise}/1 &nbsp; Curiozitate · ${breakdown.points.funFact}/3</p>
+        <p class="show-round-copy">${escapeHtml(roundState.lastResult || "Confirmă rezultatul pentru a calcula punctajul.")}</p>
       </section>
     `;
   }
   if (gameId === "cel-mai-bun-samsar") {
     const roundNumber = getSamsarRoundNumber();
     const roundState = getOrCreateSamsarRoundState(roundNumber);
-    const template = state.samsarGame.roundsData[roundNumber - 1];
+    const client = customers[roundNumber - 1];
     const selectableTeamA = getSelectableGameLineupPlayers("teamA");
     const selectableTeamB = getSelectableGameLineupPlayers("teamB");
     const teamAOptions = selectableTeamA
@@ -6825,25 +5515,24 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
       .join("");
     const maxBetA = getMaxBetAmount(state.teams.teamA.money, "cel-mai-bun-samsar");
     const maxBetB = getMaxBetAmount(state.teams.teamB.money, "cel-mai-bun-samsar");
-    roundState.betTeamA = maxBetA <= 0 ? 0 : Math.min(normalizeBetAmount(roundState.betTeamA), maxBetA);
-    roundState.betTeamB = maxBetB <= 0 ? 0 : Math.min(normalizeBetAmount(roundState.betTeamB), maxBetB);
+    if (!roundState.payoutApplied) roundState.betTeamA = Math.min(normalizeBetAmount(roundState.betTeamA), maxBetA);
+    if (!roundState.payoutApplied) roundState.betTeamB = Math.min(normalizeBetAmount(roundState.betTeamB), maxBetB);
     const duelistA = selectableTeamA.find((player) => player.id === roundState.activePlayerTeamAId);
     const duelistB = selectableTeamB.find((player) => player.id === roundState.activePlayerTeamBId);
 
     if (liveStep === "bet-screen") {
       return `
         <section class="show-stage-stack">
-          <p class="show-info-label">Bet Screen</p>
-          <p class="show-round-title">Round ${roundNumber} bets</p>
-          <p class="show-round-copy">Winner gets +${formatMoney(getStandardFixedBonus("cel-mai-bun-samsar"))} bonus + bet win.</p>
+          ${carBrief(client)}
+          ${carCriteria(client)}
           <div class="show-vs-input-grid">
             <article class="show-stage-mini-card">
-              <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} Bet</p>
+              <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} · Miză</p>
               <input class="text-input show-stage-money-input" type="number" min="0" step="10" max="${maxBetA}" value="${roundState.betTeamA}" data-show-samsar-bet-teama>
               <p class="show-info-sub">Max: ${formatMoney(maxBetA)}</p>
             </article>
             <article class="show-stage-mini-card">
-              <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} Bet</p>
+              <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} · Miză</p>
               <input class="text-input show-stage-money-input" type="number" min="0" step="10" max="${maxBetB}" value="${roundState.betTeamB}" data-show-samsar-bet-teamb>
               <p class="show-info-sub">Max: ${formatMoney(maxBetB)}</p>
             </article>
@@ -6855,38 +5544,25 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
     if (liveStep === "live-duel") {
       return `
         <section class="show-stage-stack">
-          <p class="show-info-label">Live Duel / Round ${roundNumber}</p>
-          <article class="show-stage-focus-card">
-            <p class="show-round-title">${escapeHtml(template?.personaTitle || "Persona runda")}</p>
-            <p class="show-round-copy">${escapeHtml(template?.personaRequirements || "Completeaza cerintele pentru persona.")}</p>
-          </article>
+          ${carBrief(client)}
+          ${carCriteria(client)}
           <div class="show-vs-input-grid">
             <article class="show-stage-mini-card">
-              <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} duelist</p>
+              <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} · Reprezentant</p>
               <select class="text-input" data-show-samsar-player-teama>
-                <option value="">Select player</option>
+                <option value="">Alege jucătorul</option>
                 ${teamAOptions}
               </select>
             </article>
             <article class="show-stage-mini-card">
-              <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} duelist</p>
+              <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} · Reprezentant</p>
               <select class="text-input" data-show-samsar-player-teamb>
-                <option value="">Select player</option>
+                <option value="">Alege jucătorul</option>
                 ${teamBOptions}
               </select>
             </article>
           </div>
-          <div class="show-vs-focus-board">
-            <article class="show-stage-mini-card">
-              <p class="show-info-label">${escapeHtml(state.teams.teamA.name)}</p>
-              <p class="show-info-value">${escapeHtml(duelistA?.name || "Select player")}</p>
-            </article>
-            <article class="show-stage-mini-card">
-              <p class="show-info-label">${escapeHtml(state.teams.teamB.name)}</p>
-              <p class="show-info-value">${escapeHtml(duelistB?.name || "Select player")}</p>
-            </article>
-          </div>
-          <p class="show-round-copy">Run the live duel, then continue to result and payout.</p>
+          ${carLinks(roundState)}
         </section>
       `;
     }
@@ -6896,28 +5572,35 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
         ? state.teams.teamA.name
         : roundState.scoreTeamB > roundState.scoreTeamA
           ? state.teams.teamB.name
-          : "Draw";
+          : "Egalitate";
     return `
-      <section class="show-stage-stack show-stage-result-card">
-        <p class="show-info-label">Result + Payout</p>
+      <section class="show-stage-stack car-judge">
+        <p class="kicker">Ce mai contează pentru ${client.name}</p>
+        <h2>${client.extras.join(" · ")}</h2>
+        <p class="show-round-copy">${client.clue}</p>
+        ${roundState.payoutApplied?"":`<div class="car-copy"><button class="secondary-btn" data-copy-case>Copiază cazul pentru ChatGPT</button><span>Lipește textul în chat și introdu mai jos cele două medii.</span></div>
+        <textarea hidden data-case-text aria-label="Caz pentru ChatGPT" rows="6"></textarea>
+        <details><summary>Profil, criterii și anunțuri</summary>${carBrief(client)}${carCriteria(client)}${carLinks(roundState)}</details>`}
+        <p class="show-round-copy">Media celor 9 note · Preț + 6 criterii + 2 surprize</p>
         <div class="show-vs-input-grid">
           <article class="show-stage-mini-card">
-            <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} Score</p>
-            <input class="text-input show-stage-score-input" type="number" min="0" step="1" value="${roundState.scoreTeamA}" data-show-samsar-score-teama>
+            <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} · Media din 10</p>
+            <input class="text-input show-stage-score-input" type="text" inputmode="decimal" ${roundState.payoutApplied?"disabled":""} value="${roundState.scoreTeamA}" data-show-samsar-score-teama>
           </article>
           <article class="show-stage-mini-card">
-            <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} Score</p>
-            <input class="text-input show-stage-score-input" type="number" min="0" step="1" value="${roundState.scoreTeamB}" data-show-samsar-score-teamb>
+            <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} · Media din 10</p>
+            <input class="text-input show-stage-score-input" type="text" inputmode="decimal" ${roundState.payoutApplied?"disabled":""} value="${roundState.scoreTeamB}" data-show-samsar-score-teamb>
           </article>
         </div>
-        <p class="show-stage-result-headline">${escapeHtml(winnerLabel)}</p>
+        ${roundState.payoutApplied ? `<p class="show-stage-result-headline">${escapeHtml(winnerLabel)}</p>
         <p class="show-round-copy">${escapeHtml(state.teams.teamA.name)} ${roundState.scoreTeamA} - ${roundState.scoreTeamB} ${escapeHtml(
           state.teams.teamB.name
         )}</p>
-        <p class="show-round-copy">Bets: ${escapeHtml(state.teams.teamA.name)} ${formatMoney(roundState.betTeamA)} | ${escapeHtml(
+        ` : ""}
+        <p class="show-round-copy">Mize · ${escapeHtml(state.teams.teamA.name)} ${formatMoney(roundState.betTeamA)} | ${escapeHtml(
           state.teams.teamB.name
         )} ${formatMoney(roundState.betTeamB)}</p>
-        <p class="show-round-copy">${escapeHtml(roundState.lastResult || "Apply result to settle round payout.")}</p>
+        <p class="show-round-copy">${escapeHtml(roundState.payoutApplied ? "Rezultatul a fost salvat." : "Confirmă rezultatul pentru a actualiza bugetele.")}</p>
       </section>
     `;
   }
@@ -6930,6 +5613,9 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
     if (roundState.participantsTeamB.length === 0) {
       roundState.participantsTeamB = getAvailablePlayersForTeam("teamB").map((player) => player.id);
     }
+    if (manualGameId === BOTTLES && liveStep !== "bet-screen") {
+      return bottlePanel(roundState);
+    }
     const shotFakeRoles = manualGameId === "shot-fake" ? getShotFakeRoundRoles(state.progress.currentRound) : null;
     if (shotFakeRoles) {
       if (shotFakeRoles.shooterTeamKey === "teamA") {
@@ -6939,33 +5625,29 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
       }
     }
     const settlement = calculateManualMatchSettlement(manualGameId, roundState);
+    if(roundState.payoutApplied && roundState.paidDeltas) [settlement.deltaA,settlement.deltaB]=roundState.paidDeltas;
     const maxBetA = settlement.maxBetA;
     const maxBetB = settlement.maxBetB;
-    const winnerPreview =
-      roundState.winner === "teamA"
-        ? `${state.teams.teamA.name} preview`
-        : roundState.winner === "teamB"
-          ? `${state.teams.teamB.name} preview`
-          : "Draw preview";
+
     const resultHeadline =
       settlement.winner === "teamA"
-        ? `${state.teams.teamA.name} wins`
+        ? `${state.teams.teamA.name} câștigă`
         : settlement.winner === "teamB"
-          ? `${state.teams.teamB.name} wins`
-          : "Draw";
+          ? `${state.teams.teamB.name} câștigă`
+          : "Egalitate";
 
     if (manualGameId !== "shot-fake" && liveStep === "bet-screen") {
       return `
         <section class="show-stage-stack">
-          <p class="show-info-label">${escapeHtml(getGameLabel(manualGameId))} / Bet Screen</p>
+          <p class="show-info-label">${escapeHtml(getGameLabel(manualGameId))} · Mize</p>
           <div class="show-vs-input-grid">
             <article class="show-stage-mini-card">
-              <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} Bet</p>
+              <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} · Miză</p>
               <input class="text-input show-stage-money-input" type="number" min="0" step="10" value="${roundState.betTeamA}" data-show-manual-bet-teama>
               <p class="show-info-sub">Max: ${formatMoney(maxBetA)}</p>
             </article>
             <article class="show-stage-mini-card">
-              <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} Bet</p>
+              <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} · Miză</p>
               <input class="text-input show-stage-money-input" type="number" min="0" step="10" value="${roundState.betTeamB}" data-show-manual-bet-teamb>
               <p class="show-info-sub">Max: ${formatMoney(maxBetB)}</p>
             </article>
@@ -6981,27 +5663,27 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
     if (manualGameId === "shot-fake" && liveStep === "sidebet-setup") {
       return `
         <section class="show-stage-stack">
-          <p class="show-info-label">Shot Fake / Side Bet Setup</p>
-          <p class="show-round-copy"><strong>${escapeHtml(state.teams[shotFakeRoles.shooterTeamKey].name)}</strong> is shot team (no bet). <strong>${escapeHtml(
+          <p class="show-info-label">Shot Fake · Pariuri</p>
+          <p class="show-round-copy"><strong>${escapeHtml(state.teams[shotFakeRoles.shooterTeamKey].name)}</strong> mimează fără să parieze. <strong>${escapeHtml(
             state.teams[shotFakeRoles.detectorTeamKey].name
-          )}</strong> is detector team (places bet this round).</p>
+          )}</strong> ghicește și pariază.</p>
           <div class="show-vs-input-grid">
             <article class="show-stage-mini-card">
-              <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} Base Bet</p>
+              <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} · Miză de bază</p>
               <input class="text-input show-stage-money-input" type="number" min="0" step="10" value="${roundState.betTeamA}" data-show-manual-bet-teama ${
                 shotFakeRoles.detectorTeamKey !== "teamA" ? "disabled" : ""
               }>
               <p class="show-info-sub">${
-                shotFakeRoles.detectorTeamKey === "teamA" ? `Max: ${formatMoney(maxBetA)}` : "No bet (shot team)"
+                shotFakeRoles.detectorTeamKey === "teamA" ? `Max: ${formatMoney(maxBetA)}` : "Fără pariu"
               }</p>
             </article>
             <article class="show-stage-mini-card">
-              <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} Base Bet</p>
+              <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} · Miză de bază</p>
               <input class="text-input show-stage-money-input" type="number" min="0" step="10" value="${roundState.betTeamB}" data-show-manual-bet-teamb ${
                 shotFakeRoles.detectorTeamKey !== "teamB" ? "disabled" : ""
               }>
               <p class="show-info-sub">${
-                shotFakeRoles.detectorTeamKey === "teamB" ? `Max: ${formatMoney(maxBetB)}` : "No bet (shot team)"
+                shotFakeRoles.detectorTeamKey === "teamB" ? `Max: ${formatMoney(maxBetB)}` : "Fără pariu"
               }</p>
             </article>
           </div>
@@ -7010,16 +5692,17 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
             ${renderSetupParticipantPicker("manual", "teamB", roundState.participantsTeamB)}
           </div>
           <article class="show-stage-mini-card">
-            <p class="show-info-label">Round payout logic</p>
-            <p class="show-round-copy">Discover success (${escapeHtml(state.teams[shotFakeRoles.detectorTeamKey].name)}): +${formatMoney(
+            <p class="show-info-label">Calculul câștigului</p>
+            <p class="show-round-copy">Dacă ghicește (${escapeHtml(state.teams[shotFakeRoles.detectorTeamKey].name)}): +${formatMoney(
               settlement.fixedBonus
-            )} + bet x${
+            )} + miză ×${
               shotFakeRoles.detectorTeamKey === "teamA" ? settlement.shotFakeBetMultiplierTeamA : settlement.shotFakeBetMultiplierTeamB
             }.</p>
-            <p class="show-round-copy">Not discovered (${escapeHtml(state.teams[shotFakeRoles.shooterTeamKey].name)}): +${formatMoney(
+            <p class="show-round-copy">Dacă păcălește adversarii (${escapeHtml(state.teams[shotFakeRoles.shooterTeamKey].name)}): +${formatMoney(
               settlement.fixedBonus
-            )} only; detector bet is lost.</p>
+            )}. Adversarii pierd miza.</p>
           </article>
+          <p class="show-info-label">Pariuri suplimentare · opțional · alege câștigătorii după rundă</p>
           <div class="show-sidebet-list">
             ${roundState.shotFake.sideBets
               .map((sideBet) => {
@@ -7028,19 +5711,15 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
                     <input class="text-input" type="text" value="${escapeHtml(sideBet.label)}" data-show-shot-sidebet-label>
                     <div class="show-sidebet-controls">
                       <input class="text-input compact-input" type="number" min="0" step="10" value="${sideBet.amount}" data-show-shot-sidebet-amount>
-                      <select class="text-input compact-input" data-show-shot-sidebet-winner>
-                        <option value="draw" ${sideBet.winner === "draw" ? "selected" : ""}>Draw</option>
-                        <option value="teamA" ${sideBet.winner === "teamA" ? "selected" : ""}>${escapeHtml(state.teams.teamA.name)}</option>
-                        <option value="teamB" ${sideBet.winner === "teamB" ? "selected" : ""}>${escapeHtml(state.teams.teamB.name)}</option>
-                      </select>
-                      <button class="pill-btn" type="button" data-show-action="manual-sidebet-remove" data-sidebet-id="${sideBet.id}">Remove</button>
+
+                      <button class="pill-btn" type="button" data-show-action="manual-sidebet-remove" data-sidebet-id="${escapeHtml(sideBet.id)}">Elimină</button>
                     </div>
                   </article>
                 `;
               })
               .join("")}
           </div>
-          <button class="secondary-btn" type="button" data-show-action="manual-sidebet-add">Add Side Bet</button>
+          <button class="secondary-btn" type="button" data-show-action="manual-sidebet-add">Adaugă pariu</button>
         </section>
       `;
     }
@@ -7048,22 +5727,14 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
     if (liveStep === "live-round") {
       return `
         <section class="show-stage-stack show-stage-focus-card">
-          <p class="show-info-label">${escapeHtml(getGameLabel(manualGameId))} / Live Round</p>
-          <p class="show-round-title">${escapeHtml(state.teams.teamA.name)} vs ${escapeHtml(state.teams.teamB.name)}</p>
-          <p class="show-round-copy">${
-            manualGameId === "shot-fake"
-              ? `${escapeHtml(state.teams[shotFakeRoles.shooterTeamKey].name)} takes the shot. ${escapeHtml(
-                  state.teams[shotFakeRoles.detectorTeamKey].name
-                )} can discover for +${formatMoney(settlement.fixedBonus)} + bet multiplier payout.`
-              : "Play the live challenge, then move to Result Screen."
-          }</p>
+          ${partyChallenge(manualGameId, state.progress.currentRound,shotFakeRoles)}
         </section>
       `;
     }
 
     return `
       <section class="show-stage-stack show-stage-result-card">
-        <p class="show-info-label">${escapeHtml(getGameLabel(manualGameId))} / Result Screen</p>
+        <p class="show-info-label">${escapeHtml(getGameLabel(manualGameId))} · Rezultat</p>
         <p class="show-stage-result-headline">${escapeHtml(resultHeadline)}</p>
         ${
           isScorelessManualMatchGame(manualGameId)
@@ -7071,11 +5742,11 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
             : `
         <div class="show-vs-input-grid">
           <article class="show-stage-mini-card">
-            <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} Score</p>
+            <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} · Punctaj</p>
             <input class="text-input show-stage-score-input" type="number" min="0" step="1" value="${roundState.scoreTeamA}" data-show-manual-score-teama>
           </article>
           <article class="show-stage-mini-card">
-            <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} Score</p>
+            <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} · Punctaj</p>
             <input class="text-input show-stage-score-input" type="number" min="0" step="1" value="${roundState.scoreTeamB}" data-show-manual-score-teamb>
           </article>
         </div>`
@@ -7083,17 +5754,17 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
         <div class="show-result-choice-row">
           <button class="pill-btn ${roundState.winner === "teamA" ? "is-active" : ""}" type="button" data-show-manual-winner="teamA">${escapeHtml(
             state.teams.teamA.name
-          )} won</button>
-          <button class="pill-btn ${roundState.winner === "draw" ? "is-active" : ""}" type="button" data-show-manual-winner="draw">Draw</button>
+          )} câștigă</button>
+          <button class="pill-btn ${roundState.winner === "draw" ? "is-active" : ""}" type="button" data-show-manual-winner="draw">Egalitate</button>
           <button class="pill-btn ${roundState.winner === "teamB" ? "is-active" : ""}" type="button" data-show-manual-winner="teamB">${escapeHtml(
             state.teams.teamB.name
-          )} won</button>
+          )} câștigă</button>
         </div>
-        <p class="show-round-copy">${escapeHtml(winnerPreview)}</p>
-        <p class="show-round-copy">Net preview: ${escapeHtml(state.teams.teamA.name)} ${formatSignedMoney(settlement.deltaA)} | ${escapeHtml(
+        ${manualGameId==="shot-fake" && !roundState.payoutApplied ? shotVerdicts(roundState) : ""}
+        <p class="show-round-copy">${roundState.payoutApplied?"Bugete actualizate":"Estimare"} · ${escapeHtml(state.teams.teamA.name)} ${formatSignedMoney(settlement.deltaA)} | ${escapeHtml(
           state.teams.teamB.name
         )} ${formatSignedMoney(settlement.deltaB)}.</p>
-        <p class="show-round-copy">${escapeHtml(roundState.lastResult || "Apply result to settle payout.")}</p>
+        <p class="show-round-copy">${escapeHtml(roundState.payoutApplied ? "Rezultatul a fost salvat." : "Confirmă rezultatul pentru a actualiza bugetele.")}</p>
       </section>
     `;
   }
@@ -7118,60 +5789,38 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
     const settlement = winnerHorse ? calculateCursePayout(roundState) : null;
     const trackLength = state.curseRace.trackLength;
 
-    if (liveStep === "race-intro") {
-      return `
-        <section class="show-stage-stack">
-          <p class="show-info-label">Race Intro</p>
-          <p class="show-round-title">Meet the horses</p>
-          <div class="show-stage-horse-grid">
-            ${state.curseRace.horses
-              .map((horse) => {
-                return `
-                  <article class="show-stage-horse-card">
-                    <p class="show-stage-horse-symbol">${escapeHtml(horse.symbol)}</p>
-                    <p class="show-stage-horse-name">${escapeHtml(horse.name)}</p>
-                    <p class="show-round-copy">${escapeHtml(horse.story)}</p>
-                  </article>
-                `;
-              })
-              .join("")}
-          </div>
-        </section>
-      `;
-    }
+    if (liveStep === "race-intro") return fieldCards();
 
     if (liveStep === "bet-screen") {
       return `
         <section class="show-stage-stack">
-          <p class="show-info-label">Bet Screen</p>
-          <p class="show-round-title">Multi-bet board</p>
-          <p class="show-round-copy">Team vs Team: set bets, then run one automatic race simulation.</p>
+          <p class="ticket-head">Pariuri <span>Câștig ×${state.curseRace.payoutMultiplier} pe calul câștigător</span></p>
           <div class="show-vs-input-grid">
             <article class="show-stage-mini-card">
-              <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} total bet</p>
+              <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} · Total pariat</p>
               <p class="show-info-value">${formatMoney(totalBetA)}</p>
               <p class="show-info-sub">Max: ${formatMoney(maxBetA)}</p>
             </article>
             <article class="show-stage-mini-card">
-              <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} total bet</p>
+              <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} · Total pariat</p>
               <p class="show-info-value">${formatMoney(totalBetB)}</p>
               <p class="show-info-sub">Max: ${formatMoney(maxBetB)}</p>
             </article>
           </div>
           <div class="show-stage-race-bets">
             ${state.curseRace.horses
-              .map((horse) => {
+              .map((horse,i) => {
                 const betA = normalizeOptionalBetAmount(roundState.bets?.teamA?.horseBets?.[horse.id]);
                 const betB = normalizeOptionalBetAmount(roundState.bets?.teamB?.horseBets?.[horse.id]);
                 return `
                   <article class="show-stage-race-bet-row">
-                    <p class="show-stage-race-bet-horse">${escapeHtml(horse.symbol)} ${escapeHtml(horse.name)}</p>
-                    <input class="text-input show-stage-money-input" type="number" min="0" step="10" max="${maxBetA}" value="${betA}" data-show-curse-bet data-team="teamA" data-horse-id="${
+                    <p class="show-stage-race-bet-horse">${racer(i)}<b class="silk-no" style="--silk:${silks[i][0]}">${i+1}</b> ${escapeHtml(horse.name)}</p>
+                    <label>${escapeHtml(state.teams.teamA.name)}<input class="text-input show-stage-money-input" type="number" min="0" step="10" max="${maxBetA}" value="${betA}" data-show-curse-bet data-team="teamA" data-horse-id="${
                       horse.id
-                    }" ${raceRunning || roundState.winnerHorseId || roundState.payoutApplied ? "disabled" : ""}>
-                    <input class="text-input show-stage-money-input" type="number" min="0" step="10" max="${maxBetB}" value="${betB}" data-show-curse-bet data-team="teamB" data-horse-id="${
+                    }" ${raceRunning || roundState.winnerHorseId || roundState.payoutApplied ? "disabled" : ""}></label>
+                    <label>${escapeHtml(state.teams.teamB.name)}<input class="text-input show-stage-money-input" type="number" min="0" step="10" max="${maxBetB}" value="${betB}" data-show-curse-bet data-team="teamB" data-horse-id="${
                       horse.id
-                    }" ${raceRunning || roundState.winnerHorseId || roundState.payoutApplied ? "disabled" : ""}>
+                    }" ${raceRunning || roundState.winnerHorseId || roundState.payoutApplied ? "disabled" : ""}></label>
                   </article>
                 `;
               })
@@ -7181,90 +5830,27 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
       `;
     }
 
-    if (liveStep === "race-screen") {
-      return `
-        <section class="show-stage-stack">
-          <p class="show-info-label">Race Screen</p>
-          <p class="show-round-title" data-show-curse-race-title>${
-            winnerHorse
-              ? `Winner detected: ${escapeHtml(winnerHorse.symbol)} ${escapeHtml(winnerHorse.name)}`
-              : raceRunning
-                ? "Race running live..."
-                : "Race ready"
-          }</p>
-          <p class="show-round-copy" data-show-curse-race-leader>Leader: ${
-            leader ? `${escapeHtml(leader.horse.symbol)} ${escapeHtml(leader.horse.name)} (${leader.position}/${trackLength})` : "No movement yet"
-          }.</p>
-          <p class="show-round-copy">Race is generated by card draw. Push-back applies automatically on lane collision.</p>
-          <div class="show-stage-race-track-grid">
-            ${state.curseRace.horses
-              .map((horse) => {
-                const position = Math.max(0, Math.round(sanitizeNumber(roundState.positions?.[horse.id], 0)));
-                const progress = trackLength <= 0 ? 0 : Math.min(100, Math.round((Math.min(position, trackLength) / trackLength) * 100));
-                const isWinner = roundState.winnerHorseId === horse.id ? "is-winner" : "";
-                return `
-                  <article class="show-stage-race-track-lane ${isWinner}" data-show-curse-lane="${horse.id}">
-                    <div class="show-stage-race-track-head">
-                      <p class="show-info-label">${escapeHtml(horse.symbol)} ${escapeHtml(horse.name)}</p>
-                      <p class="show-info-sub" data-show-curse-pos>${position}/${trackLength}</p>
-                    </div>
-                    <div class="show-stage-race-track-bar">
-                      <span data-show-curse-fill style="width:${progress}%"></span>
-                      <strong class="show-stage-race-track-token" data-show-curse-token style="left:${progress}%">${escapeHtml(
-                        horse.symbol
-                      )}</strong>
-                    </div>
-                  </article>
-                `;
-              })
-              .join("")}
-          </div>
-          <div class="show-stage-race-draw-log" data-show-curse-log>
-            <p class="show-info-label">Draw Log</p>
-            <div data-show-curse-log-body>${
-              Array.isArray(roundState.cardHistory) && roundState.cardHistory.length > 0
-                ? `<ul>${roundState.cardHistory.map((entry) => `<li>${escapeHtml(entry)}</li>`).join("")}</ul>`
-                : '<p class="show-round-copy">No cards drawn yet. Press "Run Auto Race".</p>'
-            }</div>
-          </div>
-        </section>
-      `;
-    }
-
-    if (liveStep === "winner-screen") {
-      return `
-        <section class="show-stage-stack show-stage-result-card">
-          <p class="show-info-label">Winner Screen</p>
-          <p class="show-stage-result-headline">${
-            winnerHorse ? `${escapeHtml(winnerHorse.symbol)} ${escapeHtml(winnerHorse.name)}` : "No winner yet"
-          }</p>
-          <p class="show-round-copy">${
-            winnerHorse
-              ? "Continue to payout to settle all horse bets."
-              : "Continue race until one horse reaches the finish line."
-          }</p>
-        </section>
-      `;
-    }
+    if (liveStep === "race-screen") return raceScene(roundState,raceRunning);
+    if (liveStep === "winner-screen") return photoFinish(winnerHorse);
 
     return `
       <section class="show-stage-stack show-stage-result-card">
-        <p class="show-info-label">Payout Screen</p>
+        <p class="show-info-label">Câștiguri</p>
         <p class="show-stage-result-headline">${
-          winnerHorse ? `${escapeHtml(winnerHorse.symbol)} ${escapeHtml(winnerHorse.name)}` : "No winner selected"
+          winnerHorse ? escapeHtml(winnerHorse.name) : "Cursa nu s-a încheiat"
         }</p>
-        <p class="show-round-copy">Only bets on winning horse pay x${state.curseRace.payoutMultiplier}. All other horse bets lose.</p>
+        <p class="show-round-copy">Pariurile pe calul câștigător plătesc ×${state.curseRace.payoutMultiplier}. Celelalte mize se pierd.</p>
         <div class="show-vs-input-grid">
           <article class="show-stage-mini-card">
-            <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} net</p>
+            <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} · Net</p>
             <p class="show-info-value">${settlement ? formatSignedMoney(settlement.netA) : formatSignedMoney(0)}</p>
           </article>
           <article class="show-stage-mini-card">
-            <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} net</p>
+            <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} · Net</p>
             <p class="show-info-value">${settlement ? formatSignedMoney(settlement.netB) : formatSignedMoney(0)}</p>
           </article>
         </div>
-        <p class="show-round-copy">${escapeHtml(roundState.lastResult || "Apply payout to lock race result.")}</p>
+        <p class="show-round-copy">${escapeHtml(roundState.payoutApplied ? "Câștigurile au fost plătite." : "Confirmă plata pentru a încheia cursa.")}</p>
       </section>
     `;
   }
@@ -7286,40 +5872,25 @@ function buildLiveRoundQuickActions(gameId, liveStep) {
     const isUsedCategory = selectedCategory && triviaRoundState.usedCategoryIds.includes(selectedCategory.id);
     const hasTopic = Boolean(selectedCategory && !isUsedCategory);
     const flowComplete = isGameFlowComplete("trivia");
-    const totalPages = getTriviaTopicPageCount();
-    const pageIndex = clampTriviaTopicPageIndex(state.showUi.triviaPage, totalPages);
-
     if (liveStep === "topic-select") {
       if (hasTopic) {
-        actions.push({ tone: "primary-btn", action: "live-step-bet-screen", label: "Continue to Bet" });
+        actions.push({ tone: "primary-btn", action: "live-step-bet-screen", label: "Alege miza" });
       }
-      actions.push({ tone: "secondary-btn", action: "trivia-reset-used", label: "Reset topics" });
-      if (totalPages > 1) {
-        actions.push({
-          tone: "secondary-btn",
-          action: "trivia-page-prev",
-          label: `Prev page (${pageIndex + 1}/${totalPages})`
-        });
-        actions.push({
-          tone: "secondary-btn",
-          action: "trivia-page-next",
-          label: `Next page (${pageIndex + 1}/${totalPages})`
-        });
-      }
+
     } else if (liveStep === "bet-screen") {
-      actions.push({ tone: "primary-btn", action: "trivia-confirm-bet", label: "Confirm Bet" });
-      actions.push({ tone: "secondary-btn", action: "live-step-topic-select", label: "Back to Topics" });
+      actions.push({ tone: "primary-btn", action: "trivia-confirm-bet", label: "Confirmă miza" });
+      actions.push({ tone: "secondary-btn", action: "live-step-topic-select", label: "Schimbă categoria" });
     } else if (liveStep === "question-screen") {
-      actions.push({ tone: "primary-btn", action: "trivia-confirm-answer", label: "Confirm Answer" });
+      actions.push({ tone: "primary-btn", action: "trivia-confirm-answer", label: "Confirmă răspunsul" });
     } else if (liveStep === "result-screen") {
       actions.push({
         tone: "primary-btn",
         action: flowComplete ? "finish-game-return" : "trivia-next-topic",
-        label: flowComplete ? "Finish Trivia" : "Next Topic"
+        label: flowComplete ? "Încheie jocul" : "Următoarea categorie"
       });
     }
     if (!["question-screen", "result-screen"].includes(liveStep)) {
-      actions.push({ tone: "secondary-btn", action: "go-game-intro", label: "Lineup substitution" });
+      actions.push({ tone: "secondary-btn", action: "go-game-intro", label: "Schimbă jucătorii" });
     }
     return renderFlowActionButtons(actions);
   }
@@ -7330,28 +5901,27 @@ function buildLiveRoundQuickActions(gameId, liveStep) {
     const hasSelectableTopic = Boolean(roundState.selectedItemId) && !getPretulUsedItemIdSet().has(roundState.selectedItemId);
     if (liveStep === "topic-select") {
       if (flowComplete) {
-        actions.push({ tone: "primary-btn", action: "finish-game-return", label: "Finish Pretul Corect" });
+        actions.push({ tone: "primary-btn", action: "finish-game-return", label: "Încheie jocul" });
       } else if (hasSelectableTopic) {
-        actions.push({ tone: "primary-btn", action: "pretul-lock-topic", label: "Lock Category" });
+        actions.push({ tone: "primary-btn", action: "pretul-lock-topic", label: "Confirmă categoria" });
       }
-      actions.push({ tone: "secondary-btn", action: "pretul-reset-used", label: "Reset topics" });
+
     } else if (liveStep === "bet-screen") {
-      actions.push({ tone: "primary-btn", action: "live-step-product-reveal", label: "Continue to Product" });
-      actions.push({ tone: "secondary-btn", action: "live-step-topic-select", label: "Back to Topics" });
-    } else if (["product-reveal", "answer-entry", "price-reveal"].includes(liveStep)) {
-      if (!roundState.payoutApplied) {
-        actions.push({ tone: "primary-btn", action: "pretul-evaluate", label: "Auto Winner + Payout" });
-      }
-      actions.push({ tone: "secondary-btn", action: "live-step-bet-screen", label: "Back to Bet" });
+      actions.push({ tone: "primary-btn", action: "pretul-reveal", label: "Arată produsul", disabled: !priceSides(roundState).speaker || !getActiveParticipantsForTeam(roundState.chooserTeamKey).length });
+      actions.push({ tone: "secondary-btn", action: "live-step-topic-select", label: "Schimbă categoria" });
+    } else if (liveStep === "product-reveal") {
+      actions.push({ tone: "primary-btn", action: "pretul-first", label: "Confirmă prima estimare" });
+    } else if (liveStep === "answer-entry") {
+      actions.push({ tone: "primary-btn", action: "pretul-evaluate", label: "Compară estimările" });
     } else if (liveStep === "auto-winner") {
       actions.push({
         tone: "primary-btn",
         action: flowComplete ? "finish-game-return" : "pretul-next-topic",
-        label: flowComplete ? "Finish Pretul Corect" : "Next Topic"
+        label: flowComplete ? "Încheie jocul" : "Următoarea categorie"
       });
     }
     if (!["product-reveal", "answer-entry", "price-reveal", "auto-winner"].includes(liveStep)) {
-      actions.push({ tone: "secondary-btn", action: "go-game-intro", label: "Lineup substitution" });
+      actions.push({ tone: "secondary-btn", action: "go-game-intro", label: "Schimbă jucătorii" });
     }
     return renderFlowActionButtons(actions);
   }
@@ -7362,28 +5932,28 @@ function buildLiveRoundQuickActions(gameId, liveStep) {
     const hasAvailableCategory = state.filmGame.items.some((entry) => !roundState.usedItemIds.includes(entry.id));
     if (liveStep === "topic-select") {
       if (flowComplete || !hasAvailableCategory) {
-        actions.push({ tone: "primary-btn", action: "finish-game-return", label: "Finish Film/Joc" });
+        actions.push({ tone: "primary-btn", action: "finish-game-return", label: "Încheie jocul" });
       } else {
-        actions.push({ tone: "primary-btn", action: "live-step-bet-screen", label: "Lock Category" });
+        actions.push({ tone: "primary-btn", action: "live-step-bet-screen", label: "Confirmă categoria" });
       }
-      actions.push({ tone: "secondary-btn", action: "film-reset-used", label: "Reset categories" });
+
     } else if (liveStep === "bet-screen") {
-      actions.push({ tone: "primary-btn", action: "live-step-card-reveal", label: "Open Round" });
-      actions.push({ tone: "secondary-btn", action: "live-step-topic-select", label: "Back to Categories" });
+      actions.push({ tone: "primary-btn", action: "live-step-card-reveal", label: "Începe runda" });
+      actions.push({ tone: "secondary-btn", action: "live-step-topic-select", label: "Schimbă categoria" });
     } else if (liveStep === "card-reveal") {
       if (!roundState.payoutApplied) {
-        actions.push({ tone: "primary-btn", action: "film-apply", label: "Calculate Result" });
+        actions.push({ tone: "primary-btn", action: "film-apply", label: "Calculează rezultatul" });
       }
-      actions.push({ tone: "secondary-btn", action: "live-step-bet-screen", label: "Back to Bet" });
+
     } else if (liveStep === "breakdown-result") {
       actions.push({
         tone: "primary-btn",
         action: flowComplete ? "finish-game-return" : "film-next-round",
-        label: flowComplete ? "Finish Film/Joc" : "Next Round"
+        label: flowComplete ? "Încheie jocul" : "Runda următoare"
       });
     }
     if (!["card-reveal", "breakdown-result"].includes(liveStep)) {
-      actions.push({ tone: "secondary-btn", action: "go-game-intro", label: "Lineup substitution" });
+      actions.push({ tone: "secondary-btn", action: "go-game-intro", label: "Schimbă jucătorii" });
     }
     return renderFlowActionButtons(actions);
   }
@@ -7393,49 +5963,52 @@ function buildLiveRoundQuickActions(gameId, liveStep) {
     const roundSettled = Boolean(roundState.payoutApplied);
     const flowComplete = isGameFlowComplete(gameId);
     if (liveStep === "bet-screen") {
-      actions.push({ tone: "primary-btn", action: "live-step-live-duel", label: "Start Live Duel" });
+      actions.push({ tone: "primary-btn", action: "live-step-live-duel", label: "Căutați mașinile" });
     } else if (liveStep === "live-duel") {
-      actions.push({ tone: "primary-btn", action: "live-step-result-screen", label: "Go to Result" });
+      actions.push({ tone: "primary-btn", action: "live-step-result-screen", label: "Dezvăluie surprizele" });
     } else if (liveStep === "result-screen") {
       if (!roundSettled) {
-        actions.push({ tone: "primary-btn", action: "samsar-apply", label: "Apply Result" });
+        actions.push({ tone: "primary-btn", action: "samsar-apply", label: "Salvează rezultatul" });
       }
       if (roundSettled) {
         actions.push({
-          tone: "secondary-btn",
+          tone: "primary-btn",
           action: flowComplete ? "finish-game-return" : "next-round",
-          label: flowComplete ? "Finish Samsar" : "Next Round"
+          label: flowComplete ? "Încheie jocul" : "Runda următoare"
         });
       }
     }
     if (!["live-duel", "result-screen"].includes(liveStep)) {
-      actions.push({ tone: "secondary-btn", action: "go-game-intro", label: "Lineup substitution" });
+      actions.push({ tone: "secondary-btn", action: "go-game-intro", label: "Schimbă jucătorii" });
     }
     return renderFlowActionButtons(actions);
   }
 
-  if (gameId === "guess-right-order" || gameId === "beer-pong") {
+  if (gameId === BOTTLES || gameId === "beer-pong") {
     const roundState = getOrCreateManualMatchRoundState(gameId, state.progress.currentRound);
+    if (gameId === BOTTLES && liveStep !== "bet-screen" && !roundState.payoutApplied) {
+      return bottleFooter(roundState);
+    }
     const roundSettled = Boolean(roundState.payoutApplied);
     const flowComplete = isGameFlowComplete(gameId);
     if (liveStep === "bet-screen") {
-      actions.push({ tone: "primary-btn", action: "live-step-live-round", label: "Start Live Round" });
+      actions.push({ tone: "primary-btn", action: "live-step-live-round", label: "Începe runda" });
     } else if (liveStep === "live-round") {
-      actions.push({ tone: "primary-btn", action: "live-step-result-screen", label: "Open Result" });
+      actions.push({ tone: "primary-btn", action: "live-step-result-screen", label: "Vezi rezultatul" });
     } else if (liveStep === "result-screen") {
       if (!roundSettled) {
-        actions.push({ tone: "primary-btn", action: "manual-apply", label: "Apply Result" });
+        actions.push({ tone: "primary-btn", action: "manual-apply", label: "Salvează rezultatul" });
       }
       if (roundSettled) {
         actions.push({
-          tone: "secondary-btn",
+          tone: "primary-btn",
           action: flowComplete ? "finish-game-return" : "next-round",
-          label: flowComplete ? "Finish Game" : "Next Round"
+          label: flowComplete ? "Încheie jocul" : "Runda următoare"
         });
       }
     }
     if (!["live-round", "result-screen"].includes(liveStep)) {
-      actions.push({ tone: "secondary-btn", action: "go-game-intro", label: "Lineup substitution" });
+      actions.push({ tone: "secondary-btn", action: "go-game-intro", label: "Schimbă jucătorii" });
     }
     return renderFlowActionButtons(actions);
   }
@@ -7445,23 +6018,23 @@ function buildLiveRoundQuickActions(gameId, liveStep) {
     const roundSettled = Boolean(roundState.payoutApplied);
     const flowComplete = isGameFlowComplete(gameId);
     if (liveStep === "sidebet-setup") {
-      actions.push({ tone: "primary-btn", action: "live-step-live-round", label: "Start Live Round" });
+      actions.push({ tone: "primary-btn", action: "live-step-live-round", label: "Începe runda" });
     } else if (liveStep === "live-round") {
-      actions.push({ tone: "primary-btn", action: "live-step-result-screen", label: "Open Settlement" });
+      actions.push({ tone: "primary-btn", action: "live-step-result-screen", label: "Verifică pariurile" });
     } else if (liveStep === "result-screen") {
       if (!roundSettled) {
-        actions.push({ tone: "primary-btn", action: "manual-apply", label: "Apply Settlement" });
+        actions.push({ tone: "primary-btn", action: "manual-apply", label: "Aplică plata" });
       }
       if (roundSettled) {
         actions.push({
-          tone: "secondary-btn",
+          tone: "primary-btn",
           action: flowComplete ? "finish-game-return" : "next-round",
-          label: flowComplete ? "Finish Game" : "Next Round"
+          label: flowComplete ? "Încheie jocul" : "Runda următoare"
         });
       }
     }
     if (liveStep === "sidebet-setup") {
-      actions.push({ tone: "secondary-btn", action: "go-game-intro", label: "Lineup substitution" });
+      actions.push({ tone: "secondary-btn", action: "go-game-intro", label: "Schimbă jucătorii" });
     }
     return renderFlowActionButtons(actions);
   }
@@ -7472,36 +6045,36 @@ function buildLiveRoundQuickActions(gameId, liveStep) {
     const raceRunning = isCurseRaceRunning(getCurseRoundKey(state.progress.currentRound));
     const flowComplete = isGameFlowComplete(gameId);
     if (liveStep === "race-intro") {
-      actions.push({ tone: "primary-btn", action: "live-step-bet-screen", label: "Go to Bets" });
+      actions.push({ tone: "primary-btn", action: "live-step-bet-screen", label: "Plasează pariuri" });
     } else if (liveStep === "bet-screen") {
-      actions.push({ tone: "primary-btn", action: "live-step-race-screen", label: "Start Race" });
+      actions.push({ tone: "primary-btn", action: "live-step-race-screen", label: "La start" });
     } else if (liveStep === "race-screen") {
       if (!roundState.winnerHorseId) {
         actions.push({
           tone: raceRunning ? "secondary-btn" : "primary-btn",
           action: "curse-move",
-          label: raceRunning ? "Race Running..." : "Run Auto Race",
+          label: raceRunning ? "Cursă în desfășurare…" : roundState.cardHistory.length ? "Continuă cursa" : "Pornește cursa",
           disabled: raceRunning
         });
       } else {
-        actions.push({ tone: "secondary-btn", action: "live-step-winner-screen", label: "Open Winner" });
+        actions.push({ tone: "primary-btn", action: "live-step-winner-screen", label: "Vezi câștigătorul" });
       }
-      actions.push({ tone: "secondary-btn", action: "curse-reset", label: raceRunning ? "Stop & Reset Race" : "Reset Race" });
+      actions.push({ tone: "secondary-btn", action: "curse-reset", label: raceRunning ? "Oprește și reia pariurile" : "Refă pariurile" });
     } else if (liveStep === "winner-screen") {
-      actions.push({ tone: "primary-btn", action: "live-step-payout-screen", label: "Continue to Payout" });
-      actions.push({ tone: "secondary-btn", action: "live-step-race-screen", label: "Back to Race" });
+      actions.push({ tone: "primary-btn", action: "live-step-payout-screen", label: "Vezi câștigurile" });
+      actions.push({ tone: "secondary-btn", action: "live-step-race-screen", label: "Înapoi la cursă" });
     } else if (liveStep === "payout-screen") {
       if (!raceSettled && !raceRunning) {
-        actions.push({ tone: "primary-btn", action: "curse-apply", label: "Apply Payout" });
+        actions.push({ tone: "primary-btn", action: "curse-apply", label: "Aplică plata" });
       }
       if (raceRunning) {
-        actions.push({ tone: "secondary-btn", action: "curse-move", label: "Race Running...", disabled: true });
+        actions.push({ tone: "secondary-btn", action: "curse-move", label: "Cursă în desfășurare…", disabled: true });
       }
       if (raceSettled) {
         actions.push({
-          tone: "secondary-btn",
+          tone: "primary-btn",
           action: flowComplete ? "finish-game-return" : "next-round",
-          label: flowComplete ? "Finish Game" : "Next Race"
+          label: flowComplete ? "Încheie jocul" : "Cursa următoare"
         });
       }
     }
@@ -7512,13 +6085,13 @@ function buildLiveRoundQuickActions(gameId, liveStep) {
   const firstStateId = flowStates[0]?.id;
   const lastStateId = flowStates[flowStates.length - 1]?.id;
   if (liveStep === firstStateId) {
-    actions.push({ tone: "primary-btn", action: "live-step-next", label: "Start Round" });
+    actions.push({ tone: "primary-btn", action: "live-step-next", label: "Începe runda" });
   } else if (liveStep !== lastStateId) {
-    actions.push({ tone: "primary-btn", action: "live-step-next", label: "Next Step" });
+    actions.push({ tone: "primary-btn", action: "live-step-next", label: "Continuă" });
   } else {
-    actions.push({ tone: "primary-btn", action: "next-round", label: "Next Round" });
+    actions.push({ tone: "primary-btn", action: "next-round", label: "Runda următoare" });
   }
-  actions.push({ tone: "secondary-btn", action: "go-game-intro", label: "Lineup substitution" });
+  actions.push({ tone: "secondary-btn", action: "go-game-intro", label: "Schimbă jucătorii" });
   return renderFlowActionButtons(actions);
 }
 
@@ -7575,137 +6148,13 @@ function buildShowScreenContent(screenId) {
   const gameLabel = getGameLabel(gameId);
   const summary = state.progress.lastResultSummary || DEFAULT_RESULT_SUMMARY;
 
-  if (screenId === "show-home") {
-    const hasStarted = Boolean(state.showUi.gameNightStarted);
-    const completed = getCompletedGameCount();
-    const total = GAME_ORDER.length;
-    const remaining = getRemainingGameCount();
-    const statusLine = isGameNightComplete()
-      ? "Toate jocurile sunt completate. Poti deschide End Screen."
-      : hasStarted
-        ? `Progres game night: ${completed}/${total} jocuri complete (${remaining} ramase).`
-        : "Apasa Start Game Night pentru a intra in loop-ul global.";
-    return `
-      <div class="show-round-card">
-        <p class="show-info-label">Game Night</p>
-        <p class="show-round-title">${escapeHtml(state.settings.showTitle)}</p>
-        <p class="show-round-copy">${escapeHtml(statusLine)}</p>
-      </div>
-      <div class="show-info-grid">
-        <div class="show-info-card">
-          <p class="show-info-label">${escapeHtml(state.teams.teamA.name)}</p>
-          <p class="show-info-value">${formatMoney(state.teams.teamA.money)}</p>
-          <p class="show-info-sub">Score: ${state.teams.teamA.score}</p>
-        </div>
-        <div class="show-info-card">
-          <p class="show-info-label">${escapeHtml(state.teams.teamB.name)}</p>
-          <p class="show-info-value">${formatMoney(state.teams.teamB.money)}</p>
-          <p class="show-info-sub">Score: ${state.teams.teamB.score}</p>
-        </div>
-      </div>
-      <div class="show-overlay-grid two-col">
-        <article class="show-control-card">
-          <h3>${escapeHtml(state.teams.teamA.name)} Name</h3>
-          <input class="text-input" type="text" maxlength="40" value="${escapeHtml(state.teams.teamA.name)}" data-show-team-name data-team="teamA">
-        </article>
-        <article class="show-control-card">
-          <h3>${escapeHtml(state.teams.teamB.name)} Name</h3>
-          <input class="text-input" type="text" maxlength="40" value="${escapeHtml(state.teams.teamB.name)}" data-show-team-name data-team="teamB">
-        </article>
-      </div>
-      <div class="show-action-footer">
-        <button class="primary-btn" type="button" data-show-action="start-game-night">${
-          hasStarted ? "Restart Game Night" : "Start Game Night"
-        }</button>
-        <button class="secondary-btn" type="button" data-show-action="go-game-select">Open Game Select</button>
-        <button class="secondary-btn" type="button" data-show-action="go-roster-management">Manage Players / Roster</button>
-        <button class="secondary-btn" type="button" data-show-action="go-end-screen">Final End Screen</button>
-      </div>
-    `;
-  }
-
-  if (screenId === "game-select") {
-    const completedGameIds = state.showUi.completedGameIds;
-    const completedCount = completedGameIds.length;
-    const totalCount = GAME_ORDER.length;
-    const progressLine = `Complete: ${completedCount}/${totalCount} jocuri`;
-    const gameCards = GAME_CONFIG.map((game) => {
-      const isCurrent = game.id === state.progress.currentGame;
-      const isDone = completedGameIds.includes(game.id);
-      const currentClass = isCurrent ? "show-leader-row is-leading show-game-card" : "show-leader-row show-game-card";
-      const statusLabel = isDone ? "DONE" : "READY";
-      return `
-        <button class="${currentClass}" type="button" data-show-select-game="${game.id}">
-          <p class="show-info-label">${escapeHtml(game.label)}</p>
-          <p class="show-info-value">${statusLabel}</p>
-          <p class="show-info-sub">Max bet: ${game.maxBetPercent}%</p>
-        </button>
-      `;
-    }).join("");
-
-    return `
-      <div class="show-control-card">
-        <h3>Select Next Mini-Game</h3>
-        <p class="show-control-note">${progressLine}</p>
-        <p class="show-control-note">Alege un card de joc pentru a intra direct in flow-ul lui.</p>
-      </div>
-      <div class="show-leaderboard show-game-select-grid">${gameCards}</div>
-      <div class="show-action-footer">
-        <button class="secondary-btn" type="button" data-show-action="go-show-home">Back to Show Home</button>
-        <button class="primary-btn" type="button" data-show-action="go-game-intro">Continue with current game</button>
-        <button class="secondary-btn" type="button" data-show-action="go-end-screen">Open Final End Screen</button>
-      </div>
-    `;
-  }
-
-  if (screenId === "game-intro") {
-    const maxBet = getBetPercent(gameId);
-    const lineupReady = isGameLineupReady(gameId);
-    const lineupHasMembers = hasAnyCurrentGameLineupMembers();
-    const rules = getGameIntroRules(gameId)
-      .map((line) => `<li>${escapeHtml(line)}</li>`)
-      .join("");
-    return `
-      <div class="show-round-card">
-        <p class="show-info-label">Now Playing</p>
-        <p class="show-round-title">${escapeHtml(gameLabel)}</p>
-        <p class="show-round-copy">Max bet cap: ${maxBet}% (rounded to ${BET_ROUNDING_STEP}).</p>
-      </div>
-      <ul class="show-rule-list">${rules}</ul>
-      <div class="show-round-card">
-        <p class="show-info-label">Game Lineup</p>
-        <p class="show-round-copy">Assign tokens once for this mini-game. This lineup stays active on every round.</p>
-        <p class="show-round-copy">${
-          lineupReady
-            ? "Lineup confirmed for this game."
-            : "Lineup not confirmed yet. Confirm before entering Live Round."
-        }</p>
-      </div>
-      ${renderShowPlayerAssignmentBoard()}
-      <div class="show-action-footer">
-        <button class="primary-btn" type="button" data-show-action="confirm-lineup-start" ${
-          lineupHasMembers ? "" : "disabled"
-        }>Confirm Lineup & Start</button>
-        <button class="secondary-btn" type="button" data-show-action="go-live-round" ${
-          lineupReady ? "" : "disabled"
-        }>Start live round</button>
-        <button class="secondary-btn" type="button" data-show-action="go-roster-management">Manage Players / Roster</button>
-        <button class="secondary-btn" type="button" data-show-action="go-game-select">Change game</button>
-      </div>
-    `;
-  }
-
+  if (screenId === "show-home" || screenId === "game-select") return lobby();
+  if (screenId === "game-intro") return gameBrief(gameId);
   if (screenId === "roster-management") {
     return `
-      <div class="show-round-card">
-        <p class="show-info-label">Manage Players / Roster</p>
-        <p class="show-round-title">Total Player Pool</p>
-        <p class="show-round-copy">Use this screen to rename teams, add/remove players, edit player names, or mark players unavailable.</p>
-        <p class="show-round-copy">Lineup assignment for each game stays in Game Intro.</p>
-      </div>
       <div class="show-overlay-grid two-col">
         <article class="show-control-card">
-          <h3>${escapeHtml(state.teams.teamA.name)} team name</h3>
+          <h3>${escapeHtml(state.teams.teamA.name)} · Nume echipă</h3>
           <input
             class="text-input"
             type="text"
@@ -7716,7 +6165,7 @@ function buildShowScreenContent(screenId) {
           >
         </article>
         <article class="show-control-card">
-          <h3>${escapeHtml(state.teams.teamB.name)} team name</h3>
+          <h3>${escapeHtml(state.teams.teamB.name)} · Nume echipă</h3>
           <input
             class="text-input"
             type="text"
@@ -7732,8 +6181,8 @@ function buildShowScreenContent(screenId) {
         ${renderShowRosterManagementTeam("teamB")}
       </div>
       <div class="show-action-footer">
-        <button class="primary-btn" type="button" data-show-action="save-roster">Save roster</button>
-        <button class="secondary-btn" type="button" data-show-action="go-game-intro">Back to Game Intro</button>
+        <button class="primary-btn" type="button" data-show-action="save-roster">Salvează și continuă</button>
+
       </div>
     `;
   }
@@ -7840,15 +6289,15 @@ function buildShowScreenContent(screenId) {
               <article class="show-leader-row ${index === 0 ? "is-leading" : ""}">
                 <p class="show-info-label">${index + 1}. ${escapeHtml(entry.name)}</p>
                 <p class="show-info-value">${formatMoney(entry.money)}</p>
-                <p class="show-info-sub">Score: ${entry.score}</p>
+                <p class="show-info-sub">Punctaj · ${entry.score}</p>
               </article>
             `;
           })
           .join("")}
       </div>
       <div class="show-action-footer">
-        <button class="secondary-btn" type="button" data-show-action="go-live-round">Return to live round</button>
-        <button class="primary-btn" type="button" data-show-action="go-end-screen">Open end screen</button>
+        <button class="secondary-btn" type="button" data-show-action="go-game-select">Înapoi la jocuri</button>
+        ${isGameNightComplete() ? '<button class="primary-btn" data-show-action="go-end-screen">Premiile serii</button>' : ""}
       </div>
     `;
   }
@@ -7859,7 +6308,7 @@ function buildShowScreenContent(screenId) {
     const highlights = computeGeneralAwards(players).slice(0, 3);
     return `
       <div class="show-round-card">
-        <p class="show-info-label">Final Winner</p>
+        <p class="show-info-label">Câștigător</p>
         <p class="show-round-title">${escapeHtml(winner.title)}</p>
         <p class="show-round-copy">${escapeHtml(winner.reason)}</p>
       </div>
@@ -7876,9 +6325,9 @@ function buildShowScreenContent(screenId) {
           })
           .join("")}
       </div>
-      <p class="show-round-copy">${escapeHtml(FIXED_TITLE_PLAYER_NAME)}: ${escapeHtml(FIXED_TITLE_LABEL)} (fixed title).</p>
+      <p class="show-round-copy">${escapeHtml(FIXED_TITLE_PLAYER_NAME)}: ${escapeHtml(FIXED_TITLE_LABEL)} (titlu special).</p>
       <div class="show-action-footer">
-        <button class="secondary-btn" type="button" data-show-action="go-show-home">Back to show home</button>
+        <button class="secondary-btn" type="button" data-show-action="go-show-home">Înapoi la jocuri</button>
       </div>
     `;
   }
@@ -7896,9 +6345,11 @@ function renderHostPanelState() {
     elements.hostPanelOverlay.setAttribute("aria-hidden", isOpen ? "false" : "true");
   }
   if (elements.hostDrawer) {
+    elements.hostDrawer.inert = !isOpen;
     elements.hostDrawer.setAttribute("aria-hidden", isOpen ? "false" : "true");
   }
   if (elements.hostWorkspace) {
+    elements.hostWorkspace.inert = !(isOpen && isAdvanced);
     elements.hostWorkspace.setAttribute("aria-hidden", isOpen && isAdvanced ? "false" : "true");
   }
   if (elements.hostPanelToggleBtn) {
@@ -8082,9 +6533,10 @@ function renderShowUi() {
     elements.showScreenTitle.textContent = getShowScreenTitle(activeScreen);
   }
   if (elements.showScreenContent) {
-    elements.showScreenContent.innerHTML = buildShowScreenContent(activeScreen);
+    updateStudioContent(elements.showScreenContent, buildShowScreenContent(activeScreen));
   }
 
+  studioScreen(activeScreen);
   renderHostAdminPanel();
   renderHostPanelState();
 }
@@ -8253,8 +6705,8 @@ function syncSamsarOverlayIntoHostInputs() {
   };
   const maxBetA = getMaxBetAmount(state.teams.teamA.money, "cel-mai-bun-samsar");
   const maxBetB = getMaxBetAmount(state.teams.teamB.money, "cel-mai-bun-samsar");
-  roundState.scoreTeamA = Math.max(0, Math.round(sanitizeNumber(readValue("[data-show-samsar-score-teama]", roundState.scoreTeamA), roundState.scoreTeamA)));
-  roundState.scoreTeamB = Math.max(0, Math.round(sanitizeNumber(readValue("[data-show-samsar-score-teamb]", roundState.scoreTeamB), roundState.scoreTeamB)));
+  roundState.scoreTeamA = carScore(readValue("[data-show-samsar-score-teama]", roundState.scoreTeamA));
+  roundState.scoreTeamB = carScore(readValue("[data-show-samsar-score-teamb]", roundState.scoreTeamB));
   roundState.betTeamA =
     maxBetA <= 0 ? 0 : Math.min(normalizeBetAmount(readValue("[data-show-samsar-bet-teama]", roundState.betTeamA)), maxBetA);
   roundState.betTeamB =
@@ -8373,7 +6825,8 @@ function handleShowOverlayAction(action, trigger) {
     return;
   }
   if (action === "save-roster") {
-    setLastResultSummary("Roster saved.");
+    setShowScreen(state.showUi.gameNightStarted ? "game-intro" : "game-select", {persist:false});
+    studioNotice("Echipele au fost salvate.");
     saveState("Roster saved from overlay.");
     renderShowUi();
     return;
@@ -8428,6 +6881,8 @@ function handleShowOverlayAction(action, trigger) {
     advanceTriviaToNextTopic();
     return;
   }
+  if (action === "pretul-reveal") return revealPriceItem();
+  if (action === "pretul-first") return submitPrice(false);
   if (action === "pretul-lock-topic") {
     lockPretulSelectedTopic();
     return;
@@ -8464,6 +6919,7 @@ function handleShowOverlayAction(action, trigger) {
     return;
   }
   if (action.startsWith("live-step-")) {
+    if (state.progress.currentGame==="cel-mai-bun-samsar" && getLiveRoundStep()==="live-duel" && [...document.querySelectorAll("select[data-show-samsar-player-teama],select[data-show-samsar-player-teamb]")].some(el=>!el.value)) { studioNotice("Alege câte un reprezentant pentru fiecare echipă."); return; }
     const stepId = action.replace("live-step-", "");
     if (getGameFlowState(state.progress.currentGame, stepId)) {
       setLiveRoundStep(stepId);
@@ -8537,17 +6993,7 @@ function handleShowOverlayAction(action, trigger) {
     resetTriviaUsedCategories();
     return;
   }
-  if (action === "pretul-evaluate") {
-    syncPretulOverlayIntoState();
-    const applied = applyPretulRoundResult();
-    if (!applied) {
-      return;
-    }
-    setOverlayAnswerLocked(false, { persist: false });
-    setLiveRoundStep("auto-winner", { persist: false });
-    setShowScreen("live-round", { persist: false });
-    return;
-  }
+  if (action === "pretul-evaluate") return submitPrice(true);
   if (action === "pretul-reset-used") {
     resetPretulUsedItems();
     return;
@@ -8558,7 +7004,7 @@ function handleShowOverlayAction(action, trigger) {
       return;
     }
     setOverlayAnswerLocked(false, { persist: false });
-    setLiveRoundStep("breakdown-result", { persist: false });
+    setLiveRoundStep("breakdown-result");
     setShowScreen("live-round", { persist: false });
     return;
   }
@@ -8567,6 +7013,7 @@ function handleShowOverlayAction(action, trigger) {
     return;
   }
   if (action === "samsar-apply") {
+    if ([...document.querySelectorAll(".car-judge .show-stage-score-input")].some(el=>!/^\d{1,2}([,.]\d{1,2})?$/.test(el.value.trim()) || Number(el.value.replace(",","."))>10)) { studioNotice("Introdu ambele medii între 0 și 10."); return; }
     syncSamsarOverlayIntoHostInputs();
     const applied = applySamsarRoundResult();
     if (!applied) {
@@ -8585,8 +7032,9 @@ function handleShowOverlayAction(action, trigger) {
     }
     setOverlayAnswerLocked(false, { persist: false });
     const currentManualGame = getCurrentManualMatchGame();
-    if (currentManualGame === "guess-right-order") {
+    if (currentManualGame === BOTTLES) {
       if (isGameFlowComplete(currentManualGame)) {
+        studioNotice("Ordinea corectă · " + state.teams.teamA.name + " " + bottleScore("teamA") + " – " + bottleScore("teamB") + " " + state.teams.teamB.name);
         finishCurrentGameAndReturn();
         return;
       }
@@ -8643,8 +7091,9 @@ function handleShowOverlayAction(action, trigger) {
     return;
   }
   if (action === "curse-reset") {
+    if(getOrCreateCurseRoundState().payoutApplied)return;
     resetCurseRace();
-    setLiveRoundStep("race-screen", { persist: false });
+    setLiveRoundStep("bet-screen");
     setShowScreen("live-round", { persist: false });
     return;
   }
@@ -8864,13 +7313,26 @@ function handleShowOverlayChange(target) {
 }
 
 function handleShowOverlayClick(event) {
+  const speaker = event.target.closest("[data-price-speaker]");
+  if (speaker) return selectPriceSpeaker(speaker.dataset.priceSpeaker);
+  const bottleButton = event.target.closest("[data-bottle]");
+  if (bottleButton) {
+    if (event.detail < 2) bottleEntry(bottleButton.dataset.bottle);
+    return;
+  }
+  const pick = event.target.closest("[data-trivia-variant]");
+  if (pick) {
+    selectTriviaVariant(Number(pick.dataset.triviaVariant));
+    return;
+  }
   const selectGameButton = event.target.closest("[data-show-select-game]");
   if (selectGameButton) {
     const gameId = selectGameButton.getAttribute("data-show-select-game");
     if (GAME_ORDER.includes(gameId)) {
       ensureShowUiState();
+      if(gameId!=="trivia" && state.showUi.completedGameIds.includes(gameId)) return studioNotice("Joc încheiat. Rezultatele sunt în clasament.");
+      selectStudioGame(gameId);
       state.showUi.gameNightStarted = true;
-      setCurrentGame(gameId, { keepRound: true, navigateToSection: false });
       setShowScreen("game-intro", { persist: false });
       saveState(`Game selected from overlay: ${getGameLabel(gameId)}.`);
     }
@@ -8931,6 +7393,8 @@ function handleShowOverlayClick(event) {
     return;
   }
 
+  const helpButton = event.target.closest("[data-quiz-help]");
+  if (helpButton) return takeHelp(helpButton.dataset.quizHelp);
   const triviaAnswerButton = event.target.closest("[data-show-trivia-option]");
   if (triviaAnswerButton) {
     const optionIndex = triviaAnswerButton.getAttribute("data-show-trivia-option");
@@ -9196,8 +7660,7 @@ function renderProgress() {
 }
 
 function normalizeBetAmount(rawAmount) {
-  const amount = Math.max(BET_ROUNDING_STEP, Math.round(sanitizeNumber(rawAmount, BET_ROUNDING_STEP)));
-  return Math.round(amount / BET_ROUNDING_STEP) * BET_ROUNDING_STEP;
+  return normalizeOptionalBetAmount(rawAmount ?? BET_ROUNDING_STEP);
 }
 
 function getMaxBetAmount(teamMoney, gameId) {
@@ -9252,7 +7715,7 @@ function renderSettingsRulesSnapshot() {
     )}, Beer Pong +${formatMoney(getStandardFixedBonus("beer-pong"))}. ` +
     "Curse de cai remains bet-only (no fixed bonus).";
   elements.settingsTriviaRuleLine.textContent =
-    "Trivia de grup: one-team-per-round with automatic turn switch. Active team picks a multiple-choice topic, places bet, answers, and result is auto-checked.";
+    "Vrei să fii milionar?: one-team-per-round with automatic turn switch. Active team picks a multiple-choice topic, places bet, answers, and result is auto-checked.";
   elements.settingsPretulRuleLine.textContent =
     "Pretul corect: both teams submit answer + bet, and winner is auto-detected by closest value to real price; equal distance is tie.";
   elements.settingsFilmRuleLine.textContent =
@@ -9286,7 +7749,7 @@ function renderTriviaControls() {
   const playingTeam = state.teams[playingTeamKey];
   const maxAllowedBet = getMaxBetAmount(playingTeam.money, "trivia");
   const normalizedBet = Math.min(
-    normalizeBetAmount(triviaRoundState.betAmount || elements.triviaBetAmountInput.value || 100),
+    normalizeBetAmount(triviaRoundState.betAmount ?? elements.triviaBetAmountInput.value ?? 100),
     maxAllowedBet
   );
   triviaRoundState.betAmount = normalizedBet;
@@ -9321,7 +7784,7 @@ function renderTriviaControls() {
   elements.triviaBetAmountInput.value = String(normalizedBet);
   elements.triviaBetRuleInfo.textContent =
     `Only ${playingTeam.name} can bet this Trivia round (auto turn mode). Max 10% and rounded to 10. ` +
-    `Max now: ${formatMoney(maxAllowedBet)}. Correct payout: +${formatMoney(bonus)} bonus + bet win.`;
+    `Max now: ${formatMoney(maxAllowedBet)}. Correct payout: +${formatMoney(bonus)} bonus și câștigul din pariu.`;
 
   if (elements.triviaActiveSelectionInfo) {
     const playingCount = countActiveWithJoker(playingTeamKey);
@@ -9432,7 +7895,7 @@ function renderPretulControls() {
   const itemIdSet = new Set(state.pretul.items.map((item) => item.id));
   const usedItemIds = getPretulUsedItemIdSet();
   const keepUsedSelection =
-    state.progress.currentGame === "pretul-corect" && getLiveRoundStep("pretul-corect") !== "topic-select";
+    (state.progress.currentGame === "pretul-corect" && getLiveRoundStep("pretul-corect") !== "topic-select") || roundState.payoutApplied;
 
   roundState.usedItemIds = Array.from(usedItemIds).filter((id) => itemIdSet.has(id));
   if (
@@ -9443,8 +7906,10 @@ function renderPretulControls() {
     roundState.selectedItemId = firstAvailable?.id || "";
   }
 
-  roundState.betTeamA = maxBetA <= 0 ? 0 : Math.min(normalizeBetAmount(roundState.betTeamA), maxBetA);
-  roundState.betTeamB = maxBetB <= 0 ? 0 : Math.min(normalizeBetAmount(roundState.betTeamB), maxBetB);
+  if (!roundState.payoutApplied) {
+    roundState.betTeamA = Math.min(normalizeBetAmount(roundState.betTeamA), maxBetA);
+    roundState.betTeamB = Math.min(normalizeBetAmount(roundState.betTeamB), maxBetB);
+  }
   roundState.chooserTeamKey = ["teamA", "teamB"].includes(roundState.chooserTeamKey) ? roundState.chooserTeamKey : "teamA";
   roundState.participantsTeamA = sanitizeRoundParticipantIds(roundState.participantsTeamA, "teamA");
   roundState.participantsTeamB = sanitizeRoundParticipantIds(roundState.participantsTeamB, "teamB");
@@ -9454,8 +7919,8 @@ function renderPretulControls() {
   if (roundState.participantsTeamB.length === 0) {
     roundState.participantsTeamB = getAvailablePlayersForTeam("teamB").map((player) => player.id);
   }
-  roundState.answerTeamA = Math.max(0, Math.round(sanitizeNumber(roundState.answerTeamA, 0)));
-  roundState.answerTeamB = Math.max(0, Math.round(sanitizeNumber(roundState.answerTeamB, 0)));
+  roundState.answerTeamA = Math.max(0, Math.round(sanitizeNumber(roundState.answerTeamA, 0) * 100) / 100);
+  roundState.answerTeamB = Math.max(0, Math.round(sanitizeNumber(roundState.answerTeamB, 0) * 100) / 100);
   const selectedItem = state.pretul.items.find((item) => item.id === roundState.selectedItemId);
   roundState.realPrice = getPretulItemActualPrice(selectedItem);
 
@@ -9482,7 +7947,7 @@ function renderPretulControls() {
     roundState.lastResult || "Rezultatul rundei va aparea aici.";
   elements.pretulRuleInfo.textContent =
     `Auto winner = closest answer to hidden item real price. Tie when distances are equal. ` +
-    `Winner payout: +${formatMoney(getStandardFixedBonus("pretul-corect"))} bonus + bet win. ` +
+    `Winner payout: +${formatMoney(getStandardFixedBonus("pretul-corect"))} bonus și câștigul din pariu. ` +
     `Bet cap is 15%, rounded to ${BET_ROUNDING_STEP}. ` +
     `${teamA.name} max now: ${formatMoney(maxBetA)} | ${teamB.name} max now: ${formatMoney(maxBetB)}.`;
 
@@ -9529,6 +7994,7 @@ function setPretulSelectedItem(itemId) {
   }
 
   renderPretulControls();
+  renderShowUi();
   saveState("Pretul item selected.");
 }
 
@@ -9552,8 +8018,8 @@ function lockPretulSelectedTopic() {
     return false;
   }
   roundState.usedItemIds = Array.from(usedItems);
-  roundState.usedItemIds.push(selectedItem.id);
-  roundState.usedItemIds = Array.from(new Set(roundState.usedItemIds));
+  roundState.speakerId = "";
+  roundState.firstLocked = false;
   roundState.realPrice = getPretulItemActualPrice(selectedItem);
   roundState.payoutApplied = false;
   roundState.lastResult = "";
@@ -9684,13 +8150,13 @@ function clearPretulActiveTeam(teamKey) {
   saveState("Pretul active players cleared.");
 }
 
-function applyPretulRoundResult() {
+function applyPretulRoundResult(fromDuel = false) {
   if (state.progress.currentGame !== "pretul-corect") {
     switchRoundContext("pretul-corect", state.progress.currentRound, { navigateToSection: false });
   }
 
   const roundState = getOrCreatePretulRoundState();
-  updatePretulRoundInputs(roundState);
+  if (!fromDuel && !roundState.payoutApplied) updatePretulRoundInputs(roundState);
   if (roundState.payoutApplied) {
     setLastResultSummary("Pretul result already applied for this round.");
     renderPretulControls();
@@ -9712,8 +8178,8 @@ function applyPretulRoundResult() {
   const answerB = roundState.answerTeamB;
   const realPrice = getPretulItemActualPrice(item);
   roundState.realPrice = realPrice;
-  const distanceA = Math.abs(answerA - realPrice);
-  const distanceB = Math.abs(answerB - realPrice);
+  const distanceA = priceDistance(answerA, realPrice);
+  const distanceB = priceDistance(answerB, realPrice);
   const maxBetA = getMaxBetAmount(state.teams.teamA.money, "pretul-corect");
   const maxBetB = getMaxBetAmount(state.teams.teamB.money, "pretul-corect");
   const fixedBonus = getStandardFixedBonus("pretul-corect");
@@ -9760,8 +8226,13 @@ function applyPretulRoundResult() {
   const teamBOutcome = getOutcomeForTeamFromWinner(winnerTeam, "teamB");
   const teamABetOutcome = betA > 0 ? teamAOutcome : "draw";
   const teamBBetOutcome = betB > 0 ? teamBOutcome : "draw";
-  const selectedParticipantsA = getSelectedParticipantsForTeam("teamA", roundState.participantsTeamA);
-  const selectedParticipantsB = getSelectedParticipantsForTeam("teamB", roundState.participantsTeamB);
+  const participants = key => fromDuel
+    ? getActiveParticipantsForTeam(key).filter(player => key === roundState.chooserTeamKey || player.id === roundState.speakerId)
+    : getSelectedParticipantsForTeam(key, key === "teamA" ? roundState.participantsTeamA : roundState.participantsTeamB);
+  const selectedParticipantsA = participants("teamA");
+  const selectedParticipantsB = participants("teamB");
+  roundState.participantsTeamA = selectedParticipantsA.map(p=>p.id);
+  roundState.participantsTeamB = selectedParticipantsB.map(p=>p.id);
   applyRoundPlayerStats({
     gameId: "pretul-corect",
     teamA: {
@@ -9879,7 +8350,7 @@ function renderFilmControls() {
   const globalUsed = getFilmUsedItemIdSet();
   roundState.usedItemIds = Array.from(globalUsed).filter((id) => itemIdSet.has(id));
 
-  if (!itemIdSet.has(roundState.selectedItemId) || roundState.usedItemIds.includes(roundState.selectedItemId)) {
+  if (!itemIdSet.has(roundState.selectedItemId) || (!roundState.payoutApplied && roundState.usedItemIds.includes(roundState.selectedItemId))) {
     const firstAvailable = state.filmGame.items.find((item) => !roundState.usedItemIds.includes(item.id));
     roundState.selectedItemId = firstAvailable?.id || "";
   }
@@ -9889,10 +8360,10 @@ function renderFilmControls() {
   const playingTeam = state.teams[playingTeamKey];
   const maxBet = getMaxBetAmount(playingTeam.money, "film-joc-franciza-fun-fact");
   if (playingTeamKey === "teamA") {
-    roundState.betTeamA = maxBet <= 0 ? 0 : Math.min(normalizeBetAmount(roundState.betTeamA), maxBet);
+    if (!roundState.payoutApplied) roundState.betTeamA = Math.min(normalizeBetAmount(roundState.betTeamA), maxBet);
     roundState.betAmount = roundState.betTeamA;
   } else {
-    roundState.betTeamB = maxBet <= 0 ? 0 : Math.min(normalizeBetAmount(roundState.betTeamB), maxBet);
+    if (!roundState.payoutApplied) roundState.betTeamB = Math.min(normalizeBetAmount(roundState.betTeamB), maxBet);
     roundState.betAmount = roundState.betTeamB;
   }
   roundState.outcomes = { ...roundState.outcomesByTeam[playingTeamKey] };
@@ -9952,7 +8423,7 @@ function renderFilmControls() {
   elements.filmRuleInfo.textContent =
     `One-team round (${playingTeam.name}). Weights: Character/Title x1, Franchise x1, Fun Fact x3. Component payout preview: +${formatMoney(
       breakdown.componentPayout
-    )}. Bet preview: ${betDeltaLabel}. Net preview: ${totalDeltaLabel}. ` +
+    )}. Bet preview: ${betDeltaLabel}. Estimare · ${totalDeltaLabel}. ` +
     `Bet cap is 15%, rounded to ${BET_ROUNDING_STEP}. ${playingTeam.name} max now: ${formatMoney(maxBet)}.`;
   elements.filmRoundResult.textContent = roundState.lastResult || "Rezultatul rundei va aparea aici.";
 
@@ -10271,10 +8742,10 @@ function applyFilmRoundResult() {
   const maxBet = getMaxBetAmount(playingTeam.money, "film-joc-franciza-fun-fact");
   roundState.teamKey = playingTeamKey;
   if (playingTeamKey === "teamA") {
-    roundState.betTeamA = maxBet <= 0 ? 0 : Math.min(normalizeBetAmount(roundState.betTeamA), maxBet);
+    if (!roundState.payoutApplied) roundState.betTeamA = Math.min(normalizeBetAmount(roundState.betTeamA), maxBet);
     roundState.betAmount = roundState.betTeamA;
   } else {
-    roundState.betTeamB = maxBet <= 0 ? 0 : Math.min(normalizeBetAmount(roundState.betTeamB), maxBet);
+    if (!roundState.payoutApplied) roundState.betTeamB = Math.min(normalizeBetAmount(roundState.betTeamB), maxBet);
     roundState.betAmount = roundState.betTeamB;
   }
   roundState.outcomes = { ...roundState.outcomesByTeam[playingTeamKey] };
@@ -10283,6 +8754,7 @@ function applyFilmRoundResult() {
     (key) => roundState.outcomesByTeam?.[playingTeamKey]?.[key] === null
   );
   if (missingComponents.length > 0) {
+    studioNotice("Alege Corect sau Greșit pentru fiecare dintre cele trei răspunsuri.");
     roundState.lastResult = `Mark all 3 components for ${playingTeam.name} before payout. Missing: ${missingComponents.join(", ")}.`;
     renderFilmControls();
     setLastResultSummary(roundState.lastResult);
@@ -10322,9 +8794,9 @@ function applyFilmRoundResult() {
   }
 
   roundState.lastResult =
-    `${selectedItem.title}: ${playingTeam.name} scored ${breakdown.totalPoints}/${breakdown.maxPoints} ` +
-    `(bet ${breakdown.betEligible ? "ON" : "OFF"}) => ${formatSignedMoney(appliedDelta)}. ` +
-    `Next turn: ${state.teams[otherTeamKey].name}.`;
+    `${cinemaItem(selectedItem).title} · ${playingTeam.name} a obținut ${breakdown.totalPoints}/${breakdown.maxPoints} ` +
+    `(pariu ${breakdown.betEligible ? "câștigat" : "pierdut"}) · ${formatSignedMoney(appliedDelta)}. ` +
+    `Urmează ${state.teams[otherTeamKey].name}.`;
   roundState.payoutApplied = true;
 
   saveCurrentRoundSnapshot();
@@ -10365,10 +8837,10 @@ function renderSamsarControls() {
   const availableTeamA = getSelectableGameLineupPlayers("teamA");
   const availableTeamB = getSelectableGameLineupPlayers("teamB");
 
-  if (!availableTeamA.some((player) => player.id === roundState.activePlayerTeamAId)) {
+  if (state.progress.currentGame === "cel-mai-bun-samsar" && !roundState.payoutApplied && !availableTeamA.some((player) => player.id === roundState.activePlayerTeamAId)) {
     roundState.activePlayerTeamAId = "";
   }
-  if (!availableTeamB.some((player) => player.id === roundState.activePlayerTeamBId)) {
+  if (state.progress.currentGame === "cel-mai-bun-samsar" && !roundState.payoutApplied && !availableTeamB.some((player) => player.id === roundState.activePlayerTeamBId)) {
     roundState.activePlayerTeamBId = "";
   }
 
@@ -10390,22 +8862,22 @@ function renderSamsarControls() {
   elements.samsarPlayerTeamASelect.disabled = state.roundSelection.locked;
   elements.samsarPlayerTeamBSelect.disabled = state.roundSelection.locked;
 
-  roundState.scoreTeamA = Math.max(0, Math.round(sanitizeNumber(roundState.scoreTeamA, 0)));
-  roundState.scoreTeamB = Math.max(0, Math.round(sanitizeNumber(roundState.scoreTeamB, 0)));
+  roundState.scoreTeamA = carScore(sanitizeNumber(roundState.scoreTeamA, 0));
+  roundState.scoreTeamB = carScore(sanitizeNumber(roundState.scoreTeamB, 0));
   elements.samsarScoreTeamAInput.value = String(roundState.scoreTeamA);
   elements.samsarScoreTeamBInput.value = String(roundState.scoreTeamB);
 
   const maxBetA = getMaxBetAmount(state.teams.teamA.money, "cel-mai-bun-samsar");
   const maxBetB = getMaxBetAmount(state.teams.teamB.money, "cel-mai-bun-samsar");
-  roundState.betTeamA = maxBetA <= 0 ? 0 : Math.min(normalizeBetAmount(roundState.betTeamA), maxBetA);
-  roundState.betTeamB = maxBetB <= 0 ? 0 : Math.min(normalizeBetAmount(roundState.betTeamB), maxBetB);
+  if (!roundState.payoutApplied) roundState.betTeamA = Math.min(normalizeBetAmount(roundState.betTeamA), maxBetA);
+  if (!roundState.payoutApplied) roundState.betTeamB = Math.min(normalizeBetAmount(roundState.betTeamB), maxBetB);
   elements.samsarBetTeamAInput.value = String(roundState.betTeamA);
   elements.samsarBetTeamBInput.value = String(roundState.betTeamB);
   elements.samsarBetTeamAInput.max = String(maxBetA);
   elements.samsarBetTeamBInput.max = String(maxBetB);
   const fixedBonus = getStandardFixedBonus("cel-mai-bun-samsar");
   elements.samsarRuleInfo.textContent =
-    `Rule: higher score wins, equal score is draw. Winner gets +${formatMoney(fixedBonus)} bonus + bet win. ` +
+    `Rule: higher score wins, equal score is draw. Câștigătorul primește +${formatMoney(fixedBonus)} bonus și câștigul din pariu. ` +
     `${state.teams.teamA.name} max ${formatMoney(maxBetA)} | ${state.teams.teamB.name} max ${formatMoney(maxBetB)}.`;
   elements.samsarRoundResult.textContent = roundState.lastResult || "Rezultatul rundei va aparea aici.";
 
@@ -10459,7 +8931,7 @@ function setSamsarActivePlayer(teamKey, playerId) {
 
 function setSamsarScore(teamKey, rawScore) {
   const roundState = getOrCreateSamsarRoundState(getSamsarRoundNumber());
-  const normalizedScore = Math.max(0, Math.round(sanitizeNumber(rawScore, 0)));
+  const normalizedScore = carScore(rawScore);
   if (teamKey === "teamA") {
     roundState.scoreTeamA = normalizedScore;
   } else if (teamKey === "teamB") {
@@ -10512,8 +8984,8 @@ function applySamsarRoundResult() {
 
   const roundNumber = getSamsarRoundNumber();
   const roundState = getOrCreateSamsarRoundState(roundNumber);
-  roundState.scoreTeamA = Math.max(0, Math.round(sanitizeNumber(elements.samsarScoreTeamAInput.value, roundState.scoreTeamA)));
-  roundState.scoreTeamB = Math.max(0, Math.round(sanitizeNumber(elements.samsarScoreTeamBInput.value, roundState.scoreTeamB)));
+  roundState.scoreTeamA = carScore(sanitizeNumber(elements.samsarScoreTeamAInput.value, roundState.scoreTeamA));
+  roundState.scoreTeamB = carScore(sanitizeNumber(elements.samsarScoreTeamBInput.value, roundState.scoreTeamB));
 
   const maxBetA = getMaxBetAmount(state.teams.teamA.money, "cel-mai-bun-samsar");
   const maxBetB = getMaxBetAmount(state.teams.teamB.money, "cel-mai-bun-samsar");
@@ -10579,7 +9051,7 @@ function applySamsarRoundResult() {
     if (!playerId) {
       return [];
     }
-    const player = state.teams[teamKey].players.find((entry) => entry.id === playerId && entry.status === "available");
+    const player = getSelectableGameLineupPlayers(teamKey).find(entry => entry.id === playerId);
     if (!player) {
       return [];
     }
@@ -10630,10 +9102,8 @@ function normalizeManualMatchRoundState(gameId, roundState) {
   roundState.scoreTeamA = Math.max(0, Math.round(sanitizeNumber(roundState.scoreTeamA, 0)));
   roundState.scoreTeamB = Math.max(0, Math.round(sanitizeNumber(roundState.scoreTeamB, 0)));
   roundState.winner = ["teamA", "teamB", "draw"].includes(roundState.winner) ? roundState.winner : "draw";
-  roundState.betTeamA = maxBetA <= 0 ? 0 : Math.min(normalizeBetAmount(roundState.betTeamA), maxBetA);
-  roundState.betTeamB = maxBetB <= 0 ? 0 : Math.min(normalizeBetAmount(roundState.betTeamB), maxBetB);
-  roundState.participantsTeamA = sanitizeRoundParticipantIds(roundState.participantsTeamA, "teamA");
-  roundState.participantsTeamB = sanitizeRoundParticipantIds(roundState.participantsTeamB, "teamB");
+  if (!roundState.payoutApplied) roundState.betTeamA = Math.min(normalizeBetAmount(roundState.betTeamA), maxBetA);
+  if (!roundState.payoutApplied) roundState.betTeamB = Math.min(normalizeBetAmount(roundState.betTeamB), maxBetB);
   roundState.payoutApplied = Boolean(roundState.payoutApplied);
   roundState.shotFake.multiplier = Math.max(0, Math.round(sanitizeNumber(roundState.shotFake.multiplier, 0)));
   roundState.shotFake.manualAdjustTeamA = Math.round(sanitizeNumber(roundState.shotFake.manualAdjustTeamA, 0));
@@ -10848,7 +9318,7 @@ function renderShotFakeSideBets(roundState) {
             <option value="teamA" ${sideBet.winner === "teamA" ? "selected" : ""}>Team 1 wins side bet</option>
             <option value="teamB" ${sideBet.winner === "teamB" ? "selected" : ""}>Team 2 wins side bet</option>
           </select>
-          <button class="pill-btn" type="button" data-shot-sidebet-remove>Remove</button>
+          <button class="pill-btn" type="button" data-shot-sidebet-remove>Elimină</button>
         </div>
       `;
     })
@@ -10902,7 +9372,7 @@ function renderManualMatchControls() {
     elements.manualBetTeamBInput.disabled = shotFakeRoles.detectorTeamKey !== "teamB";
     elements.manualBetRuleInfo.textContent =
       `Round ${roundNumber}: ${shooterLabel} takes the shot (no bet), ${detectorLabel} places the bet. ` +
-      `If discover is correct -> +${formatMoney(fixedBonus)} + bet x active opponents. If not discovered -> ${shooterLabel} gets +${formatMoney(
+      `If discover is correct -> +${formatMoney(fixedBonus)} + miză × active opponents. If not discovered -> ${shooterLabel} gets +${formatMoney(
         fixedBonus
       )} only and ${detectorLabel} loses the bet.`;
   } else {
@@ -10950,7 +9420,7 @@ function renderManualMatchControls() {
           shotFakeRoles.detectorTeamKey === "teamA" ? settlement.shotFakeBetMultiplierTeamA : settlement.shotFakeBetMultiplierTeamB
         }. ` +
         `Current detector payout preview: ${formatMoney(settlement.winnerBetPayout)} + bonus ${formatMoney(settlement.fixedBonus)}. ` +
-        `Net preview: Team 1 ${previewDeltaA}, Team 2 ${previewDeltaB}.`;
+        `Estimare · Team 1 ${previewDeltaA}, Team 2 ${previewDeltaB}.`;
     }
   } else if (elements.shotFakeRulePreview) {
     if (elements.shotFakeMultiplierInput) {
@@ -11063,7 +9533,7 @@ function setManualRoundBet(teamKey, rawBet) {
 function setManualRoundWinner(winner) {
   const gameId = getCurrentManualMatchGame();
   const roundState = getOrCreateManualMatchRoundState(gameId, state.progress.currentRound);
-  if (!["teamA", "teamB", "draw"].includes(winner)) {
+  if (roundState.payoutApplied || !["teamA", "teamB", "draw"].includes(winner)) {
     return;
   }
   roundState.winner = winner;
@@ -11085,7 +9555,10 @@ function setManualRoundParticipantSelection(teamKey, playerIds) {
     return;
   }
   const key = teamKey === "teamA" ? "participantsTeamA" : "participantsTeamB";
-  roundState[key] = sanitizeRoundParticipantIds(playerIds, teamKey);
+  if(roundState.payoutApplied)return;
+  const ids = getSelectableGameLineupPlayers(teamKey).map(p=>p.id).filter(id=>playerIds.includes(id));
+  if(!ids.length) return studioNotice("Păstrează cel puțin un jucător din fiecare echipă.");
+  roundState[key] = ids;
   roundState.payoutApplied = false;
   roundState.lastResult = "";
   renderShowUi();
@@ -11098,7 +9571,7 @@ function toggleManualRoundParticipant(teamKey, playerId) {
   const gameId = getCurrentManualMatchGame();
   const roundState = getOrCreateManualMatchRoundState(gameId, state.progress.currentRound);
   const key = teamKey === "teamA" ? "participantsTeamA" : "participantsTeamB";
-  const current = new Set(sanitizeRoundParticipantIds(roundState[key], teamKey));
+  const current = new Set(roundState[key]);
   if (current.has(playerId)) {
     current.delete(playerId);
   } else {
@@ -11112,7 +9585,7 @@ function selectAllManualParticipants(teamKey) {
   if (!["teamA", "teamB"].includes(teamKey)) {
     return;
   }
-  const allIds = getAvailablePlayersForTeam(teamKey).map((player) => player.id);
+  const allIds = getSelectableGameLineupPlayers(teamKey).map((player) => player.id);
   setManualRoundParticipantSelection(teamKey, allIds);
   saveState("Manual participants set to all available players.");
 }
@@ -11155,6 +9628,7 @@ function updateShotFakeSideBet(sideBetId, field, value) {
     return;
   }
   const roundState = getOrCreateManualMatchRoundState(gameId, state.progress.currentRound);
+  if (roundState.payoutApplied) return;
   const target = roundState.shotFake.sideBets.find((sideBet) => sideBet.id === sideBetId);
   if (!target) {
     return;
@@ -11233,6 +9707,14 @@ function applyManualMatchRoundResult() {
   state.manualMatch.selectedGame = gameId;
 
   const roundState = getOrCreateManualMatchRoundState(gameId, state.progress.currentRound);
+  if (gameId === BOTTLES) {
+    const winner = bottleTurn(roundState).winner;
+    if (!winner) {
+      studioNotice("Așteaptă ambele mutări din tura câștigătoare.");
+      return false;
+    }
+    roundState.winner = winner;
+  }
   if (isScorelessManualMatchGame(gameId)) {
     roundState.scoreTeamA = 0;
     roundState.scoreTeamB = 0;
@@ -11268,6 +9750,11 @@ function applyManualMatchRoundResult() {
   const settlement = calculateManualMatchSettlement(gameId, roundState);
 
   pushResultUndoSnapshot(`${getGameLabel(gameId)} round result`);
+  roundState.paidDeltas=[settlement.deltaA,settlement.deltaB];
+  if (gameId === BOTTLES) {
+    if (settlement.winner !== "teamB") state.teams.teamA.score++;
+    if (settlement.winner !== "teamA") state.teams.teamB.score++;
+  }
   state.teams.teamA.money = Math.max(0, state.teams.teamA.money + settlement.deltaA);
   state.teams.teamB.money = Math.max(0, state.teams.teamB.money + settlement.deltaB);
 
@@ -11292,8 +9779,8 @@ function applyManualMatchRoundResult() {
 
   const teamAOutcome = getOutcomeForTeamFromWinner(settlement.winner, "teamA");
   const teamBOutcome = getOutcomeForTeamFromWinner(settlement.winner, "teamB");
-  const selectedParticipantsA = getSelectedParticipantsForTeam("teamA", roundState.participantsTeamA);
-  const selectedParticipantsB = getSelectedParticipantsForTeam("teamB", roundState.participantsTeamB);
+  const selectedParticipantsA = getActiveParticipantsForTeam("teamA").filter(p=>roundState.participantsTeamA.includes(p.id));
+  const selectedParticipantsB = getActiveParticipantsForTeam("teamB").filter(p=>roundState.participantsTeamB.includes(p.id));
   applyRoundPlayerStats({
     gameId,
     teamA: {
@@ -11406,69 +9893,13 @@ function updateCurseOverlayRaceFrame(roundState, options = {}) {
     return;
   }
 
-  const trackLength = Math.max(1, Math.round(sanitizeNumber(state.curseRace.trackLength, 1)));
-  const raceRunning =
-    options.raceRunning === true || isCurseRaceRunning(getCurseRoundKey(state.progress.currentRound));
-  const winnerHorse = state.curseRace.horses.find((horse) => horse.id === roundState.winnerHorseId);
-  const leader = state.curseRace.horses
-    .map((horse) => ({
-      horse,
-      position: Math.max(0, Math.round(sanitizeNumber(roundState.positions?.[horse.id], 0)))
-    }))
-    .sort((left, right) => right.position - left.position)[0];
-
-  const titleNode = root.querySelector("[data-show-curse-race-title]");
-  if (titleNode) {
-    titleNode.textContent = winnerHorse
-      ? `Winner detected: ${winnerHorse.symbol} ${winnerHorse.name}`
-      : raceRunning
-        ? "Race running live..."
-        : "Race ready";
-  }
-
-  const leaderNode = root.querySelector("[data-show-curse-race-leader]");
-  if (leaderNode) {
-    leaderNode.textContent = leader
-      ? `Leader: ${leader.horse.symbol} ${leader.horse.name} (${leader.position}/${trackLength}).`
-      : "Leader: No movement yet.";
-  }
-
-  const logBody = root.querySelector("[data-show-curse-log-body]");
-  if (logBody) {
-    if (Array.isArray(roundState.cardHistory) && roundState.cardHistory.length > 0) {
-      logBody.innerHTML = `<ul>${roundState.cardHistory.map((entry) => `<li>${escapeHtml(entry)}</li>`).join("")}</ul>`;
-    } else {
-      logBody.innerHTML = '<p class="show-round-copy">No cards drawn yet. Press "Run Auto Race".</p>';
-    }
-  }
-
-  for (const horse of state.curseRace.horses) {
-    const lane = root.querySelector(`[data-show-curse-lane="${horse.id}"]`);
-    if (!lane) {
-      continue;
-    }
-    const position = Math.max(0, Math.round(sanitizeNumber(roundState.positions?.[horse.id], 0)));
-    const progress = Math.min(100, Math.round((Math.min(position, trackLength) / trackLength) * 100));
-    lane.classList.toggle("is-winner", roundState.winnerHorseId === horse.id);
-
-    const posNode = lane.querySelector("[data-show-curse-pos]");
-    if (posNode) {
-      posNode.textContent = `${position}/${trackLength}`;
-    }
-    const fillNode = lane.querySelector("[data-show-curse-fill]");
-    if (fillNode) {
-      fillNode.style.width = `${progress}%`;
-    }
-    const tokenNode = lane.querySelector("[data-show-curse-token]");
-    if (tokenNode) {
-      tokenNode.style.left = `${progress}%`;
-    }
-  }
+  const raceRunning=options.raceRunning === true || isCurseRaceRunning(getCurseRoundKey(state.progress.currentRound));
+  refreshTrack(root,roundState,raceRunning);
 
   const moveButton = root.querySelector('[data-show-action="curse-move"]');
   if (moveButton) {
     moveButton.disabled = raceRunning || Boolean(roundState.winnerHorseId) || roundState.payoutApplied;
-    moveButton.textContent = raceRunning ? "Race Running..." : "Run Auto Race";
+    moveButton.textContent = raceRunning ? "Cursă în desfășurare…" : roundState.winnerHorseId ? "Sosire!" : "Pornește cursa";
   }
 
   const applyButton = root.querySelector('[data-show-action="curse-apply"]');
@@ -11982,7 +10413,7 @@ function runCurseRaceAuto() {
   }
 
   const maxTurns = Math.max(20, state.curseRace.trackLength * 8);
-  let turn = 0;
+  let turn = roundState.turnCount || 0;
   const renderRaceFrame = (activeRoundState, raceRunning) => {
     if (state.activeSection === "curse-de-cai") {
       renderCurseControls({ syncShowUi: false });
@@ -12005,6 +10436,7 @@ function runCurseRaceAuto() {
     stopCurseRaceSimulation({ render: false, persist: false });
     renderRaceFrame(activeRoundState, false);
     setLastResultSummary(headline);
+    saveState("Cursa s-a încheiat.");
     curseRaceRuntime.finishTimeoutId = window.setTimeout(() => {
       curseRaceRuntime.finishTimeoutId = null;
       const stillSameGame = state.progress.currentGame === "curse-de-cai";
@@ -12054,6 +10486,7 @@ function runCurseRaceAuto() {
     }
 
     turn += 1;
+    activeRoundState.turnCount = turn;
     const drawn = drawCurseRaceCard();
     if (!drawn) {
       stopCurseRaceSimulation({
@@ -12068,12 +10501,12 @@ function runCurseRaceAuto() {
     const move = applyCurseHorseMove(activeRoundState, drawn.horseId, drawn.steps);
     const pushedLabel =
       move.pushedBack.length > 0
-        ? ` | push-back: ${move.pushedBack.map((horse) => `${horse.symbol} ${horse.name}`).join(", ")}`
+        ? ` · −1 pentru ${move.pushedBack.map((horse) => horse.name).join(", ")}`
         : "";
-    const winnerLabel = move.winnerHorse ? ` | winner: ${move.winnerHorse.symbol} ${move.winnerHorse.name}` : "";
+    const winnerLabel = move.winnerHorse ? ` · Finiș!` : "";
     pushCurseCardHistoryEntry(
       activeRoundState,
-      `${drawn.emoji} ${drawn.label}: ${drawn.horse.symbol} ${drawn.horse.name} +${drawn.steps}${pushedLabel}${winnerLabel}`
+      `${drawn.label} · ${drawn.horse.name} +${drawn.steps}${pushedLabel}${winnerLabel}`
     );
 
     if (!activeRoundState.winnerHorseId && turn >= maxTurns) {
@@ -12088,12 +10521,13 @@ function runCurseRaceAuto() {
         const leaderHorse = leader.horse;
         pushCurseCardHistoryEntry(
           activeRoundState,
-          `🏁 Max draws reached. Leader wins: ${leaderHorse.symbol} ${leaderHorse.name}.`
+          `Limita de extrageri · Câștigă ${leaderHorse.symbol} ${leaderHorse.name}.`
         );
       }
     }
 
     renderRaceFrame(activeRoundState, !activeRoundState.winnerHorseId);
+    saveState("Pozițiile cailor au fost salvate.");
     if (activeRoundState.winnerHorseId) {
       finishRace(activeRoundState, "Curse auto race finished.");
     }
@@ -12236,6 +10670,7 @@ function resetCurseRace() {
   roundState.moveSteps = 1;
   roundState.winnerHorseId = "";
   roundState.cardHistory = [];
+  roundState.turnCount = 0;
   roundState.payoutApplied = false;
   roundState.bets.teamA.bettorId = "";
   roundState.bets.teamB.bettorId = "";
@@ -12517,16 +10952,11 @@ function confirmTriviaBetAndContinue() {
     return;
   }
   setTriviaBetAmount(
-    elements.triviaBetAmountInput?.value || triviaRoundState.betAmount || 100,
+    elements.triviaBetAmountInput?.value ?? triviaRoundState.betAmount ?? 100,
     { persist: false, render: false }
   );
   const playingTeam = state.teams[triviaRoundState.teamKey];
-  if (triviaRoundState.betAmount <= 0 || playingTeam.money <= 0) {
-    setLastResultSummary(`${playingTeam.name} nu poate paria in aceasta runda.`);
-    renderShowUi();
-    saveState("Trivia bet confirm blocked: no valid bet.");
-    return;
-  }
+
   setOverlayAnswerLocked(false, { persist: false });
   setLiveRoundStep("question-screen", { persist: false });
   setLastResultSummary(`${playingTeam.name} confirmed bet ${formatMoney(triviaRoundState.betAmount)}.`);
@@ -12554,7 +10984,7 @@ function setTriviaSelectedOption(optionIndex) {
   const category = state.trivia.categories.find((entry) => entry.id === triviaRoundState.selectedCategoryId);
   const options = getTriviaCategoryOptions(category);
   const safeIndex = Math.round(sanitizeNumber(optionIndex, -1));
-  if (safeIndex < 0 || safeIndex >= options.length) {
+  if (safeIndex < 0 || safeIndex >= options.length || triviaRoundState.help.half?.includes(safeIndex)) {
     return;
   }
   triviaRoundState.selectedOptionIndex = safeIndex;
@@ -12573,8 +11003,8 @@ function confirmTriviaAnswerFromOverlay() {
   }
   const options = getTriviaCategoryOptions(category);
   const selectedIndex = Math.round(sanitizeNumber(triviaRoundState.selectedOptionIndex, -1));
-  if (selectedIndex < 0 || selectedIndex >= options.length) {
-    setLastResultSummary("Alege un raspuns inainte sa confirmi.");
+  if (selectedIndex < 0 || selectedIndex >= options.length || triviaRoundState.help.half?.includes(selectedIndex)) {
+    studioNotice("Alege un răspuns înainte să confirmi.");
     renderShowUi();
     saveState("Trivia answer confirm blocked: no selected option.");
     return;
@@ -12585,7 +11015,7 @@ function confirmTriviaAnswerFromOverlay() {
 
   const correctIndex = getTriviaCorrectOptionIndex(category);
   const isCorrect = selectedIndex === correctIndex;
-  applyTriviaRoundResult(isCorrect, { selectedOptionIndex: selectedIndex });
+  if (!applyTriviaRoundResult(isCorrect, { selectedOptionIndex: selectedIndex })) return;
   setLiveRoundStep("result-screen", { persist: false });
   setShowScreen("live-round", { persist: false });
   renderShowUi();
@@ -12663,13 +11093,7 @@ function applyTriviaRoundResult(isCorrect, options = {}) {
     normalizeBetAmount(elements.triviaBetAmountInput?.value || 100);
   const normalizedBet = normalizeBetAmount(sourceBet);
   const maxAllowedBet = getMaxBetAmount(playingTeam.money, "trivia");
-  if (maxAllowedBet <= 0) {
-    setLastResultSummary(`${playingTeam.name} cannot place Trivia bet now (max allowed is 0).`);
-    renderTriviaControls();
-    renderShowUi();
-    saveState("Trivia bet blocked.");
-    return false;
-  }
+
 
   const effectiveBet = Math.min(normalizedBet, maxAllowedBet);
   triviaRoundState.betAmount = effectiveBet;
@@ -12825,9 +11249,9 @@ function renderTeamPlayersList(teamKey) {
         <div class="player-row ${isSelected ? "is-active" : ""}" data-team="${teamKey}" data-player-id="${player.id}">
           <input class="text-input player-name-input" data-player-name value="${player.name.replace(/"/g, "&quot;")}" ${disabledEdit}>
           <select class="text-input player-status-select" data-player-status ${disabledEdit}>
-            <option value="available" ${player.status === "available" ? "selected" : ""}>Available</option>
-            <option value="bench" ${player.status === "bench" ? "selected" : ""}>Bench</option>
-            <option value="unavailable" ${player.status === "unavailable" ? "selected" : ""}>Unavailable</option>
+            <option value="available" ${player.status === "available" ? "selected" : ""}>Disponibil</option>
+            <option value="bench" ${player.status === "bench" ? "selected" : ""}>Rezervă</option>
+            <option value="unavailable" ${player.status === "unavailable" ? "selected" : ""}>Indisponibil</option>
           </select>
           <label class="player-active-label">
             <input type="checkbox" data-player-active ${isSelected ? "checked" : ""} ${disabledActive}>
@@ -12839,7 +11263,7 @@ function renderTeamPlayersList(teamKey) {
           <p class="muted player-stat">Biggest W/L: ${formatMoney(stats.biggestWin)}/${formatMoney(stats.biggestLoss)}</p>
           <p class="muted player-stat">Wins/game: ${winsPerGameLabel}</p>
           <p class="muted player-stat">Participations/game: ${participationsPerGameLabel}</p>
-          <button class="pill-btn player-remove-btn" data-player-remove type="button" ${disabledEdit}>Remove</button>
+          <button class="pill-btn player-remove-btn" data-player-remove type="button" ${disabledEdit}>Elimină</button>
         </div>
       `;
     })
@@ -13352,7 +11776,7 @@ function clearActiveSelection() {
 }
 
 function resetSession() {
-  const accepted = window.confirm("Reset all dashboard data and restore demo sample content?");
+  const accepted = window.confirm("Ștergi partida, inclusiv scorurile și jucătorii, și revii la echipele inițiale?");
   if (!accepted) {
     return;
   }
@@ -13471,7 +11895,12 @@ function bindEvents() {
       handleShowOverlayClick(event);
     });
     elements.showScreenContent.addEventListener("change", (event) => {
-      handleShowOverlayChange(event.target);
+      changingField = event.target.matches("input");
+      try {
+        handleShowOverlayChange(event.target);
+      } finally {
+        changingField = false;
+      }
     });
     elements.showScreenContent.addEventListener(
       "error",
@@ -13483,8 +11912,14 @@ function bindEvents() {
         const fallbackSrc = sanitizeString(target.dataset.fallbackSrc, "").trim();
         const ultimateFallbackSrc = sanitizeString(target.dataset.ultimateFallbackSrc, "").trim();
         const currentSrc = sanitizeString(target.getAttribute("src"), "").trim();
-        if (fallbackSrc && currentSrc !== fallbackSrc) {
+        if (fallbackSrc && fallbackSrc !== ultimateFallbackSrc && currentSrc !== fallbackSrc && currentSrc !== ultimateFallbackSrc) {
           target.setAttribute("src", fallbackSrc);
+          return;
+        }
+        const clue = target.parentElement?.querySelector(".word-clue");
+        if (clue) {
+          target.hidden = true;
+          clue.hidden = false;
           return;
         }
         if (ultimateFallbackSrc && currentSrc !== ultimateFallbackSrc) {
@@ -13654,7 +12089,8 @@ function bindEvents() {
     elements.adminApplyStateBtn.addEventListener("click", () => {
       const gameId = elements.adminGameSelect?.value || state.progress.currentGame;
       const roundNumber = elements.adminRoundInput?.value || state.progress.currentRound;
-      setCurrentGame(gameId, { keepRound: true, navigateToSection: false });
+      selectStudioGame(gameId);
+      state.showUi.gameNightStarted = true;
       setCurrentRound(roundNumber);
       setShowScreen("game-intro", { persist: false });
       saveState("Admin game/round override applied.");
@@ -14258,7 +12694,7 @@ function bindEvents() {
 }
 
 function init() {
-  state = sanitizeState(state);
+  state = sanitizeState(loadState());
   ensureShowUiState();
   state.showUi.hostPanelOpen = false;
   state.showUi.adminAdvancedOpen = false;
@@ -14274,5 +12710,6 @@ function init() {
 }
 
 init();
+setupStudio();
 
 

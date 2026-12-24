@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prețul corect · Catalogul gazdei</title>
+    <link rel="stylesheet" href="studio.css" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="catalog">
+      <span class="kicker">GameShow · Ediția 02</span>
+      <h1>Prețul corect</h1>
+      <p>
+        Catalogul gazdei conține răspunsurile. Fotografiile și prețurile de
+        referință provin de la Altex, Dedeman, Dacia și IKEA. Mașina are prețul de listă în euro. Magazinele pot modifica prețurile
+        sau disponibilitatea produselor.
+      </p>
+      <section></section>
+    </main>
+    <script src="edition2.js"></script>
+    <script>
+      document.querySelector("section").innerHTML = DEFAULT_PRETUL_ITEMS.map(
+        (item) => `
+      <article>
+        <img src="${item.imageUrl}" alt="${item.imageHint}">
+        <h2>${item.productTitle}</h2>
+        <p>${item.quickSpecs.join(" · ")}</p>
+        <strong>${productMoney(item, item.actualPriceLei)}</strong>
+        <a href="${item.productUrl}" target="_blank" rel="noopener noreferrer">Vezi pe ${shopName(item)} ↗</a>
+      </article>
+    `,
+      ).join("");
+    </script>
+  </body>
+</html>

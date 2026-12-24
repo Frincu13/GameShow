@@ -1,35 +1,28 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ro">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GameShow Live Overlay</title>
-  <link rel="icon" href="data:,">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <title>GameShow 02 • FRQ Games</title>
+  <link rel="icon" href="assets/gamepad-2.svg">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="studio.css">
 </head>
 <body>
+  <div class="notice" role="status" hidden></div>
   <main class="show-shell">
-    <header class="show-header panel">
-      <div class="show-header-main">
-        <p class="eyebrow">GAME SHOW LIVE</p>
-        <h1 class="show-main-title" data-show-title>GameShow Friday Night</h1>
-      </div>
-      <div class="show-screen-nav" aria-label="Show flow">
-        <button class="show-screen-btn is-active" type="button" data-show-screen-target="show-home">Show Home</button>
-        <button class="show-screen-btn" type="button" data-show-screen-target="game-select">Game Select</button>
-        <button class="show-screen-btn" type="button" data-show-screen-target="game-intro">Game Intro</button>
-        <button class="show-screen-btn" type="button" data-show-screen-target="roster-management">Manage Roster</button>
-        <button class="show-screen-btn" type="button" data-show-screen-target="live-round">Live Round</button>
-        <button class="show-screen-btn" type="button" data-show-screen-target="reveal-result">Reveal / Result</button>
-        <button class="show-screen-btn" type="button" data-show-screen-target="end-of-game">End of Game</button>
-        <button class="show-screen-btn" type="button" data-show-screen-target="end-screen">End Screen</button>
-      </div>
-      <div class="show-header-actions">
-        <button class="secondary-btn" type="button" data-show-screen-target="roster-management">Manage Players / Roster</button>
-        <button id="hostPanelToggleBtn" class="pill-btn host-trigger-btn" type="button">Host / God Mode</button>
+    <header class="studio">
+      <div class="brand"><i style="--symbol:url(assets/gamepad-2.svg)" aria-hidden="true"></i>Game<span>Show</span></div>
+      <nav class="tabs" aria-label="Navigare">
+        <button data-show-screen-target="game-select"><i style="--symbol:url(assets/gamepad-2.svg)" aria-hidden="true"></i>Jocuri</button>
+        <button data-show-screen-target="roster-management"><i style="--symbol:url(assets/users.svg)" aria-hidden="true"></i>Echipe</button>
+        <button data-show-screen-target="leaderboard"><i style="--symbol:url(assets/trophy.svg)" aria-hidden="true"></i>Clasament</button>
+      </nav>
+      <div class="tools">
+        <button data-pause><i style="--symbol:url(assets/arrow-left.svg)" aria-hidden="true"></i>Jocuri</button>
+        <button data-sound title="Sunet" aria-label="Sunet"></button>
+        <button data-full title="Ecran complet" aria-label="Ecran complet"><i style="--symbol:url(assets/maximize.svg)" aria-hidden="true"></i></button>
+        <button id="hostPanelToggleBtn" title="Panou gazdă" aria-label="Panou gazdă"><i style="--symbol:url(assets/settings-2.svg)" aria-hidden="true"></i></button>
       </div>
     </header>
 
@@ -37,7 +30,7 @@
       <div class="show-stage-meta">
         <div class="show-pill">
           <span class="show-pill-label">Game</span>
-          <span id="showStageGameLabel" class="show-pill-value">Trivia de grup</span>
+          <span id="showStageGameLabel" class="show-pill-value">Vrei să fii milionar?</span>
         </div>
         <div class="show-pill">
           <span class="show-pill-label">Round</span>
@@ -48,12 +41,12 @@
       <div class="show-team-grid">
         <article class="show-team-card">
           <p class="show-team-name" data-team-name="teamA">Lupii</p>
-          <p class="show-team-money" data-team-money="teamA">$1,000</p>
+          <i style="--symbol:url(assets/coins.svg)" aria-hidden="true"></i><p class="show-team-money" data-team-money="teamA">$1,000</p>
           <div class="show-team-active" id="showActivePlayersTeamA">Lineup not set</div>
         </article>
         <article class="show-team-card">
           <p class="show-team-name" data-team-name="teamB">Vulturii</p>
-          <p class="show-team-money" data-team-money="teamB">$1,000</p>
+          <i style="--symbol:url(assets/coins.svg)" aria-hidden="true"></i><p class="show-team-money" data-team-money="teamB">$1,000</p>
           <div class="show-team-active" id="showActivePlayersTeamB">Lineup not set</div>
         </article>
       </div>
@@ -73,56 +66,62 @@
 
     <aside id="hostDrawer" class="panel side-nav host-drawer">
       <div class="host-drawer-top">
-        <p class="eyebrow">HOST CONTROLS</p>
-        <button id="hostPanelCloseBtn" class="secondary-btn" type="button">Close</button>
+        <p class="eyebrow">Panou gazdă</p>
+        <button id="hostPanelCloseBtn" class="secondary-btn" type="button">Închide</button>
       </div>
-      <p class="eyebrow">HOST EMERGENCY PANEL</p>
+      <p class="eyebrow">Intervenții manuale</p>
       <h1 data-show-title>GameShow Friday Night</h1>
-      <p class="muted">Emergency panel for rare manual interventions and recovery controls.</p>
+      <p class="muted">Pentru corecții de scor, recuperarea unei runde și gestionarea salvărilor.</p>
 
       <article class="host-admin-card">
-        <h3>Admin Quick Actions</h3>
+        <h3>Salvări · Ediția 2</h3>
+        <a href="produse.html" target="_blank" rel="noopener">Catalogul gazdei · include prețuri ↗</a>
         <div class="quick-action-grid">
-          <button id="adminUndoBtn" class="secondary-btn" type="button">Undo last action</button>
-          <button id="adminUnlockSelectionBtn" class="secondary-btn" type="button">Unlock selection</button>
-          <button id="adminForceRevealBtn" class="secondary-btn" type="button">Force reveal</button>
-          <button id="adminNextRoundBtn" class="secondary-btn" type="button">+1 round</button>
-          <button id="adminNextGameBtn" class="secondary-btn" type="button">Next game</button>
+          <button class="secondary-btn" data-download>Exportă partida</button>
+          <button class="secondary-btn" data-upload>Importă din fișier</button>
+        </div>
+        <h3>Acțiuni rapide</h3>
+        <div class="quick-action-grid">
+          <button id="adminUndoBtn" class="secondary-btn" type="button">Anulează ultima acțiune</button>
+          <button id="adminUnlockSelectionBtn" class="secondary-btn" type="button">Deblochează selecția</button>
+          <button id="adminForceRevealBtn" class="secondary-btn" type="button">Dezvăluie răspunsul</button>
+          <button id="adminNextRoundBtn" class="secondary-btn" type="button">+1 rundă</button>
+          <button id="adminNextGameBtn" class="secondary-btn" type="button">Jocul următor</button>
         </div>
       </article>
 
       <article class="host-admin-card">
-        <h3>Money Override</h3>
+        <h3>Bugetele echipelor</h3>
         <div class="players-control-grid">
           <div>
-            <label class="field-label" for="adminMoneyTeamAInput">Team 1 money</label>
+            <label class="field-label" for="adminMoneyTeamAInput">Buget A</label>
             <input id="adminMoneyTeamAInput" class="text-input compact-input" type="number" min="0" step="10">
           </div>
           <div>
-            <label class="field-label" for="adminMoneyTeamBInput">Team 2 money</label>
+            <label class="field-label" for="adminMoneyTeamBInput">Buget B</label>
             <input id="adminMoneyTeamBInput" class="text-input compact-input" type="number" min="0" step="10">
           </div>
         </div>
         <div class="metric-actions spaced">
-          <button id="adminApplyMoneyBtn" class="secondary-btn" type="button">Apply money override</button>
-          <button id="adminResetMoneyBtn" class="secondary-btn" type="button">Reset money</button>
+          <button id="adminApplyMoneyBtn" class="secondary-btn" type="button">Aplică sumele</button>
+          <button id="adminResetMoneyBtn" class="secondary-btn" type="button">Resetează bugetele</button>
         </div>
       </article>
 
       <article class="host-admin-card">
-        <h3>State Override</h3>
+        <h3>Joc și rundă</h3>
         <div class="players-control-grid">
           <div>
             <label class="field-label" for="adminGameSelect">Game</label>
             <select id="adminGameSelect" class="text-input">
-              <option value="trivia">Trivia de grup</option>
-              <option value="guess-right-order">Guess the Right Order</option>
-              <option value="pretul-corect">Pretul corect</option>
-              <option value="film-joc-franciza-fun-fact">Film / Joc / Franciza / Fun Fact</option>
-              <option value="cel-mai-bun-samsar">Cel mai bun samsar</option>
-              <option value="beer-pong">Beer Pong</option>
+              <option value="trivia">Vrei să fii milionar?</option>
+              <option value="guess-right-order">Ordinea corectă</option>
+              <option value="pretul-corect">Prețul corect</option>
               <option value="shot-fake">Shot Fake</option>
               <option value="curse-de-cai">Curse de cai</option>
+              <option value="cel-mai-bun-samsar">Cel mai bun samsar</option>
+              <option value="film-joc-franciza-fun-fact">Film sau joc?</option>
+              <option value="beer-pong">Beer Pong</option>
             </select>
           </div>
           <div>
@@ -131,14 +130,14 @@
           </div>
         </div>
         <div class="metric-actions spaced">
-          <button id="adminApplyStateBtn" class="secondary-btn" type="button">Apply game/round</button>
-          <button id="adminResetGameBtn" class="secondary-btn" type="button">Reset current game</button>
-          <button id="adminFullResetBtn" class="danger-btn" type="button">Full reset</button>
+          <button id="adminApplyStateBtn" class="secondary-btn" type="button">Schimbă jocul și runda</button>
+          <button id="adminResetGameBtn" class="secondary-btn" type="button">Resetează jocul curent</button>
+          <button id="adminFullResetBtn" class="danger-btn" type="button">Resetează tot</button>
         </div>
       </article>
 
       <article class="host-admin-card">
-        <h3>Active Players Fix</h3>
+        <h3>Corectează selecția</h3>
         <div class="players-control-grid">
           <div>
             <label class="field-label" for="adminFixTeamSelect">Team</label>
@@ -191,9 +190,9 @@
       <nav class="nav-list host-advanced-only" aria-label="Dashboard sections">
         <button class="nav-btn is-active" type="button" data-section-target="home">Home / Control Center</button>
         <button class="nav-btn" type="button" data-section-target="leaderboard">Leaderboard / Currency</button>
-        <button class="nav-btn" type="button" data-section-target="trivia">Trivia de grup</button>
-        <button class="nav-btn" type="button" data-section-target="pretul-corect">Pretul corect</button>
-        <button class="nav-btn" type="button" data-section-target="film-joc-franciza">Film / Joc / Franciza / Fun Fact</button>
+        <button class="nav-btn" type="button" data-section-target="trivia">Vrei să fii milionar?</button>
+        <button class="nav-btn" type="button" data-section-target="pretul-corect">Prețul corect</button>
+        <button class="nav-btn" type="button" data-section-target="film-joc-franciza">Film sau joc?</button>
         <button class="nav-btn" type="button" data-section-target="cel-mai-bun-samsar">Cel mai bun samsar</button>
         <button class="nav-btn" type="button" data-section-target="manual-match">Manual Match Dashboard</button>
         <button class="nav-btn" type="button" data-section-target="curse-de-cai">Curse de cai</button>
@@ -234,14 +233,14 @@
 
             <label class="field-label" for="currentGameSelect">Jocul curent</label>
             <select id="currentGameSelect" class="text-input">
-              <option value="trivia">Trivia de grup</option>
-              <option value="guess-right-order">Guess the Right Order</option>
-              <option value="pretul-corect">Pretul corect</option>
-              <option value="film-joc-franciza-fun-fact">Film / Joc / Franciza / Fun Fact</option>
-              <option value="cel-mai-bun-samsar">Cel mai bun samsar</option>
-              <option value="beer-pong">Beer Pong</option>
+              <option value="trivia">Vrei să fii milionar?</option>
+              <option value="guess-right-order">Ordinea corectă</option>
+              <option value="pretul-corect">Prețul corect</option>
               <option value="shot-fake">Shot Fake</option>
               <option value="curse-de-cai">Curse de cai</option>
+              <option value="cel-mai-bun-samsar">Cel mai bun samsar</option>
+              <option value="film-joc-franciza-fun-fact">Film sau joc?</option>
+              <option value="beer-pong">Beer Pong</option>
             </select>
 
             <label class="field-label spaced" for="currentRoundInput">Runda curenta</label>
@@ -252,7 +251,7 @@
               <button id="openLeaderboardBtn" class="secondary-btn" type="button">Open leaderboard</button>
               <button id="undoLastResultBtn" class="secondary-btn" type="button">Undo last result</button>
               <button id="resetGameBtn" class="secondary-btn" type="button">Reset game</button>
-              <button id="resetMoneyBtn" class="danger-btn" type="button">Reset money</button>
+              <button id="resetMoneyBtn" class="danger-btn" type="button">Resetează bugetele</button>
             </div>
           </article>
         </div>
@@ -270,7 +269,7 @@
           </article>
           <article class="metric-box">
             <p class="metric-label">Jocul curent</p>
-            <p id="currentGameLabel" class="metric-value compact">Trivia de grup</p>
+            <p id="currentGameLabel" class="metric-value compact">Vrei să fii milionar?</p>
             <p class="muted">Current game stage</p>
           </article>
           <article class="metric-box">
@@ -288,14 +287,14 @@
         <article class="placeholder-card">
           <h3>Navigare catre toate jocurile</h3>
           <div class="quick-action-grid">
-            <button class="pill-btn" type="button" data-open-game="trivia">Trivia de grup</button>
-            <button class="pill-btn" type="button" data-open-game="guess-right-order">Guess the Right Order</button>
-            <button class="pill-btn" type="button" data-open-game="pretul-corect">Pretul corect</button>
-            <button class="pill-btn" type="button" data-open-game="film-joc-franciza-fun-fact">Film / Joc / Franciza / Fun Fact</button>
-            <button class="pill-btn" type="button" data-open-game="cel-mai-bun-samsar">Cel mai bun samsar</button>
-            <button class="pill-btn" type="button" data-open-game="beer-pong">Beer Pong</button>
+            <button class="pill-btn" type="button" data-open-game="trivia">Vrei să fii milionar?</button>
+            <button class="pill-btn" type="button" data-open-game="guess-right-order">Ordinea corectă</button>
+            <button class="pill-btn" type="button" data-open-game="pretul-corect">Prețul corect</button>
             <button class="pill-btn" type="button" data-open-game="shot-fake">Shot Fake</button>
             <button class="pill-btn" type="button" data-open-game="curse-de-cai">Curse de cai</button>
+            <button class="pill-btn" type="button" data-open-game="cel-mai-bun-samsar">Cel mai bun samsar</button>
+            <button class="pill-btn" type="button" data-open-game="film-joc-franciza-fun-fact">Film sau joc?</button>
+            <button class="pill-btn" type="button" data-open-game="beer-pong">Beer Pong</button>
             <button class="pill-btn" type="button" data-open-section="leaderboard">Open Leaderboard</button>
             <button class="pill-btn" type="button" data-open-section="end-screen">Open End Screen</button>
           </div>
@@ -390,14 +389,14 @@
             <div>
               <label class="field-label" for="betGameSelect">Game</label>
               <select id="betGameSelect" class="text-input">
-                <option value="trivia">Trivia de grup (10%)</option>
-                <option value="guess-right-order">Guess the Right Order (10%)</option>
-                <option value="pretul-corect">Pretul corect (15%)</option>
-                <option value="film-joc-franciza-fun-fact">Film / Joc / Franciza / Fun Fact (15%)</option>
-                <option value="cel-mai-bun-samsar">Cel mai bun samsar (20%)</option>
-                <option value="beer-pong">Beer Pong (20%)</option>
+                <option value="trivia">Vrei să fii milionar? (10%)</option>
+                <option value="guess-right-order">Ordinea corectă (10%)</option>
+                <option value="pretul-corect">Prețul corect (15%)</option>
                 <option value="shot-fake">Shot Fake (25%)</option>
                 <option value="curse-de-cai">Curse de cai (30%)</option>
+                <option value="cel-mai-bun-samsar">Cel mai bun samsar (20%)</option>
+                <option value="film-joc-franciza-fun-fact">Film sau joc? (15%)</option>
+                <option value="beer-pong">Beer Pong (20%)</option>
               </select>
             </div>
             <div>
@@ -416,7 +415,7 @@
 
       <section class="panel page-section" data-section="trivia">
         <div class="section-title-row">
-          <h2>Trivia de grup</h2>
+          <h2>Vrei să fii milionar?</h2>
           <p class="muted">One-team-per-round trivia flow with controlled payout.</p>
         </div>
 
@@ -474,7 +473,7 @@
 
       <section class="panel page-section" data-section="pretul-corect">
         <div class="section-title-row">
-          <h2>Pretul corect</h2>
+          <h2>Prețul corect</h2>
           <p class="muted">Auto winner detection by closest answer.</p>
         </div>
 
@@ -552,7 +551,7 @@
 
       <section class="panel page-section" data-section="film-joc-franciza">
         <div class="section-title-row">
-          <h2>Film / Joc / Franciza / Fun Fact</h2>
+          <h2>Film sau joc?</h2>
           <p class="muted">One-team-per-round, component scoring, and partial payout.</p>
         </div>
 
@@ -764,7 +763,7 @@
       <section class="panel page-section" data-section="manual-match">
         <div class="section-title-row">
           <h2>Manual Match Dashboard</h2>
-          <p class="muted">Guess the Right Order / Beer Pong standard + Shot Fake bet-only.</p>
+          <p class="muted">Ordinea corectă / Beer Pong standard + Shot Fake bet-only.</p>
         </div>
 
         <article class="placeholder-card">
@@ -773,7 +772,7 @@
             <div>
               <label class="field-label" for="manualGameSelect">Game</label>
               <select id="manualGameSelect" class="text-input">
-                <option value="guess-right-order">Guess the Right Order</option>
+                <option value="guess-right-order">Ordinea corectă</option>
                 <option value="beer-pong">Beer Pong</option>
                 <option value="shot-fake">Shot Fake</option>
               </select>
@@ -931,7 +930,7 @@
         <article class="placeholder-card">
           <h3>Round Selection Control</h3>
           <div class="players-control-grid">
-            <p class="muted">Current game: <strong id="playersCurrentGameLabel">Trivia de grup</strong></p>
+            <p class="muted">Current game: <strong id="playersCurrentGameLabel">Vrei să fii milionar?</strong></p>
             <p class="muted">Current round: <strong id="playersCurrentRoundLabel">1</strong></p>
             <p class="muted">Active team A: <strong id="activeCountTeamA">0/6</strong></p>
             <p class="muted">Active team B: <strong id="activeCountTeamB">0/6</strong></p>
@@ -1088,7 +1087,7 @@
         <article class="placeholder-card">
           <h3>Current Rules Snapshot</h3>
           <p id="settingsTriviaRuleLine" class="muted">Trivia: one-team-only, cealalta echipa nu pariaza.</p>
-          <p id="settingsPretulRuleLine" class="muted">Pretul corect: autodetect winner pe baza distantei fata de pretul real.</p>
+          <p id="settingsPretulRuleLine" class="muted">Prețul corect: autodetect winner pe baza distantei fata de pretul real.</p>
           <p id="settingsFilmRuleLine" class="muted">Film/Joc: scoring pe componente, bet activ doar la minim 2/3 corecte.</p>
           <p id="settingsSamsarRuleLine" class="muted">Samsar: 6 runde, scor manual Team 1 vs Team 2, fara link-uri.</p>
           <p id="settingsShotFakeRuleLine" class="muted">Shot Fake: bet-only, side bets multiple, regula x * active adversari.</p>
@@ -1117,6 +1116,14 @@
     </section>
   </main>
 
+  <script src="samsar.js"></script>
+  <script src="cinema.js"></script>
+  <script src="edition2.js"></script>
+  <script src="prices.js"></script>
+  <script src="bottles.js"></script>
+  <script src="lifelines.js"></script>
+  <script src="derby.js"></script>
+  <script src="studio.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

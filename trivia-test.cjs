@@ -1,0 +1,46 @@
+const {chromium}=require("playwright");
+const {pathToFileURL}=require("node:url");
+const assert=require("node:assert/strict");
+(async()=>{
+  const browser=await chromium.launch();
+  try{
+    const page=await browser.newPage({viewport:{width:1280,height:720},reducedMotion:"reduce"});
+    const errors=[];
+    page.on("pageerror",e=>errors.push(e.message));
+    await page.goto(pathToFileURL(__dirname+"/index.html").href);
+    const all=new Set();
+    for(let id=1;id<=3;id++){
+      await page.locator('[data-show-select-game=trivia]').click({timeout:2000});
+      await page.locator('[data-trivia-variant="'+id+'"]').click({timeout:2000});
+      await page.locator('.ready .primary-btn').click({timeout:2000});
+      await page.reload();
+      const result=await page.evaluate(id=>{
+        const pick=s=>document.querySelector(s).click();
+        const q="[data-show-trivia-topic]";
+        const grid=Array.from(document.querySelectorAll(q),b=>b.getBoundingClientRect());
+        const counts={teamA:0,teamB:0};
+        const played=[];
+        for(let i=0;i<20;i++){
+          const tiles=document.querySelectorAll(q);
+          const choices=document.querySelectorAll(q+":enabled");
+          if(tiles.length!==20||choices.length!==20-i)throw Error(id+" "+i+" "+choices.length);
+          counts[getCurrentTriviaTeam()]++;
+          choices[(i*7+3)%choices.length].click();
+          pick("footer .primary-btn");
+          played.push(document.querySelector(".show-trivia-question").textContent);
+          pick(".show-trivia-answer-btn");
+          pick("footer .primary-btn");
+          pick("footer .primary-btn");
+        }
+        return [state.trivia.variant,counts,played,new Set(grid.map(r=>r.x)).size,new Set(grid.map(r=>r.y)).size,Math.max(...grid.map(r=>r.bottom))<=innerHeight];
+      },id);
+      console.log(id,result[1],result.slice(3));
+      assert.equal(result[0],id);
+      assert.deepEqual(result[1],{teamA:10,teamB:10});
+      assert.deepEqual(result.slice(3),[5,4,true]);
+      result[2].forEach(q=>all.add(q));
+    }
+    assert.equal(all.size,60);
+    assert.deepEqual(errors,[]);
+  }finally{await browser.close()}
+})();

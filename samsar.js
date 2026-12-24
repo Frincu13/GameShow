@@ -1,0 +1,102 @@
+// The last two preferences are revealed only once the offers are in.
+const customers = [
+  {
+    name:"Oana Matei", bio:"32 de ani · floristă de evenimente", budget:[9500,12500,14000],
+    trip:"16.000 km/an · 80% oraș · 1–2 persoane",
+    story:"„La cinci dimineața plec din piața de flori cu 12 găleți de 60 cm. Le încarc singură și trebuie să ajungă în picioare. În weekend vine și colega mea. Nu vreau să scot scaunul ei ca să încapă marfa.”",
+    clue:"La restaurante intră cu spatele pe alei înguste. Gălețile îi acoperă luneta, iar în garaj poate lăsa doar 40 cm între mașină și zid când descarcă lateral.",
+    criteria:["Volum util cu două locuri","Prag jos de încărcare","Manevrabilitate pe alei","Consum urban","Întreținere accesibilă","Climatizare pentru marfă"],
+    extras:["cameră de marșarier","ușă laterală culisantă"]
+  },{
+    name:"Tudor Bucur", bio:"39 de ani · inginer de sunet", budget:[27000,35000,38500],
+    trip:"34.000 km/an · 70% autostradă · 3 adulți",
+    story:"„Terminăm concertul după miezul nopții și dimineața avem probe în alt oraș. În spate doarme mereu cineva. Cele două lăzi de mixer de 85 × 55 × 45 cm trebuie să încapă cu un loc liber pe banchetă.”",
+    clue:"Pe drumurile lungi îl obosește să țină ritmul coloanei. Ascultă înregistrările de la concert și vrea să distingă basul de toba mare chiar și la volum mic.",
+    criteria:["Confort pe banchetă","Spațiu pentru ambele lăzi","Antifonare la viteză","Faruri pentru noapte","Autonomie la drum lung","Risc redus la cumpărare SH"],
+    extras:["pilot automat adaptiv","sistem audio premium"]
+  },{
+    name:"Ilinca Dobre", bio:"45 de ani · proprietară de pensiune", budget:[51000,64000,70000],
+    trip:"22.000 km/an · 60% drumuri montane · 4–5 persoane",
+    story:"„Iarna iau turiștii de la gară cu schiuri și bagaje. Ultimii doi kilometri sunt în pantă, pe pietriș. Vara duc biciclete la trasee. Vreau ca oamenii să se simtă în vacanță de când urcă.”",
+    clue:"După o zi la schi, oaspeții de pe banchetă se plâng de frig. Pentru vară are deja un suport de patru biciclete care se fixează pe bila din spate.",
+    criteria:["Tracțiune pe zăpadă","Gardă la sol","Spațiu pentru cinci","Portbagaj cu bancheta ridicată","Finisaje primitoare","Confort pe drum denivelat"],
+    extras:["banchetă încălzită","cârlig de remorcare"]
+  },{
+    name:"Rareș Marin", bio:"27 de ani · instructor de dans", budget:[16000,22000,24500],
+    trip:"12.000 km/an · 90% oraș · 1–2 persoane",
+    story:"„Am ore la patru studiouri și uneori doar 20 de minute între ele. Parchez pe stradă, de obicei în locuri de 4,40 m. Vinerea mai iau un coleg, două genți și o boxă de 65 cm. Vreau ceva cu personalitate.”",
+    clue:"Pe telefonul lui Android ține muzica și navigația. Seara pleacă adesea cu boxa în brațe și cheia uitată pe fundul rucsacului.",
+    criteria:["Parcare în spații scurte","Agilitate în trafic","Consum în oraș","Design expresiv","Acces la portbagaj","Costuri de service"],
+    extras:["Android Auto","acces fără cheie"]
+  },{
+    name:"Carmen Ene", bio:"52 de ani · consultantă în artă", budget:[85000,110000,120000],
+    trip:"26.000 km/an · 75% autostradă · 1–3 persoane",
+    story:"„Fac București–Viena pentru licitații. Uneori conduc eu, alteori lucrez în spate lângă un colecționar. La galerie vreau să arate impecabil, dar să nu fie prima mașină pe care o fotografiază lumea.”",
+    clue:"Transportă două trolere și o mapă de 80 cm. Vara lucrează pe laptop cu soarele din lateral. Când conduce patru ore la rând, se oprește ca să-și relaxeze spatele.",
+    criteria:["Eleganță discretă","Calitatea interiorului","Liniște la autostradă","Spațiu de lucru în spate","Confort la drum lung","Loc pentru bagaje și mapă"],
+    extras:["perdeluțe laterale spate","masaj în scaunul șoferului"]
+  },{
+    name:"Sebastian Luca", bio:"36 de ani · producător de film", budget:[135000,175000,190000],
+    trip:"7.500 km/an · weekenduri pe serpentine · 2 persoane",
+    story:"„Pentru oraș am deja mașină. Pe asta o scot la premiere și duminica pe drumuri cu viraje. Vreau să se întoarcă lumea după ea și să simt fiecare schimbare de treaptă. Plecăm doi, cu două genți moi.”",
+    clue:"La ieșirea din garajul subteran a zgâriat deja două spoilere. În satul în care locuiește pleacă la șase dimineața și ar prefera să păstreze spectacolul sonor pentru munte.",
+    criteria:["Impact vizual","Precizia direcției","Accelerație și reprize","Reacția cutiei de viteze","Caracterul motorului","Utilitate pentru un weekend"],
+    extras:["ridicarea punții față","evacuare cu clapete"]
+  }
+];
+function carBudget(c) {
+  const [lo,hi,max]=c.budget.map(n=>n.toLocaleString("ro-RO"));
+  return lo+"–"+hi+" € · maxim absolut "+max+" €";
+}
+function carBrief(c,compact=false) {
+  return `<article class="car-brief">
+    <div><p class="kicker">${c.bio}</p><h2>${c.name}</h2><strong>${carBudget(c)}</strong></div>
+    <div><b>${c.trip}</b><p>${c.story}</p></div>
+    ${compact?"":`<p class="car-detail">${c.clue}</p>`}
+  </article>`;
+}
+function puzzleLabel(text) {
+  return text.toLowerCase().normalize("NFD").replace(/[^a-z ]/g,"")
+    .replace(/[a-z]/g,ch=>String.fromCharCode(97+(ch.charCodeAt(0)-97+3)%26));
+}
+function carCriteria(c) {
+  return `<div class="car-rules"><b>Top 6 criterii</b><details><summary>Două surprize · ROT+3</summary><code>${c.extras.map(puzzleLabel).join(" / ")}</code></details></div><ol class="car-list">${c.criteria.map(t=>`<li>${t}</li>`).join("")}</ol><p class="car-price">Prețul intră în medie · 10 în buget sau sub el · 7 între țintă și plafon · 0 peste plafon</p>`;
+}
+function carLinks(round) {
+  return `<div class="car-links">${["A","B"].map(k=>`<label>${escapeHtml(state.teams["team"+k].name)} · Anunț ${k} (opțional)
+    <input type="url" class="text-input" placeholder="https://…" data-listing="${k}" value="${escapeHtml(round["url"+k])}"></label>`).join("")}</div>`;
+}
+function judgeText(c,round) {
+  return `Arbitrează în română duelul „Cel mai bun samsar”. Clientul este ${c.name}, ${c.bio}. ${c.trip}. ${c.story} ${c.clue}
+Buget țintă ${carBudget(c)}. Price Fit (0–10) intră în medie. Acordă 10 în buget sau sub acesta, 7 peste țintă până la maxim inclusiv, 0 peste maxim.
+Anunț A (${state.teams.teamA.name}) ${round.urlA || "[adaugă linkul A]"}
+Anunț B (${state.teams.teamB.name}) ${round.urlB || "[adaugă linkul B]"}
+Compară prețurile, anul, kilometrajul, motorizarea, istoricul, descrierea, dotările și fotografiile. Dacă nu ai acces cere capturi sau alt link înainte de verdict. Nu inventa dotări. Marchează informațiile neconfirmate și justifică o notă neutră sau mică.
+Rezumă anunțurile și fă un singur tabel cu coloanele A și B. Notează de la 0 la 10, cu ponderi egale, exact aceste nouă rânduri în ordine: Price Fit, ${c.criteria.join(", ")}, apoi surprizele ${c.extras.join(" și ")}. Încheie tabelul cu un singur rând SUMA / NOTA (total și total împărțit la 9, cu două zecimale). Verifică aritmetica. Explică ambele note pe fiecare rând, indiciile pentru surprize și verdictul. Nu adăuga alte criterii.`;
+}
+async function copyCase() {
+  const i=getSamsarRoundNumber();
+  const text=judgeText(customers[i-1],getOrCreateSamsarRoundState(i));
+  try {
+    await navigator.clipboard.writeText(text);
+    studioNotice("Caz copiat. Lipește-l în ChatGPT.");
+  } catch {
+    const field=document.querySelector("[data-case-text]");
+    field.hidden=false;
+    field.value=text;
+    field.select();
+    studioNotice("Copiază textul selectat.");
+  }
+}
+document.addEventListener("input",e=>{
+  if (!e.target.matches("[data-listing]")) return;
+  const round=getOrCreateSamsarRoundState(getSamsarRoundNumber());
+  round["url"+e.target.dataset.listing]=e.target.value.trim();
+  saveState("Anunț salvat.");
+});
+document.addEventListener("click",e=>{
+  if (e.target.closest("[data-copy-case]")) copyCase();
+});
+function carScore(v) {
+  return Math.min(10,Math.max(0,Math.round((Number(String(v).replace(",","."))||0)*100)/100));
+}

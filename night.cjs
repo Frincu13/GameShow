@@ -1,0 +1,119 @@
+const { chromium } = require("playwright");
+const { pathToFileURL } = require("node:url");
+const assert = require("node:assert/strict");
+(async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1366, height: 768 },
+    });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.route(/^https?:/, (route) => route.abort());
+    await page.goto(pathToFileURL(__dirname + "/index.html").href);
+    assert.deepEqual(await page.locator(".cover").evaluateAll(nodes=>nodes.map(el=>el.dataset.showSelectGame)), ["trivia","guess-right-order","pretul-corect","shot-fake","curse-de-cai","cel-mai-bun-samsar","film-joc-franciza-fun-fact","beer-pong"]);
+    const results = await page.evaluate(async () => {
+      const q = (selector) => document.querySelector(selector);
+      const choose = (selector) => {
+        const el = q(selector);
+        if (!el) throw Error(selector + " " + getLiveRoundStep());
+        el.click();
+      };
+      const set = (el, v) => {
+        el.value = v;
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+      };
+      const count = [];
+      for (const game of GAME_ORDER) {
+        choose('[data-show-select-game="' + game + '"]');
+        choose(".ready .primary-btn");
+        const seen = new Set(),
+          sources = new Set();
+        for (
+          let n = 0;
+          n < 150 && state.showUi.activeScreen === "live-round";
+          n++
+        ) {
+          seen.add(state.progress.currentRound);
+          const step = getLiveRoundStep();
+          if (game === "trivia" && step === "topic-select") {
+            if (!q("[data-show-trivia-topic]:enabled"))
+              choose('[data-show-trivia-page="next"]');
+            choose("[data-show-trivia-topic]:enabled");
+            continue;
+          }
+          if (
+            game === "film-joc-franciza-fun-fact" &&
+            step === "topic-select"
+          ) {
+            choose("[data-show-film-topic]:enabled");
+            if (step !== getLiveRoundStep()) continue;
+          }
+          if (q(".show-trivia-answer-btn")) choose(".show-trivia-answer-btn");
+          if (q("[data-price-speaker]")) choose("[data-price-speaker]");
+          if (q("[data-price-entry]")) {
+            if (q(".shopping a")) throw Error("price spoiler");
+            set(q("[data-price-entry]"), step==="product-reveal"?125:225);
+          }
+          if (q(".final-price")) {
+            const img = q(".final-price img");
+            await img.decode();
+            const link = q(".source").href;
+            if (!DEFAULT_PRETUL_ITEMS.some(item=>item.productUrl===link))
+              throw Error(link);
+            sources.add(link);
+          }
+          if (q(".cinema-round")) {
+            for (const k of ["character", "franchise", "funFact"]) {
+              choose('[data-show-film-reveal="' + k + '"]');
+              choose('[data-show-film-outcome="' + k + ':correct"]');
+            }
+          }
+          for (const suffix of ["a", "b"]) {
+            const el = q("[data-show-samsar-player-team" + suffix + "]");
+            if (el) set(el, el.options[1].value);
+          }
+          if (q(".bottle-pad")) {
+            choose('[data-bottle="5"]');
+            choose('[data-bottle="5"]');
+          }
+          if (q('[data-show-manual-winner="draw"]'))
+            choose('[data-show-manual-winner="draw"]');
+          if (q("[data-show-curse-bet]")) {
+            for (const key of ["teamA", "teamB"])
+              set(q('[data-show-curse-bet][data-team="' + key + '"]'), 10);
+          }
+          if (!q("footer .primary-btn"))
+            throw Error(
+              game + " " + step + " " + state.progress.lastResultSummary,
+            );
+          choose("footer .primary-btn");
+          while (isCurseRaceRunning())
+            await new Promise((r) => setTimeout(r, 200));
+        }
+        count.push([game, seen.size, sources.size]);
+        if (!state.showUi.completedGameIds.includes(game))
+          throw Error(
+            JSON.stringify(count) +
+              " " +
+              state.showUi.activeScreen +
+              " " +
+              getLiveRoundStep() +
+              " " +
+              state.progress.lastResultSummary,
+          );
+      }
+      return [count, state.showUi.activeScreen];
+    });
+    console.log(results, errors);
+    assert.deepEqual(errors, []);
+    assert.equal(results[1], "end-screen");
+    assert.equal(results[0][2][2], 12);
+    assert.deepEqual(
+      results[0].map((a) => a[1]),
+      [20, 3, 12, 6, 3, 6, 12, 3],
+    );
+  } finally {
+    await browser.close();
+  }
+})();

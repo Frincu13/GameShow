@@ -1,38 +1,52 @@
-# GameShow
+# GameShow · Ediția 02
 
-Static host dashboard architecture for a game show with 2 teams.
+## Înainte de petrecere
 
-## Features
+1. Extrage arhiva într-un folder. Păstrează fișierele și folderul assets împreună.
+2. Deschide index.html în Chrome sau Edge. Pe un televizor conectat la PC, mută fereastra pe televizor și apasă butonul pentru ecran complet.
+3. Intră în Echipe, personalizează numele și jucătorii, apoi apasă „Salvează și continuă”. Fiecare echipă pornește cu 1.000 $ virtuali.
+4. Alege un joc sau folosește „Joc aleatoriu”. Citește regulile, verifică selecția și pornește runda. Sunetul se activează din bara de sus.
 
-- clear navigation between 12 sections
-- 2-team tracking (`name`, `score`, `money`)
-- starting money: `1000` for each team
-- betting with max caps per game and rounding to `10`
-- dynamic players per team (not fixed)
-- lineup assignment board (`Team 1` / `Bench` / `Team 2`) per game
-- fixed final title for player `Frincu`: `F1 Gypsy King`
-- bench / unavailable statuses for players
-- game lineup lock to prevent accidental changes
-- up to `6` active players per team per game lineup
-- undo last result (restores money, round history snapshot, and player stats)
-- export/import full save in JSON format
-- fullscreen toggle for TV/laptop host mode
-- final End Screen with winner, final money, and awards snapshot
-- realistic demo data blocks (ready to edit) for:
-  - Trivia de grup
-  - Pretul corect
-  - Film / Joc / Franciza / Fun Fact
-  - Cel mai bun samsar
-- autosave in `localStorage` (state restored on refresh)
+## Vrei să fii milionar?
 
-## Run Local
+Fiecare echipă are trei ajutoare pe tablă. 50/50 elimină două variante greșite. Publicul este simulat și poate greși. Dacă votează după 50/50, procentele se împart între cele două opțiuni rămase. Dacă a votat înainte, se păstrează sondajul inițial. La apel, gazda pornește cele 30 de secunde când răspunde prietenul. Echipa poate confirma răspunsul și după expirarea timpului de apel.
 
-Open `index.html` directly in your browser.
+Alege una dintre cele trei variante înainte de prima întrebare. Echipele aleg pe rând de pe aceeași tablă. Fiecare răspunde la 10 întrebări. După încheiere poți reveni la joc pentru o altă variantă, cu bugetele păstrate. Testul pentru cele trei table se rulează cu node trivia-test.cjs.
 
-No backend and no build step required.
+## În timpul jocului
 
-## LocalStorage
+Gazda controlează partida pe un singur dispozitiv. La Ordinea corectă, Beer Pong și Shot Fake, gazda organizează proba în cameră și introduce rezultatul. Pregătește sticle în cinci culori, pahare opace, apă și mingi de ping-pong.
 
-Data is saved under:
+Selectează cel puțin un jucător activ pentru fiecare echipă. La Shot Fake, multiplicatorul depinde de participanții la proba de mimă din runda curentă. Completează pariurile suplimentare înainte de probă și alege cine le câștigă la rezultat. O miză de zero lasă echipa să joace fără pariu.
 
-`gameshow-host-dashboard-v3`
+La cursele de cai poți continua după o reîncărcare de la ultima extragere salvată. Resetarea cursei șterge pariurile din acea cursă și redeschide ecranul de pariuri.
+
+La Ordinea corectă, arbitrul ascunde modelul cu cele cinci culori. Echipele schimbă pe rând două sticle și arbitrul introduce numărul de poziții corecte după fiecare schimb. Cu cinci culori distincte, patru potriviri implică automat cinci. O tură include o mutare pentru fiecare echipă. Dacă ambele obțin 5/5 în aceeași tură, primesc câte un punct și își păstrează mizele. Verifică rezultatul înainte să îl confirmi. Sunt trei manșe.
+
+Butonul „Jocuri” permite schimbarea probei. Revino la o probă începută pentru a o continua. Lasă o cursă pornită să se încheie înainte de a schimba jocul. După ultima rundă a unei probe, apasă „Încheie jocul” dacă apare. Premiile finale se deschid după toate cele opt probe.
+
+La „Prețul corect”, echipele aleg alternativ câte o categorie în cele 12 runde. Înainte de afișarea produsului, adversarii desemnează un singur jucător. Acesta estimează primul, apoi echipa care a ales se sfătuiește și răspunde. Câștigă estimarea cea mai apropiată, inclusiv peste preț. La distanțe egale se restituie mizele. Introdu sumele fără separator de mii, în lei sau, pentru mașină, în euro la prețul de listă.
+
+Fotografiile Altex, Dedeman, IKEA și Dacia sunt disponibile offline. Linkurile din rezultat și din catalogul produse.html necesită internet. Catalogul conține răspunsurile. Prețurile sunt fixe în joc și se pot schimba în magazin.
+
+La „Film sau joc?” fotografia și indiciul apar împreună cu cele trei carduri. Gazda întoarce fiecare card și marchează răspunsul. Personajul și franciza valorează câte un punct, curiozitatea trei. Pariul se câștigă la minimum două răspunsuri corecte. Sursele și autorii portretelor sunt în surse-film.md. Din ecranul de prezentare poți personaliza fiecare card. Imaginile și răspunsurile personalizate sunt locale browserului, separate de exportul scorurilor.
+
+## Salvări
+
+Datele rămân în browserul folosit. Înainte de a muta folderul, de a schimba dispozitivul sau de a reseta partida, deschide Panou gazdă din dreapta sus și apasă „Exportă partida”. Păstrează fișierul JSON. „Importă din fișier” înlocuiește partida curentă.
+
+Salvările ediției 2 se păstrează separat. Pentru o partidă mai veche folosește arhiva primei ediții.
+
+## Verificare pentru dezvoltatori
+
+Rulează și `node checks.cjs` pentru situații cu buget mic, rezerve, pariuri suplimentare, mize maxime și reluarea cursei.
+
+Jocul rulează direct din HTML. Pentru testul separat, instalează Playwright 1.58.2 și Chromium, apoi rulează `node smoke.cjs`. Testul folosește un profil temporar, blochează resursele online și parcurge prima rundă a fiecărei probe. Pentru partida completă rulează `node night.cjs`.
+
+Fontul Outfit și pictogramele Lucide au licențele în assets.
+
+## Cel mai bun samsar
+
+Citiți profilul și stabiliți mizele. Fiecare reprezentant caută o mașină dintr-un anunț real. Cele două preferințe suplimentare se pot deduce din poveste. Înainte de verdict apar opțional în format ROT+3. După alegerea mașinilor, dezvăluiți surprizele și copiați cazul în ChatGPT. Puteți adăuga linkurile direct în chat. Dacă anunțurile nu sunt accesibile, folosiți capturi cu detaliile, dotările și fotografiile.
+
+Fiecare ofertă primește nouă note cu ponderi egale. Pentru preț acordați 10 până la limita superioară a bugetului țintă, 7 până la maximul absolut inclusiv și 0 peste. Celelalte opt note provin din cele șase criterii și cele două surprize. Introduceți mediile în joc, cu cel mult două zecimale. La egalitate bugetele rămân neschimbate.
