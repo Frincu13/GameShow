@@ -56,8 +56,24 @@ const assert=require("node:assert/strict");
     await check("film-joc-franciza-fun-fact",async(p,click,next,cash)=>{
       await click("[data-show-film-topic]");await next();
       await p.fill("#showFilmBetFlow","150");await next();
-      await next();assert.deepEqual(await cash(),[1000,1000]);
-      for(const key of ["character","franchise","funFact"])await click('[data-show-film-outcome="'+key+':wrong"]');
+      assert.equal(await p.locator("[data-show-film-outcome]").count(),0);
+      assert(await p.isDisabled("footer .primary-btn"));
+      for(const key of ["character","franchise","funFact"]){
+        const show='[data-show-film-reveal="'+key+'"]';
+        const mark='[data-show-film-outcome="'+key+':wrong"]';
+        assert.equal(await p.locator(mark).count(),0);
+        await click(show);
+        await click(mark);
+        if(key==="character"){
+          await click(show);
+          assert.equal(await p.locator(mark).count(),0);
+          await p.reload();
+          await click(show);
+          assert.equal(await p.getAttribute(mark,"aria-pressed"),"true");
+          assert(await p.isDisabled("footer .primary-btn"));
+        }
+      }
+      assert.deepEqual(await cash(),[1000,1000]);
       await next();await p.reload();
       assert.deepEqual(await cash(),[850,1000]);
       assert((await p.innerText(".show-stage-result-card")).includes("-$150"));

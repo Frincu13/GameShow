@@ -39,7 +39,7 @@ const covers = {
     "tile": 3,
     "title": "Film sau joc?",
     "color": "#ba075d",
-    "rules": "Priviți fotografia și indiciul. Ghiciți personajul, filmul, serialul sau jocul și curiozitatea. Gazda întoarce și punctează fiecare card separat. Curiozitatea valorează triplu. Două răspunsuri corecte câștigă pariul."
+    "rules": "Priviți fotografia și indiciul. Ghiciți personajul, filmul, serialul sau jocul și curiozitatea. După fiecare răspuns al echipei, gazda apasă „Arată răspunsul”, apoi „Corect” sau „Greșit”. Curiozitatea valorează triplu. Două răspunsuri corecte câștigă pariul."
   },
   "beer-pong": {
     "tile": 5,

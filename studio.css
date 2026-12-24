@@ -1563,7 +1563,13 @@ details[open] > summary {
 .cinema-answers .turned {background:linear-gradient(110deg,#133d42,#172c45);border-color:#85eadf66}
 .cinema-face {background:none;border:0;text-align:left;color:white;cursor:pointer;font:inherit;padding:0;flex:1}
 .cinema-face span {display:flex;align-items:center;justify-content:space-between;color:var(--lime);font-weight:700;font-size:16px}
-.cinema-face small {color:#dae2ff;font-size:15px}
+.cinema-face small {color:#dae2ff;font-size:15px;padding:7px 12px;border-radius:20px;background:#ffffff12}
+.cinema-face[aria-expanded=false] small {background:var(--lime);color:#16192a}
+.cinema-face:focus-visible small,.cinema-face:hover small {outline:2px solid white;outline-offset:2px}
+.cinema-face span {gap:6px;flex-wrap:wrap}
+.cinema-mark {color:#d7e3ff;font-weight:700}
+.cinema-answers .pill-btn {flex:1}
+@media(max-width:420px){.cinema-face small{padding:7px 9px}}
 .cinema-face strong {display:block;margin-top:6px;line-height:1.16;font-size:clamp(18px,1.56vw,28px)}
 .cinema-answers article>div {display:flex;gap:8px;align-items:center;justify-content:flex-end}
 .cinema-answers a {margin-right:auto;color:#c5f9ef}

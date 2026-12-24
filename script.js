@@ -5942,7 +5942,9 @@ function buildLiveRoundQuickActions(gameId, liveStep) {
       actions.push({ tone: "secondary-btn", action: "live-step-topic-select", label: "Schimbă categoria" });
     } else if (liveStep === "card-reveal") {
       if (!roundState.payoutApplied) {
-        actions.push({ tone: "primary-btn", action: "film-apply", label: "Calculează rezultatul" });
+        const marked = FILM_COMPONENT_KEYS.filter(key=>roundState.outcomesByTeam[roundState.teamKey][key]).length;
+        actions.push({ tone:"primary-btn", action:"film-apply", disabled:marked<3,
+          label:marked===3?"Calculează rezultatul":`Răspunsuri evaluate · ${marked}/3` });
       }
 
     } else if (liveStep === "breakdown-result") {
@@ -7458,6 +7460,7 @@ function handleShowOverlayClick(event) {
     if (!FILM_COMPONENT_KEYS.includes(componentKey)) {
       return;
     }
+    if (!getOrCreateFilmRoundState().revealed[componentKey]) return;
     setFilmComponentOutcome(componentKey, outcome === "correct" ? "correct" : "wrong", teamKey);
     return;
   }
