@@ -84,6 +84,48 @@ const customers = [
     clue:"Îl stresează când nu vede capătul rulotei în oglinzi. În camping caută mereu o sursă de curent pentru a încărca laptopul de lucru.",
     criteria:["Masă remorcabilă documentată de minimum 1.500 kg cu frână","Cuplu la turații joase","Control la coborâre","Tracțiune iarna","Loc pentru câine și bagaje","Confort pentru familie"],
     extras:["monitorizare unghi mort cu remorcă","priză de 230 V"]
+  },{
+    name:"Miruna Pop", bio:"23 de ani · studentă la arhitectură", budget:[3200,4500,5100],
+    trip:"8.000 km/an · 85% oraș · 1–2 persoane",
+    story:"„E prima mea mașină. Trebuie să intre o machetă de 80 × 60 cm fără s-o înclin. Parchez pe străduțe lângă facultate și vineri fac 90 km până acasă. Dacă se strică ceva, plătesc din bursă.”",
+    clue:"Locuiește pe o stradă în pantă și încă îi moare motorul la plecare. Iarna așteaptă mult până vede prin geamul din spate, pe care l-ar curăța mai repede apăsând un buton.",
+    criteria:["Machetă transportată orizontal","Vizibilitate la parcare","Costul pieselor","Consum urban","Caroserie fără rugină gravă","Istoric verificabil"],
+    extras:["asistență la pornirea în rampă","lunetă încălzită"]
+  },{
+    name:"Dan Pavel", bio:"44 de ani · apicultor", budget:[15500,20500,22500],
+    trip:"21.000 km/an · drumuri agricole și județene · 2 persoane",
+    story:"„Transport 450 kg de echipamente pe lângă cei doi pasageri. Ultimul kilometru până la stupină e un drum cu șleauri adânci. Vreau marfa separată de cabină, iar duminica iau și copiii în oraș.”",
+    clue:"La întoarcere mirosul de fum intră în haine, iar lada cu scule rămâne uneori afară în ploaie. Când o roată pierde aderența în noroi, ar vrea ca cealaltă de pe aceeași punte să tragă în continuare.",
+    criteria:["Sarcină utilă suficientă","Compartiment separat de cabină","Cel puțin patru locuri","Gardă la sol","Rezistența șasiului la coroziune","Cost de exploatare"],
+    extras:["benă acoperită cu capac etanș sau hardtop","diferențial blocabil"]
+  },{
+    name:"Nadia Luca", bio:"38 de ani · șofer pentru transferuri private", budget:[29000,37000,41000],
+    trip:"65.000 km/an · aeroport și autostradă · 3–4 persoane",
+    story:"„Clienții mei vin de pe zboruri lungi. În spate vor liniște și loc de întins picioarele, în portbagaj intră trei valize mari. Fiecare zi de service mă costă o zi de încasări.”",
+    clue:"Pe drum, un client răspunde la e-mailuri și altul încearcă să doarmă cu soarele în ochi. Se plâng des că în spate e prea cald, chiar dacă ei îi e frig la volan.",
+    criteria:["Spațiu la genunchi în spate","Portbagaj pentru trei valize","Antifonare la viteză","Consum la drum lung","Intervale și costuri de service","Aspect profesional"],
+    extras:["perdele parasolare spate","climatizare cu reglaj separat în spate"]
+  },{
+    name:"Sergiu Nistor", bio:"31 de ani · instructor de schi", budget:[11000,15000,17000],
+    trip:"18.000 km/an · munte și navetă · 3 persoane",
+    story:"„Plec din Brașov înainte de răsărit. În zilele bune iau doi colegi și trei perechi de schiuri de 175 cm. Parcarea de la bloc e prea joasă pentru o cutie pe plafon. Vara car și o bicicletă în mașină.”",
+    clue:"Ar vrea să strecoare schiurile între pasagerii din spate, fără să rabateze vreunul dintre locurile laterale. Dimineața pierde zece minute răzuind gheața de pe parbriz.",
+    criteria:["Tracțiune pe zăpadă","Lungime utilă pentru schiuri","Trei locuri disponibile cu echipament","Banchetă rabatabilă pentru bicicletă","Faruri eficiente","Costul întreținerii"],
+    extras:["trapă de schi sau spătar central rabatabil separat","parbriz încălzit electric"]
+  },{
+    name:"Elena Mureșan", bio:"62 de ani · profesoară pensionară", budget:[17500,22000,24500],
+    trip:"10.000 km/an · oraș și vizite la familie · 2 persoane",
+    story:"„În fiecare marți o duc pe mama la clubul de lectură. Nu poate coborî într-o mașină joasă, dar nici urca într-una foarte înaltă. Cadrul ei pliabil are 85 × 60 cm. Vreau cutie automată și butoane pe care să le găsesc fără ochelari.”",
+    clue:"Aleea de acasă e atât de îngustă încât ar vrea să vadă bordurile din toate părțile. La semafoarele lungi o obosește să țină piciorul pe frână.",
+    criteria:["Acces ușor pentru pasager","Portbagaj pentru cadru","Cutie automată","Comenzi fizice lizibile","Suspensie confortabilă","Dimensiuni potrivite orașului"],
+    extras:["cameră cu vedere la 360 de grade","funcție Auto Hold"]
+  },{
+    name:"Alex Roman", bio:"35 de ani · proprietar de cafenea mobilă", budget:[22500,29000,32000],
+    trip:"26.000 km/an · festivaluri în toată țara · 2 persoane",
+    story:"„Caut o utilitară neamenajată pentru o cafenea pe roți. Am nevoie de minimum 1,90 m înălțime utilă și 3,20 m lungime în zona de marfă. Mobilierul, aparatele și apa cântăresc 900 kg. Bugetul e doar pentru vehicul.”",
+    clue:"La festival servește clienții pe partea trotuarului, în dreapta. Iarna vrea să poată încălzi spațiul de lucru cu motorul oprit, chiar și când organizatorul întârzie cu racordul electric.",
+    criteria:["Înălțime interioară documentată","Lungime utilă documentată","Sarcină utilă cu echipamente și echipaj","Podea potrivită conversiei","Starea mecanică","Consum extraurban"],
+    extras:["ușă culisantă pe dreapta","încălzire staționară independentă"]
   }
 ];
 function carBudget(c) {

@@ -131,10 +131,10 @@ const assert = require("node:assert/strict");
     console.log(results, errors);
     assert.deepEqual(errors, []);
     assert.equal(results[1], "end-screen");
-    assert.equal(results[0][2][2], extended?22:12);
+    assert.equal(results[0][2][2], extended?36:12);
     assert.deepEqual(
       results[0].map((a) => a[1]),
-      extended?[30,5,22,18,4,12,30,12]:[20, 3, 12, 6, 3, 6, 12, 3],
+      extended?[30,5,36,18,4,18,36,12]:[20, 3, 12, 6, 3, 6, 12, 3],
     );
   } finally {
     await browser.close();

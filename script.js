@@ -5330,7 +5330,9 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
       diffA < diffB ? state.teams.teamA.name : diffB < diffA ? state.teams.teamB.name : "Egalitate";
     const chooserTeam = state.teams[roundState.chooserTeamKey];
     if (liveStep === "topic-select") {
-      const cards = state.pretul.items.slice(usedItemIds.size>=12?12:0,usedItemIds.size>=12?undefined:12)
+      const pageSize=12;
+      const offset=Math.floor(usedItemIds.size/pageSize)*pageSize;
+      const cards = state.pretul.items.slice(offset,offset+pageSize)
         .map((entry) => {
           const isUsed = usedItemIds.has(entry.id);
           const isSelected = entry.id === roundState.selectedItemId;
@@ -5349,7 +5351,7 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
       const hasAvailable = state.pretul.items.some((entry) => !usedItemIds.has(entry.id));
       return `
         <section class="show-stage-stack">
-          <p class="kicker">Categoria ${state.progress.currentRound} din ${getGameRoundLimit(PRICE_GAME)}</p>
+          <p class="kicker">Runda ${state.progress.currentRound} din ${getGameRoundLimit(PRICE_GAME)} · Tabla ${1+offset/pageSize} din ${Math.ceil(state.pretul.items.length/pageSize)}</p>
           <p class="show-round-title">${escapeHtml(chooserTeam.name)} · Alegeți categoria</p>
           <div class="show-stage-topic-grid">${cards}</div>
           ${hasAvailable ? "" : '<p class="show-round-copy">Toate categoriile au fost jucate. Încheie jocul pentru a reveni la meniu.</p>'}

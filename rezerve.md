@@ -6,11 +6,11 @@ Deschide această fișă separat de ecranul echipelor. La fiecare rezultat, „C
 |---|---:|---:|
 | Vrei să fii milionar? | 20 | 30 pe variantă |
 | Ordinea corectă | 3 | 120 |
-| Prețul corect | 12 | 22 |
+| Prețul corect | 12 | 36 |
 | Shot Fake | 6 | 18 |
 | Curse de cai | 3 | 100 |
-| Cel mai bun samsar | 6 | 12 |
-| Film sau joc? | 12 | 30 |
+| Cel mai bun samsar | 6 | 18 |
+| Film sau joc? | 12 | 36 |
 | Beer Pong | 3 | 12 |
 
 ## Vrei să fii milionar?
@@ -149,7 +149,7 @@ Păstrați cele cinci culori. Ascundeți o altă ordine la fiecare manșă. Exis
 
 ## Prețul corect
 
-După primele 12 produse apare a doua tablă. Fiecare preț de referință rămâne fix în joc. Promoțiile și stocul pot varia. [Catalogul cu fotografii](https://frincu13.github.io/GameShow/produse.html?rounds=1)
+Cele trei table au câte 12 produse. Mai jos sunt produsele de pe tablele 2 și 3. Fiecare preț de referință rămâne fix în joc. Promoțiile și stocul pot varia. [Catalogul cu fotografii](https://frincu13.github.io/GameShow/produse.html?pack=36)
 
 | Categorie | Produs | Preț în joc |
 |---|---|---:|
@@ -163,6 +163,20 @@ După primele 12 produse apare a doua tablă. Fiecare preț de referință răm�
 | Textile | [STOENSE](https://www.ikea.com/ro/ro/p/stoense-covor-fir-scurt-alb-murdar-20426808/) · Covor cu fir scurt · 200 × 300 cm | 699,00 lei |
 | Oglinzi | [LINDBYN](https://www.ikea.com/ro/ro/p/lindbyn-oglinda-negru-30458610/) · Ramă neagră · 60 × 120 cm | 299,00 lei |
 | Vase de gătit | [KLIPPFISK](https://www.ikea.com/ro/ro/p/klippfisk-tigaie-strat-antiaderent-lemn-gri-inchis-albastru-80602511/) · Tigaie antiaderentă · Diametru 28 cm | 149,90 lei |
+| Console | [Nintendo Switch OLED](https://altex.ro/consola-nintendo-switch-oled-white-everybody-1-2-switch/cpd/CNSNSWSET525EV/) · Alb · Pachet cu Everybody 1-2-Switch! | 1079,92 lei |
+| Relaxare | [Hamac 68491B-P GP](https://www.dedeman.ro/ro/hamac-cu-bare-de-lemn-si-perna-68491b-p-gp-100/-80-x-200-cm/p/8053008) · Bare din lemn și pernă · Lungime 200 cm | 79,90 lei |
+| Ceasuri | [Garmin Forerunner 55](https://altex.ro/smartwatch-garmin-forerunner-55-42mm-gps-android-ios-silicon-white/cpd/SMW0100256211/) · GPS · 42 mm · Curea albă din silicon | 849,99 lei |
+| Curățenie | [Roborock QR 798](https://altex.ro/aspirator-robot-roborock-qr-798-qrevoqr798w-0-33l-autonomie-max-60-min-functie-mop-alb/cpd/QREVOQR798W/) · Aspirator robot cu mop · QREVOQR798W · 0,33 l | 1899,90 lei |
+| Drone | [DJI Mini 5 Pro](https://altex.ro/drona-dji-mini-5-pro-4k-wi-fi-gri/cpd/CPMA0000083801/) · Cameră 4K · Wi-Fi · gri | 3999,90 lei |
+| Camping | [Bestway Pavillo Cool Dome 68084](https://www.dedeman.ro/ro/cort-camping-2-persoane-bestway-pavillo-cool-dome-68084-poliester-145-x-205-x-100-cm/p/7055981) · Cort pentru 2 persoane · 145 × 205 × 100 cm | 119,00 lei |
+| Mobilitate | [Xiaomi Electric Scooter 5](https://altex.ro/trotineta-electrica-xiaomi-scooter-5-10-inch-pliabila-gri-antracit/cpd/TROMI5/) · Roți de 10 inch · Pliabilă · 25 km/h | 1699,99 lei |
+| Birou | [Epson EcoTank M1120](https://altex.ro/imprimanta-inkjet-monocrom-epson-ecotank-m1120-a4-usb-wi-fi/cpd/IMPM1120/) · Imprimantă monocromă A4 · Inkjet · USB și Wi-Fi | 849,90 lei |
+| Construcții LEGO | [LEGO Technic BMW M4 GT3 EVO](https://altex.ro/lego-technic-masina-de-curse-bmw-m4-gt3-evo-42226-11-ani-747-piese/cpd/42226/) · Set 42226 · 747 de piese | 269,99 lei |
+| Unelte | [Panzer RFZ-100L-180PU](https://www.dedeman.ro/ro/roaba-constructii/-gradinarit-panzer-rfz-100l-180pu-tabla-zincata-100-l/p/6064906) · Roabă din tablă zincată · Capacitate 100 l | 225,00 lei |
+| Monitoare | [Samsung Odyssey G5](https://altex.ro/monitor-gaming-ips-samsung-odyssey-g5-ls27fg530euxen-27-qhd-200hz-amd-freesync-premium-hdr10-negru/cpd/LS27FG530EUXEN/) · 27 inch · QHD · IPS · 200 Hz · LS27FG530EUXEN | 849,99 lei |
+| Parfumuri | [Versace Dylan Blue pour Femme](https://altex.ro/apa-de-parfum-versace-dylan-blue-pour-femme-femei-30ml/cpd/PRF178834/) · Apă de parfum · 30 ml | 156,45 lei |
+| Accesorii auto | [Ladă frigorifică Atlantic](https://altex.ro/lada-frigorifica-auto-electrica-atlantic-12v-30l-cadou/cpd/686BE2998A225/) · Electrică · 12 V · 30 l · ofertă cu cadou | 250,00 lei |
+| Coafură | [Remington S3700](https://altex.ro/placa-de-indreptat-parul-remington-s3700-230-grade-led-invelis-ceramic-titan-negru/cpd/NDLS3700/) · Placă de îndreptat părul · Înveliș ceramic · 230 °C | 109,90 lei |
 
 ## Shot Fake
 
@@ -257,9 +271,81 @@ Pentru piesele mari împrumută remorca vecinului. La frânare, cutiile cu scule
 
 **Surprize** — monitorizare unghi mort cu remorcă · priză de 230 V
 
+### 13 · Miruna Pop · 23 de ani · studentă la arhitectură
+
+8.000 km/an · 85% oraș · 1–2 persoane · 3200–4500 € · plafon 5100 €
+
+„E prima mea mașină. Trebuie să intre o machetă de 80 × 60 cm fără s-o înclin. Parchez pe străduțe lângă facultate și vineri fac 90 km până acasă. Dacă se strică ceva, plătesc din bursă.”
+
+Locuiește pe o stradă în pantă și încă îi moare motorul la plecare. Iarna așteaptă mult până vede prin geamul din spate, pe care l-ar curăța mai repede apăsând un buton.
+
+**Criterii** — Machetă transportată orizontal · Vizibilitate la parcare · Costul pieselor · Consum urban · Caroserie fără rugină gravă · Istoric verificabil
+
+**Surprize** — asistență la pornirea în rampă · lunetă încălzită
+
+### 14 · Dan Pavel · 44 de ani · apicultor
+
+21.000 km/an · drumuri agricole și județene · 2 persoane · 15500–20500 € · plafon 22500 €
+
+„Transport 450 kg de echipamente pe lângă cei doi pasageri. Ultimul kilometru până la stupină e un drum cu șleauri adânci. Vreau marfa separată de cabină, iar duminica iau și copiii în oraș.”
+
+La întoarcere mirosul de fum intră în haine, iar lada cu scule rămâne uneori afară în ploaie. Când o roată pierde aderența în noroi, ar vrea ca cealaltă de pe aceeași punte să tragă în continuare.
+
+**Criterii** — Sarcină utilă suficientă · Compartiment separat de cabină · Cel puțin patru locuri · Gardă la sol · Rezistența șasiului la coroziune · Cost de exploatare
+
+**Surprize** — benă acoperită cu capac etanș sau hardtop · diferențial blocabil
+
+### 15 · Nadia Luca · 38 de ani · șofer pentru transferuri private
+
+65.000 km/an · aeroport și autostradă · 3–4 persoane · 29000–37000 € · plafon 41000 €
+
+„Clienții mei vin de pe zboruri lungi. În spate vor liniște și loc de întins picioarele, în portbagaj intră trei valize mari. Fiecare zi de service mă costă o zi de încasări.”
+
+Pe drum, un client răspunde la e-mailuri și altul încearcă să doarmă cu soarele în ochi. Se plâng des că în spate e prea cald, chiar dacă ei îi e frig la volan.
+
+**Criterii** — Spațiu la genunchi în spate · Portbagaj pentru trei valize · Antifonare la viteză · Consum la drum lung · Intervale și costuri de service · Aspect profesional
+
+**Surprize** — perdele parasolare spate · climatizare cu reglaj separat în spate
+
+### 16 · Sergiu Nistor · 31 de ani · instructor de schi
+
+18.000 km/an · munte și navetă · 3 persoane · 11000–15000 € · plafon 17000 €
+
+„Plec din Brașov înainte de răsărit. În zilele bune iau doi colegi și trei perechi de schiuri de 175 cm. Parcarea de la bloc e prea joasă pentru o cutie pe plafon. Vara car și o bicicletă în mașină.”
+
+Ar vrea să strecoare schiurile între pasagerii din spate, fără să rabateze vreunul dintre locurile laterale. Dimineața pierde zece minute răzuind gheața de pe parbriz.
+
+**Criterii** — Tracțiune pe zăpadă · Lungime utilă pentru schiuri · Trei locuri disponibile cu echipament · Banchetă rabatabilă pentru bicicletă · Faruri eficiente · Costul întreținerii
+
+**Surprize** — trapă de schi sau spătar central rabatabil separat · parbriz încălzit electric
+
+### 17 · Elena Mureșan · 62 de ani · profesoară pensionară
+
+10.000 km/an · oraș și vizite la familie · 2 persoane · 17500–22000 € · plafon 24500 €
+
+„În fiecare marți o duc pe mama la clubul de lectură. Nu poate coborî într-o mașină joasă, dar nici urca într-una foarte înaltă. Cadrul ei pliabil are 85 × 60 cm. Vreau cutie automată și butoane pe care să le găsesc fără ochelari.”
+
+Aleea de acasă e atât de îngustă încât ar vrea să vadă bordurile din toate părțile. La semafoarele lungi o obosește să țină piciorul pe frână.
+
+**Criterii** — Acces ușor pentru pasager · Portbagaj pentru cadru · Cutie automată · Comenzi fizice lizibile · Suspensie confortabilă · Dimensiuni potrivite orașului
+
+**Surprize** — cameră cu vedere la 360 de grade · funcție Auto Hold
+
+### 18 · Alex Roman · 35 de ani · proprietar de cafenea mobilă
+
+26.000 km/an · festivaluri în toată țara · 2 persoane · 22500–29000 € · plafon 32000 €
+
+„Caut o utilitară neamenajată pentru o cafenea pe roți. Am nevoie de minimum 1,90 m înălțime utilă și 3,20 m lungime în zona de marfă. Mobilierul, aparatele și apa cântăresc 900 kg. Bugetul e doar pentru vehicul.”
+
+La festival servește clienții pe partea trotuarului, în dreapta. Iarna vrea să poată încălzi spațiul de lucru cu motorul oprit, chiar și când organizatorul întârzie cu racordul electric.
+
+**Criterii** — Înălțime interioară documentată · Lungime utilă documentată · Sarcină utilă cu echipamente și echipaj · Podea potrivită conversiei · Starea mecanică · Consum extraurban
+
+**Surprize** — ușă culisantă pe dreapta · încălzire staționară independentă
+
 ## Film sau joc?
 
-[Toate cele 30 de carduri, răspunsurile și sursele](intrebari-film.md)
+[Toate cele 36 de carduri, răspunsurile și sursele](intrebari-film.md)
 
 ## Beer Pong
 

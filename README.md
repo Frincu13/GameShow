@@ -31,13 +31,13 @@ La Ordinea corectă, arbitrul ascunde modelul cu cele cinci culori. Echipele sch
 
 Butonul „Jocuri” permite schimbarea probei. Revino la o probă începută pentru a o continua. Lasă o cursă pornită să se încheie înainte de a schimba jocul. După ultima rundă a unei probe, apasă „Încheie jocul” dacă apare. Premiile finale se deschid după toate cele opt probe.
 
-La „Prețul corect”, echipele aleg alternativ câte o categorie în cele 12 runde inițiale și în cele 10 de rezervă. Înainte de afișarea produsului, adversarii desemnează un singur jucător. Acesta estimează primul, apoi echipa care a ales se sfătuiește și răspunde. Câștigă estimarea cea mai apropiată, inclusiv peste preț. La distanțe egale se restituie mizele. Introdu sumele fără separator de mii, în lei sau, pentru mașină, în euro la prețul de listă.
+La „Prețul corect”, echipele aleg alternativ câte o categorie în cele 12 runde inițiale și în cele 24 de rezervă, împărțite pe încă două table. Înainte de afișarea produsului, adversarii desemnează un singur jucător. Acesta estimează primul, apoi echipa care a ales se sfătuiește și răspunde. Câștigă estimarea cea mai apropiată, inclusiv peste preț. La distanțe egale se restituie mizele. Introdu sumele fără separator de mii, în lei sau, pentru mașină, în euro la prețul de listă.
 
 Fotografiile Altex, Dedeman, IKEA și Dacia sunt disponibile offline. Linkurile din rezultat și din catalogul produse.html necesită internet. Catalogul conține răspunsurile. Prețurile sunt fixe în joc și se pot schimba în magazin.
 
 ## Film sau joc?
 
-Alege între 1 și 30 de runde. Implicit sunt 12. Pentru un număr egal de tururi alege un total par. Cele trei file arată câte carduri mai sunt disponibile din fiecare categorie. Cardurile jucate dispar.
+Alege între 1 și 36 de runde. Implicit sunt 12. Pentru un număr egal de tururi alege un total par. Cele trei file arată câte carduri mai sunt disponibile din fiecare categorie. Cardurile jucate dispar.
 
 După fiecare rezultat, „Câte mai jucăm?” stabilește câte runde mai rămân de acum înainte. Poți alege „Încheiem aici” sau poți continua. Dacă ați închis deja jocul, selectează-l din nou în meniu cât timp mai sunt carduri. Vei vedea o propunere de două runde suplimentare, în limita cardurilor rămase.
 
@@ -59,6 +59,6 @@ Fontul Outfit și pictogramele Lucide au licențele în assets.
 
 ## Cel mai bun samsar
 
-Citiți profilul și stabiliți mizele. Fiecare reprezentant caută o mașină dintr-un anunț real. Cele două preferințe suplimentare se pot deduce din poveste. Înainte de verdict apar opțional în format ROT+3. După alegerea mașinilor, dezvăluiți surprizele și copiați cazul în ChatGPT. Puteți adăuga linkurile direct în chat. Dacă anunțurile nu sunt accesibile, folosiți capturi cu detaliile, dotările și fotografiile.
+Aveți 18 clienți, dintre care 6 sunt incluși implicit. Citiți profilul și stabiliți mizele. Fiecare reprezentant caută o mașină dintr-un anunț real. Cele două preferințe suplimentare se pot deduce din poveste. Înainte de verdict apar opțional în format ROT+3. După alegerea mașinilor, dezvăluiți surprizele și copiați cazul în ChatGPT. Puteți adăuga linkurile direct în chat. Dacă anunțurile nu sunt accesibile, folosiți capturi cu detaliile, dotările și fotografiile.
 
 Fiecare ofertă primește nouă note cu ponderi egale. Pentru preț acordați 10 până la limita superioară a bugetului țintă, 7 până la maximul absolut inclusiv și 0 peste. Celelalte opt note provin din cele șase criterii și cele două surprize. Introduceți mediile în joc, cu cel mult două zecimale. La egalitate bugetele rămân neschimbate.

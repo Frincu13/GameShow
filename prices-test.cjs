@@ -16,12 +16,12 @@ const assert=require("node:assert/strict");
     await p.click('[data-show-select-game="pretul-corect"]');
     await p.click(".ready .primary-btn");
     const seen=new Set();
-    for(let i=0;i<22;i++){
+    for(let i=0;i<36;i++){
       if(i===1) await p.setViewportSize({width:390,height:844});
       if(i===2) await p.setViewportSize({width:1280,height:720});
       const solo=i%2?"teamA":"teamB";
       assert.notEqual((await round()).chooserTeamKey,solo);
-      assert.equal(await p.locator("[data-show-pretul-item]:enabled").count(),(i<12?12:22)-i);
+      assert.equal(await p.locator("[data-show-pretul-item]:enabled").count(),12-i%12);
       if(!i) await p.click('[data-show-pretul-item="7"]');
       await next();
       assert(await p.isDisabled("footer .primary-btn"));
@@ -35,7 +35,7 @@ const assert=require("node:assert/strict");
       const actual=item.actualPriceLei;
       if(!i){await guess("0");assert.equal((await round()).firstLocked,false)}
       await guess((actual-.01).toFixed(2).replace(".",","));
-      if(i<2) await p.reload();
+      if(i<2 || i===23 || i===24) await p.reload();
       assert((await round()).firstLocked);
       assert.equal(await p.inputValue("[data-price-entry]"),"");
       const second=[.01,.02,0][i%3];
@@ -49,15 +49,15 @@ const assert=require("node:assert/strict");
       assert.equal(await p.getAttribute(".source","href"),item.productUrl);
       seen.add(item.productUrl);
       if(i===11){
-        await p.selectOption("[data-round-limit]","22");
+        await p.selectOption("[data-round-limit]","36");
         await p.reload();
-        assert.equal(await p.inputValue("[data-round-limit]"),"22");
+        assert.equal(await p.inputValue("[data-round-limit]"),"36");
       }
       assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       await next();
     }
-    assert.equal(seen.size,22);
+    assert.equal(seen.size,36);
     assert.deepEqual(errors,[]);
-    console.log("OK 22 rounds, alternating teams, draws, reload, currencies, sources");
+    console.log("OK 36 rounds, alternating teams, draws, reload, currencies, sources");
   } finally {await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

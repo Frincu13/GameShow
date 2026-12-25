@@ -1,6 +1,6 @@
 # Film sau joc? · Fișa gazdei
 
-Întreabă întâi „Cine este?” și „Din ce film, serial sau joc?”. Acordă câte un punct pentru fiecare răspuns corect și trei pentru bonus. Numerele corespund editorului. Cardurile 13–30 sunt noi.
+Întreabă întâi „Cine este?” și „Din ce film, serial sau joc?”. Acordă câte un punct pentru fiecare răspuns corect și trei pentru bonus. Numerele corespund editorului. Cardurile 13–36 sunt de rezervă.
 
 ## Filme
 
@@ -144,6 +144,26 @@ Un tânăr încearcă să livreze o scrisoare rămasă după moartea autorului t
 
 Aproximativ 65.000. La ele au lucrat 125 de artiști. [Sursă](https://lovingvincent.com/images/glowne/Loving%20Vincent%20%20Press%20Kit%20US.pdf#page=31)
 
+### 31 · În familie
+
+Robert Downey Jr. îl interpretează în filmul biografic din 1992 pe comediantul britanic celebru pentru baston, melon și mersul legănat.
+
+**Charlie Chaplin** · *Chaplin*
+
+**Bonus** — Fiica lui, Geraldine, apare și ea în film. Pe cine joacă din propria familie?
+
+Pe bunica ei, Hannah, mama comediantului. [Sursă](https://www.theguardian.com/film/movie/93636/chaplin)
+
+### 34 · În direct
+
+Colin Firth joacă un rege britanic care apelează la logopedul australian Lionel Logue înainte să vorbească la radio unei țări aflate în război.
+
+**George al VI-lea / George VI** · *Discursul regelui / The King’s Speech*
+
+**Bonus** — La Oscarurile din 2011, filmul a câștigat tot atâtea statuete ca Inception. Câte — două, patru sau șase?
+
+Patru. A câștigat pentru film, regie, actor principal și scenariu original. [Sursă](https://www.oscars.org/oscars/ceremonies/2011/memorable-moments)
+
 ## Seriale
 
 ### 02 · Chiriașul
@@ -226,6 +246,26 @@ Pe monedă este regele din Wessex care încearcă să unească Anglia. În seria
 
 Șapte. Filmul se numește Seven Kings Must Die. [Sursă](https://www.netflix.com/title/81460361)
 
+### 32 · Dosar de Birmingham
+
+În serialul BBC despre familia Shelby, acest politician britanic îl trimite pe inspectorul Campbell să recupereze armele furate.
+
+**Winston Churchill** · *Peaky Blinders*
+
+**Bonus** — Câți actori au interpretat acest politician în cele șase sezoane ale serialului — doi, trei sau patru?
+
+Trei. Andy Nyman, Richard McCabe și Neil Maskell. [Sursă](https://www.tvmaze.com/characters/60714/peaky-blinders-winston-churchill)
+
+### 35 · La curtea din Viena
+
+În serialul Netflix cu Devrim Lingnau, o tânără din Bavaria îl cucerește pe Franz Joseph, deși familia îl pregătea pentru o întâlnire cu sora ei.
+
+**Elisabeta de Austria / Sisi / Sissi** · *Împărăteasa / The Empress / Die Kaiserin*
+
+**Bonus** — Cât timp era coafată, împărăteasa lua lecții. În ce limbă conversa cu profesorul ei — greacă, japoneză sau suedeză?
+
+Greacă. Folosea timpul lung petrecut la coafat ca să studieze limbi străine. [Sursă](https://www.sisimuseum-hofburg.at/en/about-the-location/imperial-apartments/rooms/dressing-exercise-room)
+
 ## Jocuri
 
 ### 09 · Gazon
@@ -307,3 +347,23 @@ Să-i iasă fum în jurul capului, ca să-și sperie adversarii. [Sursă](https:
 **Bonus** — În 1930, a mers până la mare în semn de protest față de taxa pe un ingredient de bucătărie. Care?
 
 Sarea. Protestul este cunoscut drept Marșul Sării. [Sursă](https://www.mkgandhi.org/ebks/Gandhi-poster-exhibition-NGM.pdf#page=30)
+
+### 33 · Călăreții stepei
+
+În al patrulea joc principal al seriei de strategie de la Microsoft, campania Imperiul Mongol urmărește cuceririle conducătorului care a unit triburile stepei.
+
+**Ginghis Han / Genghis Khan** · *Age of Empires IV / Age of Empires 4*
+
+**Bonus** — Cum se numea înainte să primească titlul de mare han — Temüjin, Kublai sau Timur?
+
+Temüjin. Se acceptă și Temujin. [Sursă](https://www.metmuseum.org/zh/toah/ht/07/eac)
+
+### 36 · Dincolo de Alpi
+
+Într-un joc de strategie cu bătălii în timp real, acest general conduce legiunile romane în campania din Galia. Căutăm al doilea titlu al seriei dedicat Romei antice.
+
+**Iulius Cezar / Julius Caesar** · *Total War: Rome II / Rome II – Caesar in Gaul*
+
+**Bonus** — Roma e una dintre taberele pe care le poți conduce în această campanie. Câte sunt în total — trei, patru sau șase?
+
+Patru. Roma, arvernii, suebii și nervii. [Sursă](https://store.steampowered.com/app/261050/Total_War_ROME_II__Caesar_in_Gaul_Campaign_Pack/)

@@ -22,7 +22,7 @@ const assert=require("node:assert/strict");
     await p.click(".ready .primary-btn");
     await snap("grid");
     const seen=new Set();
-    for(let i=1;i<=30;i++){
+    for(let i=1;i<=36;i++){
       const card=await p.evaluate(async i=>{
         const q=s=>document.querySelector(s);
         const choose=s=>{
@@ -64,13 +64,13 @@ const assert=require("node:assert/strict");
         await p.click('[data-show-select-game="film-joc-franciza-fun-fact"]');
         assert.equal(await limit.inputValue(),"4");
         assert.deepEqual(await budget(),before);
-        await limit.selectOption("30");
+        await limit.selectOption("36");
         await p.click(".ready .primary-btn");
         assert.equal(await p.evaluate(()=>state.progress.currentRound),3);
         continue;
       }
       if(i===15)await p.reload();
-      if(i===30)assert.equal(await limit.count(),0);
+      if(i===36)assert.equal(await limit.count(),0);
       await p.evaluate(()=>document.querySelector("footer .primary-btn").click());
     }
     assert(await p.evaluate(()=>state.showUi.completedGameIds.includes(CINEMA_ID)));

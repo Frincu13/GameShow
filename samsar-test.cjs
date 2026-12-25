@@ -12,9 +12,9 @@ const assert=require("node:assert/strict");
     await p.goto(pathToFileURL(__dirname+"/index.html").href);
     const next=()=>p.click("footer .primary-btn");
     await p.click("[data-show-select-game=cel-mai-bun-samsar]");
-    await p.selectOption("[data-round-limit]","12");
+    await p.selectOption("[data-round-limit]","18");
     await p.click(".ready .primary-btn");
-    for(let i=0;i<12;i++) {
+    for(let i=0;i<18;i++) {
       if(i===4) await p.setViewportSize({width:390,height:844});
       const c=await p.evaluate(i=>customers[i],i);
       assert.equal(await p.locator(".car-list li").count(),6);
@@ -38,6 +38,6 @@ const assert=require("node:assert/strict");
       await next();
     }
     assert.deepEqual(errors,[]);
-    console.log("OK 12 customer profiles, hidden extras, case copy, reload, decimals and ties");
+    console.log("OK 18 customer profiles, hidden extras, case copy, reload, decimals and ties");
   } finally {await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
