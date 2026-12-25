@@ -47,6 +47,19 @@ Gazda întoarce fiecare card și marchează răspunsul. Personajul și producți
 
 Datele rămân în browserul folosit. Înainte de a muta folderul, de a schimba dispozitivul sau de a reseta partida, deschide Panou gazdă din dreapta sus și apasă „Exportă partida”. Păstrează fișierul JSON. „Importă din fișier” înlocuiește partida curentă.
 
+## Dacă apare o problemă în timpul jocului
+
+| Situație | Ce faci |
+|---|---|
+| Ai confirmat rezultatul greșit | Din Panou gazdă, alege „Revino înainte de ultima plată”. Confirmă runda din mesaj și introdu rezultatul corect. Revenirea include bugetele, scorurile și modificările făcute după acea plată. Ultima plată rămâne disponibilă pentru anulare și după reîncărcare în același browser. |
+| Trebuie corectat doar un buget | În Panou gazdă, introdu sumele finale pentru ambele echipe și aplică modificarea. Folosește sume întregi. Dacă o cursă are mize active peste bugetul propus, încheie cursa sau refă pariurile înainte de corecție. |
+| Un jucător pleacă sau intră în echipă | Fă schimbarea între runde, din „Schimbă jucătorii” sau „Editează echipele”. Verifică să rămână cel puțin un jucător activ în fiecare echipă. |
+| Ai reîncărcat pagina sau ai deschis jocul în două file | Continuă în aceeași filă. Dacă apare mesajul că partida s-a actualizat în altă filă, reîncarcă pagina înainte de orice altă acțiune. Folosește exportul JSON când schimbi browserul sau calculatorul. |
+| Ai terminat o probă mai repede decât plănuiai | Alege „Câte mai jucăm?” la rezultat. Poți continua și din meniu dacă mai sunt runde disponibile. La Ordinea corectă, alege înainte de confirmarea manșei. |
+| Ai notat greșit o mutare la sticle | Folosește „Anulează ultima mutare” înainte să confirmi manșa. Dacă ai confirmat deja, folosește anularea plății din panoul gazdei. |
+
+Exportă o copie după ce pregătești echipele și încă una la pauză. Exportul păstrează partida din acel moment. Istoricul de anulare este local browserului.
+
 Salvările ediției 2 se păstrează separat. Pentru o partidă mai veche folosește arhiva primei ediții.
 
 ## Verificare pentru dezvoltatori

@@ -83,6 +83,10 @@ const assert = require("node:assert/strict");
           }
           if (q('[data-show-manual-winner="draw"]'))
             choose('[data-show-manual-winner="draw"]');
+          for (const suffix of ["a", "b"]) {
+            const score = q("[data-show-samsar-score-team" + suffix + "]:enabled");
+            if (score) set(score, "8");
+          }
           if (q("[data-show-curse-bet]")) {
             for (const key of ["teamA", "teamB"])
               set(q('[data-show-curse-bet][data-team="' + key + '"]'), 10);

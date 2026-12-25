@@ -792,6 +792,8 @@ const elements = {
 
 let state = cloneDefaultState();
 let resultUndoStack = [];
+let lastSavedSession = null;
+let staleSession = false;
 let curseRaceRuntime = {
   intervalId: null,
   isRunning: false,
@@ -2110,6 +2112,8 @@ function sanitizeSamsarRoundsData(rawRoundsData) {
 
 function sanitizeSamsarRoundState(rawRoundState) {
   const safeState = {
+    scoreEnteredA: rawRoundState?.scoreEnteredA ?? (Number(rawRoundState?.scoreTeamA) > 0),
+    scoreEnteredB: rawRoundState?.scoreEnteredB ?? (Number(rawRoundState?.scoreTeamB) > 0),
     urlA: sanitizeString(rawRoundState?.urlA,""),
     urlB: sanitizeString(rawRoundState?.urlB,""),
     activePlayerTeamAId: "",
@@ -2194,6 +2198,7 @@ function sanitizeManualMatchRoundState(rawRoundState) {
     scoreTeamA: 0,
     scoreTeamB: 0,
     winner: "draw",
+    winnerChosen: Boolean(rawRoundState?.winnerChosen ?? (rawRoundState?.winner && rawRoundState.winner !== "draw")),
     betTeamA: 100,
     betTeamB: 100,
     participantsTeamA: [],
@@ -2723,6 +2728,7 @@ function loadState() {
     const keysToTry = [STORAGE_KEY, ...LEGACY_STORAGE_KEYS];
     for (const key of keysToTry) {
       const stored = localStorage.getItem(key);
+      if (key === STORAGE_KEY) lastSavedSession = stored;
       if (!stored) {
         continue;
       }
@@ -3382,8 +3388,15 @@ function setSaveStatus(message) {
 
 function saveState(statusMessage) {
   try {
+    if (staleSession || localStorage.getItem(STORAGE_KEY) !== lastSavedSession) {
+      staleSession = true;
+      studioNotice("Partida a fost actualizată în altă filă. Reîncarcă pagina înainte să continui.");
+      return;
+    }
     state.updatedAt = new Date().toISOString();
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const saved = JSON.stringify({ ...state, lastUndo: resultUndoStack.at(-1) });
+    localStorage.setItem(STORAGE_KEY, saved);
+    lastSavedSession = saved;
     const label =
       statusMessage ||
       `Saved at ${new Date(state.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
@@ -3402,19 +3415,19 @@ function setSaveTransferStatus(message, isError = false) {
 }
 
 function renderUndoControlState() {
-  if (!elements.undoLastResultBtn) {
-    return;
+  const entry = resultUndoStack.at(-1);
+  for (const button of [elements.undoLastResultBtn, elements.adminUndoBtn]) {
+    if (!button) continue;
+    button.disabled = !entry;
+    button.textContent = "Revino înainte de ultima plată";
+    button.title = entry?.label || "Nicio plată de anulat.";
   }
-  const hasUndo = resultUndoStack.length > 0;
-  elements.undoLastResultBtn.disabled = !hasUndo;
-  elements.undoLastResultBtn.textContent = "Undo last result";
-  elements.undoLastResultBtn.title = hasUndo ? `Last: ${resultUndoStack[resultUndoStack.length - 1].label}` : "No result to undo yet.";
 }
 
 function pushResultUndoSnapshot(label) {
   try {
     resultUndoStack.push({
-      label: (label || "Applied result").trim(),
+      label: `${getGameLabel(state.progress.currentGame)} · runda ${state.progress.currentRound}`,
       snapshot: JSON.stringify(state),
       capturedAt: new Date().toISOString()
     });
@@ -3435,6 +3448,8 @@ function undoLastAppliedResult() {
     return;
   }
 
+  const entry = resultUndoStack.at(-1);
+  if (!window.confirm(`Revii înainte de ultima plată (${entry.label})? Bugetele, scorurile și modificările făcute după acel moment vor reveni la starea salvată.`)) return;
   stopCurseRaceSimulation({ render: false, persist: false });
   const undoEntry = resultUndoStack.pop();
   renderUndoControlState();
@@ -3444,7 +3459,7 @@ function undoLastAppliedResult() {
     loadCurrentRoundSnapshot();
     renderAll();
 
-    const message = `Undo applied for: ${undoEntry.label}.`;
+    const message = `Plata a fost anulată · ${undoEntry.label}.`;
     setLastResultSummary(message);
     setSaveTransferStatus(message);
     saveState(message);
@@ -3540,6 +3555,7 @@ function importSaveDataFromText(rawText) {
 
     stopCurseRaceSimulation({ render: false, persist: false });
     state = sanitizeState(importedState);
+    restoreSettledRoundScreen();
     state.showUi.hostPanelOpen = false;
     studioNotice("Partidă importată.");
     loadCurrentRoundSnapshot();
@@ -5609,11 +5625,11 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
         <div class="show-vs-input-grid">
           <article class="show-stage-mini-card">
             <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} · Media din 10</p>
-            <input class="text-input show-stage-score-input" type="text" inputmode="decimal" ${roundState.payoutApplied?"disabled":""} value="${roundState.scoreTeamA}" data-show-samsar-score-teama>
+            <input class="text-input show-stage-score-input" type="text" inputmode="decimal" ${roundState.payoutApplied?"disabled":""} value="${roundState.payoutApplied || roundState.scoreEnteredA ? roundState.scoreTeamA : ""}" data-show-samsar-score-teama>
           </article>
           <article class="show-stage-mini-card">
             <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} · Media din 10</p>
-            <input class="text-input show-stage-score-input" type="text" inputmode="decimal" ${roundState.payoutApplied?"disabled":""} value="${roundState.scoreTeamB}" data-show-samsar-score-teamb>
+            <input class="text-input show-stage-score-input" type="text" inputmode="decimal" ${roundState.payoutApplied?"disabled":""} value="${roundState.payoutApplied || roundState.scoreEnteredB ? roundState.scoreTeamB : ""}" data-show-samsar-score-teamb>
           </article>
         </div>
         ${roundState.payoutApplied ? `<p class="show-stage-result-headline">${escapeHtml(winnerLabel)}</p>
@@ -5779,7 +5795,7 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
           <button class="pill-btn ${roundState.winner === "teamA" ? "is-active" : ""}" type="button" data-show-manual-winner="teamA">${escapeHtml(
             state.teams.teamA.name
           )} câștigă</button>
-          <button class="pill-btn ${roundState.winner === "draw" ? "is-active" : ""}" type="button" data-show-manual-winner="draw">Egalitate</button>
+          <button class="pill-btn ${roundState.winnerChosen && roundState.winner === "draw" ? "is-active" : ""}" type="button" data-show-manual-winner="draw">Egalitate</button>
           <button class="pill-btn ${roundState.winner === "teamB" ? "is-active" : ""}" type="button" data-show-manual-winner="teamB">${escapeHtml(
             state.teams.teamB.name
           )} câștigă</button>
@@ -6023,7 +6039,7 @@ function buildLiveRoundQuickActions(gameId, liveStep) {
       actions.push({ tone: "primary-btn", action: "live-step-result-screen", label: "Vezi rezultatul" });
     } else if (liveStep === "result-screen") {
       if (!roundSettled) {
-        actions.push({ tone: "primary-btn", action: "manual-apply", label: "Salvează rezultatul" });
+        actions.push({ tone: "primary-btn", action: "manual-apply", disabled: !roundState.winnerChosen, label: roundState.winnerChosen ? "Salvează rezultatul" : "Alege rezultatul" });
       }
       if (roundSettled) {
         actions.push({
@@ -6049,7 +6065,7 @@ function buildLiveRoundQuickActions(gameId, liveStep) {
       actions.push({ tone: "primary-btn", action: "live-step-result-screen", label: "Verifică pariurile" });
     } else if (liveStep === "result-screen") {
       if (!roundSettled) {
-        actions.push({ tone: "primary-btn", action: "manual-apply", label: "Aplică plata" });
+        actions.push({ tone: "primary-btn", action: "manual-apply", disabled: !roundState.winnerChosen, label: roundState.winnerChosen ? "Aplică plata" : "Alege rezultatul" });
       }
       if (roundSettled) {
         actions.push({
@@ -6644,6 +6660,17 @@ function setTeamMoneyAbsolute(teamKey, rawAmount) {
   }
   const normalized = Math.max(0, Math.round(sanitizeNumber(rawAmount, state.teams[teamKey].money)));
   state.teams[teamKey].money = normalized;
+}
+
+function canSetTeamBudgets(amountA, amountB) {
+  for (const race of Object.values(state.curseRace.rounds)) {
+    if (race.payoutApplied) continue;
+    if (getCurseTeamBetTotal(race, "teamA") > amountA || getCurseTeamBetTotal(race, "teamB") > amountB) {
+      studioNotice("Bugetul ar coborî sub miza unei curse neplătite. Încheie cursa sau refă pariurile înainte de corecție.");
+      return false;
+    }
+  }
+  return true;
 }
 
 function setTeamNameFromOverlay(teamKey, rawName) {
@@ -8935,6 +8962,7 @@ function setSamsarActivePlayer(teamKey, playerId) {
 
   const roundState = getOrCreateSamsarRoundState(getSamsarRoundNumber());
   const playerField = teamKey === "teamA" ? "activePlayerTeamAId" : "activePlayerTeamBId";
+  if (roundState.payoutApplied) return;
 
   if (!playerId) {
     roundState[playerField] = "";
@@ -8963,11 +8991,15 @@ function setSamsarActivePlayer(teamKey, playerId) {
 
 function setSamsarScore(teamKey, rawScore) {
   const roundState = getOrCreateSamsarRoundState(getSamsarRoundNumber());
+  if (roundState.payoutApplied) return;
+  const entered = /^\d{1,2}([,.]\d{1,2})?$/.test(String(rawScore).trim()) && Number(String(rawScore).replace(",", ".")) <= 10;
   const normalizedScore = carScore(rawScore);
   if (teamKey === "teamA") {
     roundState.scoreTeamA = normalizedScore;
+    roundState.scoreEnteredA = entered;
   } else if (teamKey === "teamB") {
     roundState.scoreTeamB = normalizedScore;
+    roundState.scoreEnteredB = entered;
   } else {
     return;
   }
@@ -8982,6 +9014,7 @@ function setSamsarBet(teamKey, rawBet) {
     return;
   }
   const roundState = getOrCreateSamsarRoundState(getSamsarRoundNumber());
+  if (roundState.payoutApplied) return;
   const maxBet = getMaxBetAmount(state.teams[teamKey].money, "cel-mai-bun-samsar");
   const normalized = maxBet <= 0 ? 0 : Math.min(normalizeBetAmount(rawBet), maxBet);
 
@@ -9016,6 +9049,7 @@ function applySamsarRoundResult() {
 
   const roundNumber = getSamsarRoundNumber();
   const roundState = getOrCreateSamsarRoundState(roundNumber);
+  if (roundState.payoutApplied) return false;
   roundState.scoreTeamA = carScore(sanitizeNumber(elements.samsarScoreTeamAInput.value, roundState.scoreTeamA));
   roundState.scoreTeamB = carScore(sanitizeNumber(elements.samsarScoreTeamBInput.value, roundState.scoreTeamB));
 
@@ -9569,6 +9603,7 @@ function setManualRoundWinner(winner) {
     return;
   }
   roundState.winner = winner;
+  roundState.winnerChosen = true;
   roundState.payoutApplied = false;
   roundState.lastResult = "";
   setLastResultSummary(
@@ -9739,6 +9774,11 @@ function applyManualMatchRoundResult() {
   state.manualMatch.selectedGame = gameId;
 
   const roundState = getOrCreateManualMatchRoundState(gameId, state.progress.currentRound);
+  if (roundState.payoutApplied) return false;
+  if ((gameId === "beer-pong" || gameId === "shot-fake") && !roundState.winnerChosen) {
+    studioNotice("Alege câștigătorul sau egalitatea înainte de a salva.");
+    return false;
+  }
   if (gameId === BOTTLES) {
     const winner = bottleTurn(roundState).winner;
     if (!winner) {
@@ -10691,8 +10731,12 @@ function applyCurseRacePayout() {
 
 function resetCurseRace() {
   ensureCurseRoundContext();
-  stopCurseRaceSimulation({ render: false, persist: false });
   const roundState = getOrCreateCurseRoundState();
+  if (roundState.payoutApplied) {
+    studioNotice("Cursa a fost deja plătită. Poți anula plata din panoul gazdei.");
+    return;
+  }
+  stopCurseRaceSimulation({ render: false, persist: false });
   for (const horse of state.curseRace.horses) {
     roundState.positions[horse.id] = 0;
     roundState.bets.teamA.horseBets[horse.id] = 0;
@@ -11528,6 +11572,8 @@ function openLeaderboard() {
 }
 
 function resetMoney() {
+  if (!canSetTeamBudgets(TEAM_START_MONEY, TEAM_START_MONEY)) return;
+  if (!window.confirm("Resetezi bugetele ambelor echipe la suma de pornire? Scorurile și rundele se păstrează.")) return;
   state.teams.teamA.money = TEAM_START_MONEY;
   state.teams.teamB.money = TEAM_START_MONEY;
   renderTeams();
@@ -11537,6 +11583,7 @@ function resetMoney() {
 }
 
 function resetCurrentGame() {
+  if (!window.confirm("Revii la prima rundă a jocului curent? Bugetele nu se resetează.")) return;
   const currentGameId = state.progress.currentGame;
   if (currentGameId === "trivia") {
     state.trivia.rounds = {};
@@ -11815,6 +11862,7 @@ function resetSession() {
   stopCurseRaceSimulation({ render: false, persist: false });
   state = cloneDefaultState();
   resultUndoStack = [];
+  renderUndoControlState();
   loadCurrentRoundSnapshot();
   renderAll();
   setSaveTransferStatus("Session reset. Export/import area cleared.");
@@ -12094,6 +12142,11 @@ function bindEvents() {
   }
   if (elements.adminNextRoundBtn) {
     elements.adminNextRoundBtn.addEventListener("click", () => {
+      if (state.progress.currentRound >= getGameRoundLimit(state.progress.currentGame)) {
+        studioNotice("Ai ajuns la ultima rundă planificată. Poți prelungi jocul de la rezultat.");
+        return;
+      }
+      if (!window.confirm("Treci manual la runda următoare? Rezultatul unei runde neconfirmate nu va fi plătit.")) return;
       setCurrentRound(state.progress.currentRound + 1);
       setShowScreen("game-intro", { persist: false });
     });
@@ -12105,8 +12158,14 @@ function bindEvents() {
   }
   if (elements.adminApplyMoneyBtn) {
     elements.adminApplyMoneyBtn.addEventListener("click", () => {
-      setTeamMoneyAbsolute("teamA", elements.adminMoneyTeamAInput?.value);
-      setTeamMoneyAbsolute("teamB", elements.adminMoneyTeamBInput?.value);
+      const amounts = [elements.adminMoneyTeamAInput.value, elements.adminMoneyTeamBInput.value];
+      if (amounts.some(value => !/^\d+$/.test(value) || !Number.isSafeInteger(Number(value)))) {
+        studioNotice("Introdu ambele bugete ca sume întregi, de cel puțin zero.");
+        return;
+      }
+      if (!canSetTeamBudgets(...amounts.map(Number))) return;
+      setTeamMoneyAbsolute("teamA", amounts[0]);
+      setTeamMoneyAbsolute("teamB", amounts[1]);
       renderAll();
       setLastResultSummary("Money override applied from admin panel.");
       saveState("Admin money override applied.");
@@ -12714,7 +12773,13 @@ function bindEvents() {
   elements.saveNowBtn.addEventListener("click", () => saveState("Saved manually."));
   elements.resetAllBtn.addEventListener("click", resetSession);
 
+  window.addEventListener("storage", (event) => {
+    if (event.key !== STORAGE_KEY || event.newValue === lastSavedSession) return;
+    staleSession = true;
+    studioNotice("Partida a fost actualizată în altă filă. Reîncarcă pagina înainte să continui.");
+  });
   window.addEventListener("beforeunload", () => {
+    if (staleSession) return;
     saveCurrentRoundSnapshot();
     saveState();
   });
@@ -12725,9 +12790,29 @@ function bindEvents() {
   });
 }
 
+function restoreSettledRoundScreen() {
+  if (!["live-round", "game-intro"].includes(state.showUi.activeScreen)) return;
+  const game = state.progress.currentGame;
+  let step;
+  if (game === "trivia" && state.trivia.rounds[getTriviaRoundKey()]?.resultChecked) step = "result-screen";
+  if (game === PRICE_GAME && state.pretul.rounds[getPretulRoundKey()]?.payoutApplied) step = "auto-winner";
+  if (game === CINEMA_ID && state.filmGame.rounds[getFilmRoundKey()]?.payoutApplied) step = "breakdown-result";
+  if (game === "cel-mai-bun-samsar" && state.samsarGame.rounds[getSamsarRoundKey()]?.payoutApplied) step = "result-screen";
+  if (isManualMatchGame(game) && state.manualMatch.rounds[getManualMatchRoundKey(game)]?.payoutApplied) step = "result-screen";
+  if (game === "curse-de-cai" && state.curseRace.rounds[getCurseRoundKey()]?.payoutApplied) step = "payout-screen";
+  if (!step) return;
+  state.showUi.liveRoundStep = step;
+  state.showUi.answerLocked = false;
+}
+
 function init() {
-  state = sanitizeState(loadState());
+  const saved = loadState();
+  state = sanitizeState(saved);
+  if (typeof saved?.lastUndo?.snapshot === "string" && typeof saved.lastUndo.label === "string") {
+    resultUndoStack.push(saved.lastUndo);
+  }
   ensureShowUiState();
+  restoreSettledRoundScreen();
   state.showUi.hostPanelOpen = false;
   state.showUi.adminAdvancedOpen = false;
   if (state.activeSection === "manual-match" && !isManualMatchGame(state.progress.currentGame)) {
@@ -12737,8 +12822,8 @@ function init() {
   }
   loadCurrentRoundSnapshot();
   renderAll();
+  renderUndoControlState();
   bindEvents();
-  saveState("Autosave active.");
 }
 
 init();

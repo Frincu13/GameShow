@@ -113,6 +113,10 @@ const path = require("node:path");
               .selectOption({ index: 1 });
         }
         if (action === "manual-apply" && i !== 1) await click("[data-show-manual-winner]");
+        if (action === "samsar-apply") {
+          await page.fill("[data-show-samsar-score-teama]", "8");
+          await page.fill("[data-show-samsar-score-teamb]", "8");
+        }
         if (await page.locator("[data-show-curse-bet]").count()) {
           for (const team of ["teamA", "teamB"])
             await input(
