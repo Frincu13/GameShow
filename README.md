@@ -29,7 +29,13 @@ La „Prețul corect”, echipele aleg alternativ câte o categorie în cele 12 
 
 Fotografiile Altex, Dedeman, IKEA și Dacia sunt disponibile offline. Linkurile din rezultat și din catalogul produse.html necesită internet. Catalogul conține răspunsurile. Prețurile sunt fixe în joc și se pot schimba în magazin.
 
-La „Film sau joc?” fotografia și indiciul apar împreună cu cele trei carduri. Gazda întoarce fiecare card și marchează răspunsul. Personajul și franciza valorează câte un punct, curiozitatea trei. Pariul se câștigă la minimum două răspunsuri corecte. Sursele și autorii portretelor sunt în surse-film.md. Din ecranul de prezentare poți personaliza fiecare card. Imaginile și răspunsurile personalizate sunt locale browserului, separate de exportul scorurilor.
+## Film sau joc?
+
+Alege între 1 și 30 de runde. Implicit sunt 12. Pentru un număr egal de tururi alege un total par. Cele trei file arată câte carduri mai sunt disponibile din fiecare categorie. Cardurile jucate dispar.
+
+După fiecare rezultat, „Câte mai jucăm?” stabilește câte runde mai rămân de acum înainte. Poți alege „Încheiem aici” sau poți continua. Dacă ați închis deja jocul, selectează-l din nou în meniu cât timp mai sunt carduri. Vei vedea o propunere de două runde suplimentare, în limita cardurilor rămase.
+
+Gazda întoarce fiecare card și marchează răspunsul. Personajul și producția valorează câte un punct, curiozitatea trei. Pariul se câștigă la minimum două răspunsuri corecte. Vezi [fișa gazdei](intrebari-film.md) și [sursele portretelor](surse-film.md). Din ecranul de prezentare poți personaliza fiecare card. Imaginile și răspunsurile personalizate rămân în browser, separat de exportul scorurilor.
 
 ## Salvări
 

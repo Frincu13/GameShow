@@ -1,0 +1,80 @@
+const {chromium}=require("playwright");
+const {pathToFileURL}=require("node:url");
+const assert=require("node:assert/strict");
+(async()=>{
+  const browser=await chromium.launch();
+  try{
+    const p=await browser.newPage({viewport:{width:1366,height:768},deviceScaleFactor:0.6});
+    const errors=[];
+    p.on("pageerror",e=>errors.push(e.message));
+    p.setDefaultTimeout(4000);
+    await p.goto(pathToFileURL(__dirname+"/index.html").href);
+    const limit=p.locator("[data-cinema-limit]");
+    const next=p.locator("footer .primary-btn");
+    const budget=()=>p.evaluate(()=>[state.teams.teamA.money,state.teams.teamB.money]);
+    const snap=async name=>{
+      if(process.env.CINEMA_PREVIEW)await p.screenshot({path:"../cinema-"+name+".jpg"});
+    };
+    await p.click('[data-show-select-game="film-joc-franciza-fun-fact"]');
+    assert.equal(await limit.inputValue(),"12");
+    await limit.selectOption("2");
+    await snap("intro");
+    await p.click(".ready .primary-btn");
+    await snap("grid");
+    const seen=new Set();
+    for(let i=1;i<=30;i++){
+      const card=await p.evaluate(async i=>{
+        const q=s=>document.querySelector(s);
+        const choose=s=>{
+          const button=q(s);
+          if(!button||button.disabled)throw Error(i+" "+s+" "+getLiveRoundStep());
+          button.click();
+        };
+        const advance=()=>choose("footer .primary-btn");
+        if(i===1)choose('.cinema-tabs button:nth-child(3)');
+        if(i===2)choose('.cinema-tabs button:nth-child(2)');
+        choose("[data-show-film-topic]:enabled");
+        const round=getOrCreateFilmRoundState();
+        if(round.teamKey!==(i%2?"teamA":"teamB"))throw Error("turn "+i);
+        advance(); advance();
+        const image=q(".cinema-round img");
+        await image.decode();
+        if(!image.src.includes("cast"))throw Error(image.src);
+        for(const key of FILM_COMPONENT_KEYS){
+          choose('[data-show-film-reveal="'+key+'"]');
+          choose('[data-show-film-outcome="'+key+':correct"]');
+        }
+        if(!q(".cinema-round a"))throw Error("source "+i);
+        advance();
+        return round.selectedItemId;
+      },i);
+      assert(!seen.has(card),card);
+      seen.add(card);
+      if(i===2){
+        assert.equal(await next.getAttribute("data-show-action"),"finish-game-return");
+        await snap("end");
+        const before=await budget();
+        await limit.selectOption("5");
+        await p.reload();
+        assert.equal(await limit.inputValue(),"5");
+        assert.deepEqual(await budget(),before);
+        await limit.selectOption("2");
+        assert.equal(await next.getAttribute("data-show-action"),"finish-game-return");
+        await next.click();
+        await p.click('[data-show-select-game="film-joc-franciza-fun-fact"]');
+        assert.equal(await limit.inputValue(),"4");
+        assert.deepEqual(await budget(),before);
+        await limit.selectOption("30");
+        await p.click(".ready .primary-btn");
+        assert.equal(await p.evaluate(()=>state.progress.currentRound),3);
+        continue;
+      }
+      if(i===15)await p.reload();
+      if(i===30)assert.equal(await limit.count(),0);
+      await p.evaluate(()=>document.querySelector("footer .primary-btn").click());
+    }
+    assert(await p.evaluate(()=>state.showUi.completedGameIds.includes(CINEMA_ID)));
+    assert.deepEqual(errors,[]);
+    console.log("OK",seen.size,"distinct rounds, extension, reload, scoring and finish");
+  }finally{await browser.close()}
+})();

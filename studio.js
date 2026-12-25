@@ -83,11 +83,11 @@ function gameBrief(id) {
   const count = ["teamA", "teamB"].map((key) => countActiveWithJoker(key));
   return `<section class="brief">
     <div class="poster">${gameCover(id)}</div>
-    <div><p class="kicker">${getGameRoundLimit(id)} runde &nbsp; / &nbsp; Miză maximă ${getBetPercent(id)}%</p>
+    <div><p class="kicker">${getGameRoundLimit(id)===1?"1 rundă":getGameRoundLimit(id)+" runde"} &nbsp; / &nbsp; Miză maximă ${getBetPercent(id)}%</p>
     <h1>${title}</h1><p>${rules}</p></div>
     </section>
     ${id === "trivia" ? triviaSelector() : ""}
-    ${id==="film-joc-franciza-fun-fact"?'<button class="secondary-btn" data-cinema-editor>Personalizează cardurile</button>':""}
+    ${id===CINEMA_ID?cinemaPlan(false):""}
     <div class="ready">
       <button class="secondary-btn" data-show-action="go-game-select">${icon("arrow-left")} Jocuri</button>
       <button class="secondary-btn" data-show-action="go-roster-management">${icon("users")} Editează echipele</button>
@@ -256,10 +256,11 @@ function updateStudioContent(root, html) {
     )
   ) {
     root
-      .querySelectorAll(".show-stage-result-card :is(input,select,button)")
+      .querySelectorAll(".show-stage-result-card :is(input,select,button):not([data-cinema-limit])")
       .forEach((el) => (el.disabled = true));
   }
   root.querySelectorAll("input,select").forEach((field) => {
+    if(field.matches("[data-cinema-limit]"))return;
     const label =
       field.parentElement.querySelector("h3,.show-info-label")?.textContent ||
       field.placeholder;

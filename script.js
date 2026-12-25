@@ -188,7 +188,7 @@ const GAME_FLOW_DEFINITIONS = {
     ],
     payoutStateId: "breakdown-result",
     roundReturn: "After result, flow returns to Topic Select with automatic team turn switch.",
-    gameEnd: "Game ends when all 12 configured rounds are used, then returns to Game Select."
+    gameEnd: "The host chooses how many rounds to play and can extend the game while cards remain."
   },
   "cel-mai-bun-samsar": {
     states: [
@@ -505,6 +505,7 @@ const DEFAULT_STATE = {
     rounds: {}
   },
   filmGame: {
+    limit: GAME_ROUND_LIMITS[CINEMA_ID],
     items: DEFAULT_FILM_ITEMS,
     rounds: {}
   },
@@ -1293,7 +1294,8 @@ function getStandardFixedBonus(gameId) {
   return Math.max(0, Math.round(sanitizeNumber(STANDARD_FIXED_BONUS_BY_GAME[gameId], 0)));
 }
 
-function getGameRoundLimit(gameId) {
+function getGameRoundLimit(gameId, session = state) {
+  if(gameId === CINEMA_ID) return session.filmGame.limit;
   return Math.max(1, Math.round(sanitizeNumber(GAME_ROUND_LIMITS[gameId], 1)));
 }
 
@@ -2485,6 +2487,7 @@ function sanitizeHistorySnapshot(snapshot) {
 function sanitizeState(rawState) {
   const clean = cloneDefaultState();
   const source = rawState || {};
+  clean.filmGame.limit = clampNumber(Math.round(sanitizeNumber(source.filmGame?.limit, GAME_ROUND_LIMITS[CINEMA_ID])),1,DEFAULT_FILM_ITEMS.length);
 
   if (SECTION_IDS.includes(source.activeSection)) {
     clean.activeSection = source.activeSection;
@@ -2502,7 +2505,7 @@ function sanitizeState(rawState) {
     const saved = source.showUi?.paused?.[id];
     if (saved && getGameFlowState(id, saved.step)) {
       clean.showUi.paused[id] = {
-        round: clampNumber(Math.round(sanitizeNumber(saved.round, 1)), 1, getGameRoundLimit(id)),
+        round: clampNumber(Math.round(sanitizeNumber(saved.round, 1)), 1, getGameRoundLimit(id,clean)),
         step: saved.step,
         locked: Boolean(saved.locked),
         answerLocked: Boolean(saved.answerLocked)
@@ -4140,7 +4143,9 @@ function renderShowStageControls(gameId = state.progress.currentGame, liveStep =
     : activeGameTeam
     ? `La rând · ${state.teams[activeGameTeam].name}`
     : `${state.teams.teamA.name} vs ${state.teams.teamB.name}`;
-  const compactStatus = gameId === "trivia" ? `Vrei să fii milionar? · ${state.progress.currentRound} / 20` : `${covers[gameId].title} · Runda ${state.progress.currentRound}`;
+  const compactStatus = gameId === "trivia" || gameId === CINEMA_ID
+    ? `${covers[gameId].title} · ${state.progress.currentRound} / ${getGameRoundLimit(gameId)}`
+    : `${covers[gameId].title} · Runda ${state.progress.currentRound}`;
 
   return `
     <div class="show-control-strip">
@@ -5401,7 +5406,6 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
       roundState.selectedItemId = nextAvailable?.id || "";
     }
     const playingTeamKey = getFilmTeamForRound(state.progress.currentRound);
-    const otherTeamKey = playingTeamKey === "teamA" ? "teamB" : "teamA";
     const playingTeam = state.teams[playingTeamKey];
     const maxBet = getMaxBetAmount(playingTeam.money, "film-joc-franciza-fun-fact");
     roundState.teamKey = playingTeamKey;
@@ -5424,15 +5428,15 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
     ).sort((left, right) => left - right);
 
     if (liveStep === "topic-select") {
-      const topicTiles = state.filmGame.items
+      const {tabs,available} = cinemaTopics(roundState);
+      const topicTiles = available
         .map((entry) => {
-          const isUsed = roundState.usedItemIds.includes(entry.id);
           const isSelected = entry.id === roundState.selectedItemId;
           return `
             <button class="show-trivia-topic-tile ${isSelected ? "is-selected" : ""}" type="button" data-show-film-topic="${
               entry.id
-            }" ${isUsed ? "disabled" : ""}>
-              <span class="show-trivia-topic-status ${isUsed ? "is-used" : ""}">${isUsed ? "JUCAT" : "CARD"}</span>
+            }" aria-pressed="${isSelected}">
+              <span class="show-trivia-topic-status">${isSelected ? "ALES" : "CARD"}</span>
               <span class="show-trivia-topic-title">${escapeHtml(cinemaItem(entry).title)}</span>
             </button>
           `;
@@ -5442,8 +5446,9 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
         <div class="show-round-card show-trivia-turn-card">
           <p class="show-info-label">La rând</p>
           <p class="show-round-title show-trivia-turn-team">${escapeHtml(playingTeam.name)}</p>
-          <p class="show-round-copy">Alege un card</p>
+          <p class="show-round-copy">Runda ${state.progress.currentRound} din ${state.filmGame.limit} · Alege un card</p>
         </div>
+        ${tabs}
         <div class="show-trivia-topic-grid">${topicTiles}</div>
         ${
           topicTiles.trim()
@@ -5493,9 +5498,7 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
             <p class="show-info-sub">Total · ${formatSignedMoney(breakdown.totalDelta)}</p>
           </article>
         </div>
-        <p class="show-round-copy">Punctează doar echipa activă (${escapeHtml(playingTeam.name)}). Urmează ${escapeHtml(
-          state.teams[otherTeamKey].name
-        )}.</p>
+        ${cinemaPlan(true)}
         <p class="show-round-copy">Personaj · ${breakdown.points.character}/1 &nbsp; Franciză · ${breakdown.points.franchise}/1 &nbsp; Curiozitate · ${breakdown.points.funFact}/3</p>
         <p class="show-round-copy">${escapeHtml(roundState.lastResult || "Confirmă rezultatul pentru a calcula punctajul.")}</p>
       </section>
@@ -6820,6 +6823,9 @@ function handleShowOverlayAction(action, trigger) {
       saveState("Lineup confirmation blocked: no assigned tokens.");
       return;
     }
+    if(gameId===CINEMA_ID && state.showUi.completedGameIds.includes(gameId)){
+      state.showUi.completedGameIds=state.showUi.completedGameIds.filter(id=>id!==gameId);
+    }
     setGameLineupReady(gameId, true);
     setLastResultSummary(`Lineup confirmed for ${getGameLabel(gameId)}. Live round ready.`);
     setShowScreen("live-round", { persist: false });
@@ -7332,8 +7338,15 @@ function handleShowOverlayClick(event) {
     const gameId = selectGameButton.getAttribute("data-show-select-game");
     if (GAME_ORDER.includes(gameId)) {
       ensureShowUiState();
-      if(gameId!=="trivia" && state.showUi.completedGameIds.includes(gameId)) return studioNotice("Joc încheiat. Rezultatele sunt în clasament.");
+      const resumeCinema=gameId===CINEMA_ID && state.showUi.completedGameIds.includes(gameId)
+        && getFilmUsedItemIdSet().size<state.filmGame.items.length;
+      if(gameId!=="trivia" && !resumeCinema && state.showUi.completedGameIds.includes(gameId)) return studioNotice("Joc încheiat. Rezultatele sunt în clasament.");
       selectStudioGame(gameId);
+      if(resumeCinema){
+        const done=getFilmUsedItemIdSet().size;
+        state.filmGame.limit=Math.min(done+2,state.filmGame.items.length);
+        switchRoundContext(gameId,done+1);
+      }
       state.showUi.gameNightStarted = true;
       setShowScreen("game-intro", { persist: false });
       saveState(`Game selected from overlay: ${getGameLabel(gameId)}.`);
@@ -8740,7 +8753,6 @@ function applyFilmRoundResult() {
   }
 
   const playingTeamKey = getFilmTeamForRound(state.progress.currentRound);
-  const otherTeamKey = playingTeamKey === "teamA" ? "teamB" : "teamA";
   const playingTeam = state.teams[playingTeamKey];
   const maxBet = getMaxBetAmount(playingTeam.money, "film-joc-franciza-fun-fact");
   roundState.teamKey = playingTeamKey;
@@ -8798,8 +8810,7 @@ function applyFilmRoundResult() {
 
   roundState.lastResult =
     `${cinemaItem(selectedItem).title} · ${playingTeam.name} a obținut ${breakdown.totalPoints}/${breakdown.maxPoints} ` +
-    `(pariu ${breakdown.betEligible ? "câștigat" : "pierdut"}) · ${formatSignedMoney(appliedDelta)}. ` +
-    `Urmează ${state.teams[otherTeamKey].name}.`;
+    `(pariu ${breakdown.betEligible ? "câștigat" : "pierdut"}) · ${formatSignedMoney(appliedDelta)}.`;
   roundState.payoutApplied = true;
 
   saveCurrentRoundSnapshot();
