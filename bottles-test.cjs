@@ -27,7 +27,7 @@ const assert=require("node:assert/strict");
     assert.deepEqual(await score(),[0,0]);
     await next();
     assert.deepEqual(await score(),[1,1]);
-    assert.deepEqual(await page.evaluate(()=>[state.teams.teamA.money,state.teams.teamB.money]),[1000,1000]);
+    assert.deepEqual(await page.evaluate(()=>[state.teams.teamA.money,state.teams.teamB.money]),[10000,10000]);
     await next();
     await enter("first");
     await enter(2);

@@ -48,7 +48,7 @@ const assert=require("node:assert/strict");
         round: getOrCreateSamsarRoundState(),
         balances: [state.teams.teamA.money, state.teams.teamB.money],
       }));
-      const bonus = i%2 || i===2 ? 0 : 500;
+      const bonus = i%2 || i===2 ? 0 : 5000;
       assert.equal(result.round.profitBonus, bonus);
       assert.deepEqual(result.balances, i%2 ? before : [
         before[0] - result.round.betTeamA,

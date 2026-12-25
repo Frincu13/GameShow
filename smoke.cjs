@@ -125,7 +125,7 @@ const path = require("node:path");
           for (const team of ["teamA", "teamB"])
             await input(
               '[data-show-curse-bet][data-team="' + team + '"]',
-              "10",
+              "100",
             );
         }
         await next();

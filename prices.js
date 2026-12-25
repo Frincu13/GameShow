@@ -15,7 +15,7 @@ function priceSetup(round, category) {
   const stakes = key => {
     const budget = getMaxBetAmount(state.teams[key].money, PRICE_GAME);
     return `<label class="price-stake">Miză · maxim ${formatMoney(budget)}
-      <input class="text-input" type="number" step="10" min="0" max="${budget}"
+      <input class="text-input" type="number" step="${BET_ROUNDING_STEP}" min="0" max="${budget}"
         value="${key==="teamA"?round.betTeamA:round.betTeamB}" data-show-pretul-bet-${key.toLowerCase()}>
     </label>`;
   };

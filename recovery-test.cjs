@@ -57,6 +57,20 @@ const assert = require("node:assert/strict");
     await page.reload();
     assert.equal(await page.evaluate(() => getLiveRoundStep()), "result-screen");
     assert.equal(await page.locator("footer .primary-btn").getAttribute("data-show-action"), "next-round");
+    const migrated = await page.evaluate(() => {
+      const old = cloneDefaultState();
+      delete old.economyScale;
+      old.teams.teamA.money = 1250;
+      old.teams.teamA.score = 3;
+      old.pretul.rounds[getPretulRoundKey(1)] = { ...sanitizePretulRoundState(), betTeamA: 120, answerTeamA: 179.99 };
+      old.samsarGame.rounds[getSamsarRoundKey(1)] = { ...sanitizeSamsarRoundState(), profitBonus: 500, buyA: "20000", sellA: "25000" };
+      const first = sanitizeState(old);
+      const reopened = sanitizeState(JSON.parse(JSON.stringify(first)));
+      const price = reopened.pretul.rounds[getPretulRoundKey(1)];
+      const car = reopened.samsarGame.rounds[getSamsarRoundKey(1)];
+      return [reopened.teams.teamA.money, reopened.teams.teamA.score, price.betTeamA, price.answerTeamA, car.profitBonus, car.buyA, car.sellA];
+    });
+    assert.deepEqual(migrated, [12500, 3, 1200, 179.99, 5000, "20000", "25000"]);
     assert.deepEqual(errors, []);
     console.log("OK explicit verdict, reload, undo and replay, stale tab, paid round recovery");
   } finally {

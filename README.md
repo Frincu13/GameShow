@@ -4,7 +4,7 @@
 
 1. Extrage arhiva într-un folder. Păstrează fișierele și folderul assets împreună.
 2. Deschide index.html în Chrome sau Edge. Pe un televizor conectat la PC, mută fereastra pe televizor și apasă butonul pentru ecran complet.
-3. Intră în Echipe, personalizează numele și jucătorii, apoi apasă „Salvează și continuă”. Fiecare echipă pornește cu 1.000 $ virtuali.
+3. Intră în Echipe, personalizează numele și jucătorii, apoi apasă „Salvează și continuă”. Fiecare echipă pornește cu 10.000 $ virtuali.
 4. Alege un joc sau folosește „Joc aleatoriu”. Citește regulile, verifică selecția și pornește runda. Sunetul se activează din bara de sus.
 
 ## Câte runde jucăm?
@@ -47,6 +47,8 @@ Gazda întoarce fiecare card și marchează răspunsul. Personajul și producți
 
 Datele rămân în browserul folosit. Înainte de a muta folderul, de a schimba dispozitivul sau de a reseta partida, deschide Panou gazdă din dreapta sus și apasă „Exportă partida”. Păstrează fișierul JSON. „Importă din fișier” înlocuiește partida curentă.
 
+La deschiderea unei salvări din economia de 1.000 $, sumele virtuale se convertesc o singură dată la scara de 10.000 $. Scorurile, rundele și prețurile reale își păstrează valorile.
+
 ## Dacă apare o problemă în timpul jocului
 
 | Situație | Ce faci |
@@ -76,4 +78,4 @@ Aveți 18 clienți, dintre care 6 sunt incluși implicit. Citiți profilul și s
 
 Fiecare ofertă primește nouă note cu ponderi egale. Pentru preț acordați 10 până la limita superioară a bugetului țintă, 7 până la maximul absolut inclusiv și 0 peste. Celelalte opt note provin din cele șase criterii și cele două surprize. Introduceți mediile în joc, cu cel mult două zecimale. La egalitate bugetele rămân neschimbate.
 
-La verdict, gazda introduce prețul de cumpărare și prețul de vânzare propus de fiecare echipă, în euro. Echipa cu media mai mare primește diferența dintre prețuri convertită la 1 $ în joc pentru 10 € profit, rotunjită la dolar. De exemplu, la 20.000 € cumpărare și 25.000 € vânzare, echipa câștigătoare primește 500 $ din profit, plus câștigul din pariu. O vânzare fără profit nu aduce bonus.
+La verdict, gazda introduce prețul de cumpărare și prețul de vânzare propus de fiecare echipă, în euro. Echipa cu media mai mare primește diferența dintre prețuri convertită la 1 $ în joc pentru 1 € profit, rotunjită la dolar. De exemplu, la 20.000 € cumpărare și 25.000 € vânzare, echipa câștigătoare primește 5.000 $ din profit, plus câștigul din pariu. O vânzare fără profit nu aduce bonus.

@@ -93,7 +93,7 @@ const assert = require("node:assert/strict");
           }
           if (q("[data-show-curse-bet]")) {
             for (const key of ["teamA", "teamB"])
-              set(q('[data-show-curse-bet][data-team="' + key + '"]'), 10);
+              set(q('[data-show-curse-bet][data-team="' + key + '"]'), 100);
           }
           if (!q("footer .primary-btn"))
             throw Error(
