@@ -6,6 +6,7 @@ const assert=require("node:assert/strict");
   try{
     const page=await browser.newPage({viewport:{width:1280,height:720},reducedMotion:"reduce"});
     const errors=[];
+    page.setDefaultTimeout(4000);
     page.on("pageerror",e=>errors.push(e.message));
     await page.goto(pathToFileURL(__dirname+"/index.html").href);
     const all=new Set();
@@ -41,6 +42,33 @@ const assert=require("node:assert/strict");
       result[2].forEach(q=>all.add(q));
     }
     assert.equal(all.size,60);
+    for(let id=1;id<=3;id++){
+      await page.reload();
+      await page.click("[data-show-select-game=trivia]");
+      await page.click('[data-trivia-variant="'+id+'"]');
+      assert.equal(await page.inputValue("[data-round-limit]"),"22");
+      await page.selectOption("[data-round-limit]","30");
+      await page.click(".ready .primary-btn");
+      await page.reload();
+      const extra=await page.evaluate(()=>{
+        const played=[];
+        const pick=s=>document.querySelector(s).click();
+        for(let i=21;i<=30;i++){
+          if(state.progress.currentRound!==i || getCurrentTriviaTeam()!==(i%2?"teamA":"teamB"))throw Error("turn "+i);
+          const choices=document.querySelectorAll("[data-show-trivia-topic]:enabled");
+          if(choices.length!==31-i)throw Error("reserve "+choices.length);
+          choices[0].click();
+          pick("footer .primary-btn");
+          played.push(document.querySelector(".show-trivia-question").textContent);
+          pick(".show-trivia-answer-btn");
+          pick("footer .primary-btn");
+          pick("footer .primary-btn");
+        }
+        return played;
+      });
+      extra.forEach(q=>all.add(q));
+    }
+    assert.equal(all.size,90);
     assert.deepEqual(errors,[]);
   }finally{await browser.close()}
 })();

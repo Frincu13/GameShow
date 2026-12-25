@@ -3,7 +3,7 @@ const covers = {
     "tile": 0,
     "title": "Vrei să fii milionar?",
     "color": "#6512be",
-    "rules": "Fiecare echipă alege pe rând câte o întrebare de pe aceeași tablă. Aveți 10 întrebări de echipă. Stabiliți miza înainte de întrebare. Fiecare echipă poate folosi o dată 50/50, o dată publicul simulat și o dată un apel de 30 de secunde."
+    "rules": "Alegeți pe rând câte o întrebare de pe tabla comună. După primele 20 se deschid rezervele. Stabiliți miza înainte de întrebare. Fiecare echipă are o dată 50/50, publicul simulat și un apel de 30 de secunde."
   },
   "guess-right-order": {
     "tile": 1,
@@ -87,7 +87,7 @@ function gameBrief(id) {
     <h1>${title}</h1><p>${rules}</p></div>
     </section>
     ${id === "trivia" ? triviaSelector() : ""}
-    ${id===CINEMA_ID?cinemaPlan(false):""}
+    ${id===CINEMA_ID?cinemaPlan(false):id==="trivia" && state.showUi.completedGameIds.includes(id)?"":roundPlan(id)}
     <div class="ready">
       <button class="secondary-btn" data-show-action="go-game-select">${icon("arrow-left")} Jocuri</button>
       <button class="secondary-btn" data-show-action="go-roster-management">${icon("users")} Editează echipele</button>
@@ -260,7 +260,7 @@ function updateStudioContent(root, html) {
       .forEach((el) => (el.disabled = true));
   }
   root.querySelectorAll("input,select").forEach((field) => {
-    if(field.matches("[data-cinema-limit]"))return;
+    if(field.matches("[data-cinema-limit],[data-round-limit]"))return;
     const label =
       field.parentElement.querySelector("h3,.show-info-label")?.textContent ||
       field.placeholder;
@@ -283,42 +283,59 @@ function triviaInProgress() {
 function triviaSelector() {
   const locked = triviaInProgress();
   const finished = state.showUi.completedGameIds.includes("trivia");
-  const hint = finished ? "Alege o altă tablă. Bugetele se păstrează." :
+  const hint = finished ? "Continuă o tablă sau alege alta. Bugetele se păstrează." :
     locked ? "Continuă tabla începută." : "Alege o tablă înainte de prima întrebare.";
   return `<section class="variants">
     <strong>${hint}</strong>
     <div>${triviaBoards.map((_,index)=>{
       const id=index+1;
-      const used=state.trivia.completedVariants.includes(id);
+      const done=archivedTriviaCount(id);
+      const used=done>=roundCapacity("trivia");
       return `<button class="secondary-btn" data-trivia-variant="${id}" aria-pressed="${id===state.trivia.variant && !finished}" ${locked||used?"disabled":""}>
-        ${used?"✓ ":""}Varianta ${id}</button>`;
+        ${used?"✓ ":done?"Continuă · ":""}Varianta ${id}${done?" ("+done+"/"+roundCapacity("trivia")+")":""}</button>`;
     }).join("")}</div>
   </section>`;
 }
 
+function archivedTriviaCount(id){
+  if(!state.trivia.completedVariants.includes(id))return 0;
+  const archive=state.trivia.archives[id];
+  if(!archive)return roundCapacity("trivia");
+  return Object.values(archive).filter(r=>r?.resultChecked).length;
+}
+
 function selectTriviaVariant(id) {
   if (state.progress.currentGame !== "trivia" || ![1,2,3].includes(id) ||
-      triviaInProgress() || state.trivia.completedVariants.includes(id)) return;
+      triviaInProgress() || archivedTriviaCount(id)>=roundCapacity("trivia")) return;
+  const done=archivedTriviaCount(id);
+  if(!done && state.showUi.completedGameIds.includes("trivia"))state.roundLimits.trivia=GAME_ROUND_LIMITS.trivia;
   state.trivia.variant=id;
   state.trivia.categories=makeTriviaBoard(id);
-  state.trivia.rounds={};
+  state.trivia.rounds=done?Object.fromEntries(Array.from({length:done},(_,i)=>{
+    const key=getTriviaRoundKey(i+1);
+    return [key,sanitizeTriviaRoundState(state.trivia.archives[id][key])];
+  })):{};
+  state.trivia.completedVariants=state.trivia.completedVariants.filter(v=>v!==id);
+  delete state.trivia.archives[id];
   state.trivia.turnTeamKey="teamA";
   state.showUi.completedGameIds=state.showUi.completedGameIds.filter(game=>game!=="trivia");
   state.showUi.triviaPage=0;
   state.roundSelection.locked=false;
-  switchRoundContext("trivia",1);
+  if(done)resumeRounds("trivia",done);
+  else switchRoundContext("trivia",1);
   renderAll();
   saveState("Varianta "+id);
 }
 
 function triviaGrid(round) {
   const used=new Set(round.usedCategoryIds);
+  const start=used.size>=TRIVIA_TOPICS_PER_PAGE?TRIVIA_TOPICS_PER_PAGE:0;
   return `<div class="show-trivia-topic-grid trivia-board">
-    ${state.trivia.categories.map((card,index)=>{
+    ${state.trivia.categories.slice(start,start+TRIVIA_TOPICS_PER_PAGE).map((card,index)=>{
       const played=used.has(card.id);
       const selected=!played && round.selectedCategoryId===card.id;
       return `<button type="button" class="show-trivia-topic-tile ${selected?"is-selected":""}" data-show-trivia-topic="${escapeHtml(card.id)}" ${played?"disabled":""}>
-        <small>${played?"✓ Jucată":String(index+1).padStart(2,"0")}</small>
+        <small>${played?"✓ Jucată":String(start+index+1).padStart(2,"0")}</small>
         <span class="show-trivia-topic-title">${escapeHtml(card.title)}</span>
       </button>`;
     }).join("")}

@@ -12,7 +12,8 @@ const assert = require("node:assert/strict");
     await page.route(/^https?:/, (route) => route.abort());
     await page.goto(pathToFileURL(__dirname + "/index.html").href);
     assert.deepEqual(await page.locator(".cover").evaluateAll(nodes=>nodes.map(el=>el.dataset.showSelectGame)), ["trivia","guess-right-order","pretul-corect","shot-fake","curse-de-cai","cel-mai-bun-samsar","film-joc-franciza-fun-fact","beer-pong"]);
-    const results = await page.evaluate(async () => {
+    const extended=Boolean(process.env.EXTENDED);
+    const results = await page.evaluate(async extended => {
       const q = (selector) => document.querySelector(selector);
       const choose = (selector) => {
         const el = q(selector);
@@ -26,12 +27,15 @@ const assert = require("node:assert/strict");
       const count = [];
       for (const game of GAME_ORDER) {
         choose('[data-show-select-game="' + game + '"]');
+        const target=extended?({"guess-right-order":5,"curse-de-cai":4}[game]||roundCapacity(game)):getGameRoundLimit(game);
+        const selector=game===CINEMA_ID?"[data-cinema-limit]":"[data-round-limit]";
+        if(extended)set(q(selector),1);
         choose(".ready .primary-btn");
         const seen = new Set(),
           sources = new Set();
         for (
           let n = 0;
-          n < 150 && state.showUi.activeScreen === "live-round";
+          n < 210 && state.showUi.activeScreen === "live-round";
           n++
         ) {
           seen.add(state.progress.currentRound);
@@ -87,11 +91,30 @@ const assert = require("node:assert/strict");
             throw Error(
               game + " " + step + " " + state.progress.lastResultSummary,
             );
+          if(extended && q(selector) && state.progress.currentRound===1){
+            const before=JSON.stringify(state.teams);
+            if(q(selector).disabled)throw Error(game+" disabled");
+            set(q(selector),target);
+            if(getGameRoundLimit(game)!==target || before!==JSON.stringify(state.teams))throw Error(game+" extension");
+            if(sanitizeState(JSON.parse(JSON.stringify(state))).roundLimits[game]!==target && game!==CINEMA_ID)throw Error(game+" lost limit");
+            if(!["trivia",CINEMA_ID,"beer-pong"].includes(game)){
+              set(q(selector),1);
+              choose("footer .primary-btn");
+              const balance=[state.teams.teamA.money,state.teams.teamB.money].join();
+              choose('[data-show-select-game="'+game+'"]');
+              if(state.progress.currentRound!==2)throw Error("resume "+game);
+              set(q(selector),target);
+              choose(".ready .primary-btn");
+              if(balance!==[state.teams.teamA.money,state.teams.teamB.money].join())throw Error("payout "+game);
+              continue;
+            }
+          }
           choose("footer .primary-btn");
           while (isCurseRaceRunning())
             await new Promise((r) => setTimeout(r, 200));
         }
         count.push([game, seen.size, sources.size]);
+        if(seen.size!==target)throw Error(game+" "+seen.size+"/"+target+" "+getLiveRoundStep());
         if (!state.showUi.completedGameIds.includes(game))
           throw Error(
             JSON.stringify(count) +
@@ -104,14 +127,14 @@ const assert = require("node:assert/strict");
           );
       }
       return [count, state.showUi.activeScreen];
-    });
+    },extended);
     console.log(results, errors);
     assert.deepEqual(errors, []);
     assert.equal(results[1], "end-screen");
-    assert.equal(results[0][2][2], 12);
+    assert.equal(results[0][2][2], extended?22:12);
     assert.deepEqual(
       results[0].map((a) => a[1]),
-      [20, 3, 12, 6, 3, 6, 12, 3],
+      extended?[30,5,22,18,4,12,30,12]:[20, 3, 12, 6, 3, 6, 12, 3],
     );
   } finally {
     await browser.close();

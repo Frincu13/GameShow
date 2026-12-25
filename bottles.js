@@ -73,7 +73,7 @@ function bottlePanel(round) {
       <div class="bottle-pad" role="group" aria-labelledby="countLabel">${bottleCounts.map(n=>
         `<button type="button" data-bottle="${n}" aria-label="${n} din 5">${n}</button>`).join("")}</div>`;
   return `<section class="bottles">
-    <div aria-live="polite"><div class="kicker">Manșa ${state.progress.currentRound} din 3 · Tura ${turn.number}</div>
+    <div aria-live="polite"><div class="kicker">Manșa ${state.progress.currentRound} din ${getGameRoundLimit(BOTTLES)} · Tura ${turn.number}</div>
     <h2>${title}</h2></div>
     <div class="bottle-pair">${cards}</div>
     ${input}
@@ -85,7 +85,7 @@ function bottleFooter(round) {
   const undo = round.bottleMoves.length > 0;
   return `<div class="show-action-footer">
     <button class="secondary-btn" data-bottle="${undo?"undo":"first"}">${undo?"Anulează ultima mutare":"Schimbă echipa de start"}</button>
-    ${finished?`<button class="primary-btn" data-show-action="manual-apply">${state.progress.currentRound===3?"Confirmă și încheie jocul":"Confirmă și treci la manșa următoare"}</button>`:""}
+    ${finished?roundPlan(BOTTLES,true)+`<button class="primary-btn" data-show-action="manual-apply">${isGameFlowComplete(BOTTLES)?"Confirmă și încheie jocul":"Confirmă și continuă"}</button>`:""}
   </div>`;
 }
 

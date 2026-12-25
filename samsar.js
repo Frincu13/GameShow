@@ -42,6 +42,48 @@ const customers = [
     clue:"La ieșirea din garajul subteran a zgâriat deja două spoilere. În satul în care locuiește pleacă la șase dimineața și ar prefera să păstreze spectacolul sonor pentru munte.",
     criteria:["Impact vizual","Precizia direcției","Accelerație și reprize","Reacția cutiei de viteze","Caracterul motorului","Utilitate pentru un weekend"],
     extras:["ridicarea punții față","evacuare cu clapete"]
+  },{
+    name:"Anca Neagu", bio:"36 de ani · medic veterinar mobil", budget:[13000,16500,18500],
+    trip:"24.000 km/an · sate și drumuri de câmp · 1–2 persoane",
+    story:"„Iau două lăzi cu instrumente și o cușcă de 90 × 60 cm. Mă cheamă la ferme inclusiv după ploaie. Seara spăl noroiul de pe tot ce a fost în spate. N-am timp să aștept trei săptămâni o piesă.”",
+    clue:"Uneori trebuie să țină o ladă frigorifică în funcțiune pe drum. Iarna, la prima vizită, își încălzește spatele cu o pernă electrică adusă de acasă.",
+    criteria:["Gardă la sol","Aderență pe noroi","Portbagaj pentru cușcă și lăzi","Suprafețe ușor de curățat","Disponibilitatea pieselor","Cost la kilometru"],
+    extras:["priză de 12 V în portbagaj","scaun încălzit pentru șofer"]
+  },{
+    name:"Matei Soare", bio:"29 de ani · fotograf de nunți", budget:[18000,23000,25000],
+    trip:"30.000 km/an · drumuri naționale · 2 persoane",
+    story:"„Ne întoarcem noaptea cu aparatură scumpă, două trolere și trepiede de 110 cm. Nu vreau să se vadă nimic prin geam când oprim să mâncăm. Luni folosesc aceeași mașină pentru întâlniri cu mirii.”",
+    clue:"Ajunge la mașină cu gențile în ambele mâini. El are 1,94 m, colega lui 1,58 m și fac schimb la volan la fiecare două ore.",
+    criteria:["Lungime utilă pentru trepiede","Bagaje ascunse privirii","Confort la drum lung","Vizibilitate noaptea","Consum extraurban","Aspect îngrijit"],
+    extras:["hayon cu deschidere fără mâini","memorie pentru poziția scaunului"]
+  },{
+    name:"Lia Ionescu", bio:"41 de ani · antrenoare de înot", budget:[24000,30000,33500],
+    trip:"19.000 km/an · navetă și concursuri · 6 persoane",
+    story:"„La concurs mergem doi adulți și patru adolescenți cu rucsacuri. Am nevoie de șase locuri reale, cu centuri, și de spațiu pentru bagaje fără să renunț la vreun pasager. În timpul săptămânii intru în parcarea de 1,95 m a bazinului.”",
+    clue:"Ultimul rând se plânge vara că nu simte deloc aerul din față. Pe drum, patru telefoane se bat pe un singur cablu.",
+    criteria:["Șase locuri omologate","Spațiu pe ultimul rând","Bagaje cu șase locuri ocupate","Înălțime sub 1,95 m","Acces la locurile din spate","Consum cu pasageri"],
+    extras:["guri de climatizare pe rândul trei","porturi USB în spate"]
+  },{
+    name:"Vlad Rusu", bio:"34 de ani · arhitect", budget:[21000,27000,29500],
+    trip:"14.000 km/an · 90% oraș · 1–2 persoane",
+    story:"„Am loc propriu cu stație de încărcare și vreau prima mea electrică. Fac 65 km zilnic. O dată pe lună merg 220 km până la ai mei, fără oprire dacă se poate. Locul de parcare are doar 4,30 m lungime.”",
+    clue:"Iarna ar vrea să găsească habitaclul cald înainte să iasă din bloc. La birou mașina stă pe o stradă unde i-au atins deja de două ori oglinzile.",
+    criteria:["Propulsie integral electrică","Autonomie realistă iarna","Lungime sub 4,30 m","Starea bateriei documentată","Viteză de încărcare rapidă","Manevrabilitate urbană"],
+    extras:["preclimatizare de la distanță","oglinzi rabatabile electric"]
+  },{
+    name:"Dora Stan", bio:"58 de ani · restauratoare de mobilier", budget:[7000,9200,10500],
+    trip:"11.000 km/an · oraș și sate · 2 persoane",
+    story:"„Am un atelier mic. În weekend caut mobilă la târguri. Când rabatez bancheta trebuie să intre un blat de 1,65 m și să rămână ambele locuri din față. Vreau o mașină pe care să o pot întreține la mecanicul din cartier.”",
+    clue:"Pentru piesele mari împrumută remorca vecinului. La frânare, cutiile cu scule îi alunecă dintr-o parte în alta și lovesc mobila.",
+    criteria:["Lungime de încărcare","Podea plană","Deschidere largă în spate","Costul reparațiilor","Starea caroseriei","Istoric de service"],
+    extras:["cârlig de remorcare omologat","inele de ancorare pentru marfă"]
+  },{
+    name:"Radu Petrescu", bio:"46 de ani · ghid de natură", budget:[36000,45000,49000],
+    trip:"28.000 km/an · drumuri montane · 2 adulți și 2 copii",
+    story:"„Vara plecăm cu o rulotă de 1.500 kg cu frână proprie. Iarna mergem la munte cu toată familia și un câine mare. Pe coborâri lungi vreau control, iar la urcare să nu simt că motorul se chinuie.”",
+    clue:"Îl stresează când nu vede capătul rulotei în oglinzi. În camping caută mereu o sursă de curent pentru a încărca laptopul de lucru.",
+    criteria:["Masă remorcabilă documentată de minimum 1.500 kg cu frână","Cuplu la turații joase","Control la coborâre","Tracțiune iarna","Loc pentru câine și bagaje","Confort pentru familie"],
+    extras:["monitorizare unghi mort cu remorcă","priză de 230 V"]
   }
 ];
 function carBudget(c) {

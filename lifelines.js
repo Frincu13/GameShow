@@ -19,6 +19,10 @@ const audienceProfiles = [
   ]
 ];
 
+audienceProfiles[0].push([76,8,7,9],[64,19,10,7],[59,29,4,8],[73,14,9,4],[33,29,22,16],[57,19,6,18],[77,15,4,4],[92,5,2,1],[88,6,4,2],[63,15,9,13]);
+audienceProfiles[1].push([66,8,15,11],[43,32,14,11],[93,3,3,1],[65,18,11,6],[54,8,36,2],[68,21,6,5],[92,4,2,2],[97,1,1,1],[88,7,3,2],[85,6,7,2]);
+audienceProfiles[2].push([61,12,8,19],[69,10,14,7],[47,20,19,14],[56,20,18,6],[96,2,1,1],[42,40,9,9],[85,4,7,4],[97,1,1,1],[53,39,4,4],[40,32,10,18]);
+
 function audienceVotes(category, removed) {
   const board = triviaBoards[state.trivia.variant - 1];
   const index = board.findIndex(row => row[1] === category.question);

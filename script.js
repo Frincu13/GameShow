@@ -109,7 +109,7 @@ const GAME_FLOW_DEFINITIONS = {
     ],
     payoutStateId: "question-screen",
     roundReturn: "After result, turn switches and flow returns to Topic Select.",
-    gameEnd: "Game ends when all topics are used, then returns to Game Select."
+    gameEnd: "Gazda stabilește numărul de runde și poate prelungi jocul la rezultat."
   },
   "pretul-corect": {
     states: [
@@ -152,7 +152,7 @@ const GAME_FLOW_DEFINITIONS = {
     ],
     payoutStateId: "auto-winner",
     roundReturn: "After payout, flow returns to Topic Select.",
-    gameEnd: "Game ends when all configured items are used, then returns to Game Select."
+    gameEnd: "Gazda stabilește numărul de runde și poate prelungi jocul la rezultat."
   },
   "film-joc-franciza-fun-fact": {
     states: [
@@ -217,7 +217,7 @@ const GAME_FLOW_DEFINITIONS = {
     ],
     payoutStateId: "result-screen",
     roundReturn: "After reveal, Next round moves to next samsar round.",
-    gameEnd: "Game ends automatically after round 6, then returns to Game Select."
+    gameEnd: "Gazda stabilește numărul de runde și poate prelungi jocul la rezultat."
   },
   "guess-right-order": {
     states: [
@@ -246,7 +246,7 @@ const GAME_FLOW_DEFINITIONS = {
     ],
     payoutStateId: "result-screen",
     roundReturn: "After reveal, use Next round for the next order challenge.",
-    gameEnd: "Game ends after 3 rounds, then returns to Game Select."
+    gameEnd: "Gazda stabilește numărul de runde și poate prelungi jocul la rezultat."
   },
   "beer-pong": {
     states: [
@@ -275,7 +275,7 @@ const GAME_FLOW_DEFINITIONS = {
     ],
     payoutStateId: "result-screen",
     roundReturn: "After reveal, Next round starts the next beer pong round.",
-    gameEnd: "Game ends after 3 rounds, then returns to Game Select."
+    gameEnd: "Gazda stabilește numărul de runde și poate prelungi jocul la rezultat."
   },
   "shot-fake": {
     states: [
@@ -304,7 +304,7 @@ const GAME_FLOW_DEFINITIONS = {
     ],
     payoutStateId: "result-screen",
     roundReturn: "After reveal, Next round starts next Shot Fake round.",
-    gameEnd: "Game ends after 6 rounds, then returns to Game Select."
+    gameEnd: "Gazda stabilește numărul de runde și poate prelungi jocul la rezultat."
   },
   "curse-de-cai": {
     states: [
@@ -347,7 +347,7 @@ const GAME_FLOW_DEFINITIONS = {
     ],
     payoutStateId: "payout-screen",
     roundReturn: "After reveal, Next round starts the next race.",
-    gameEnd: "Game ends after 3 races, then returns to Game Select."
+    gameEnd: "Gazda stabilește numărul de runde și poate prelungi jocul la rezultat."
   }
 };
 const DEFAULT_RESULT_SUMMARY = "Niciun rezultat aplicat inca.";
@@ -420,7 +420,7 @@ const SECTION_NOTES_DEFAULTS = {
   filmJocRules:
     "- O singura echipa joaca pe runda (alternare automata Team 1 / Team 2).\n- Echipa activa alege o categorie/card nefolosit(a).\n- Componente: Character/Title x1, Franchise x1, Fun Fact x3.\n- Payout partial pe componente, nu all-or-nothing.\n- Bet-ul echipei active se activeaza la minim 2/3 corecte.",
   samsarRules:
-    "- Joc in 6 runde, fiecare cu persona si cerinte clare.\n- Fiecare echipa trimite un jucator activ.\n- Scor mai mare castiga, scor egal = draw.\n- Payout standard Samsar cu limita de bet a jocului.",
+    "- Fiecare rundă are un client și cerințe proprii.\n- Fiecare echipa trimite un jucator activ.\n- Scor mai mare castiga, scor egal = draw.\n- Payout standard Samsar cu limita de bet a jocului.",
   manualMatchups:
     "Guess the Right Order - team vs team, payout standard, draw permis.\nBeer Pong - team vs team, payout standard, draw permis.\nShot Fake - o echipa ia shot (fara bet), cealalta pune bet pentru discover; discover corect = bonus fix + miză × adversari, altfel shot team ia doar bonus fix.",
   curseBets:
@@ -492,7 +492,10 @@ const DEFAULT_STATE = {
     },
     history: {}
   },
+  roundLimits: {...GAME_ROUND_LIMITS},
+  finishedRounds: {},
   trivia: {
+    archives: {},
     fixedBonus: getStandardFixedBonus("trivia"),
     turnTeamKey: "teamA",
     variant: 1,
@@ -1296,7 +1299,7 @@ function getStandardFixedBonus(gameId) {
 
 function getGameRoundLimit(gameId, session = state) {
   if(gameId === CINEMA_ID) return session.filmGame.limit;
-  return Math.max(1, Math.round(sanitizeNumber(GAME_ROUND_LIMITS[gameId], 1)));
+  return session.roundLimits[gameId] || 1;
 }
 
 function makePlayerId(teamKey) {
@@ -2084,7 +2087,7 @@ function sanitizeSamsarRoundsData(rawRoundsData) {
   }
 
   const sanitized = [];
-  const maxRounds = 6;
+  const maxRounds = DEFAULT_SAMSAR_ROUNDS.length;
 
   for (let i = 0; i < maxRounds; i += 1) {
     const rawRound = rawRoundsData[i];
@@ -2500,6 +2503,7 @@ function sanitizeState(rawState) {
   clean.showUi.completedGameIds = Array.isArray(source.showUi?.completedGameIds)
     ? Array.from(new Set(source.showUi.completedGameIds.filter((gameId) => GAME_ORDER.includes(gameId))))
     : [];
+  readRoundPlans(clean,source);
   clean.showUi.paused = {};
   for (const id of GAME_ORDER) {
     const saved = source.showUi?.paused?.[id];
@@ -2564,9 +2568,21 @@ function sanitizeState(rawState) {
   const trivia = source.trivia || {};
   clean.trivia.completedVariants = [1,2,3].filter(id => Array.isArray(trivia.completedVariants) && trivia.completedVariants.includes(id));
   clean.trivia.variant = [1,2,3].includes(trivia.variant) ? trivia.variant : 1;
-  if (trivia.variant && trivia.categories?.length === TRIVIA_TOPICS_PER_PAGE) {
+  for(const id of clean.trivia.completedVariants){
+    const saved=trivia.archives?.[id] || (id===trivia.variant?trivia.rounds:null);
+    if(!saved)continue;
+    const rounds={};
+    for(let n=1;n<=roundCapacity("trivia");n++){
+      const key=getTriviaRoundKey(n);
+      if(!saved[key]?.resultChecked)break;
+      rounds[key]=sanitizeTriviaRoundState(saved[key]);
+    }
+    if(Object.keys(rounds).length)clean.trivia.archives[id]=rounds;
+  }
+  if (trivia.variant && [TRIVIA_TOPICS_PER_PAGE,roundCapacity("trivia")].includes(trivia.categories?.length)) {
     // Preserve the shuffled answer order across reloads.
-    clean.trivia.categories = sanitizeTriviaCategories(trivia.categories);
+    const extra=makeTriviaBoard(clean.trivia.variant).slice(trivia.categories.length);
+    clean.trivia.categories = sanitizeTriviaCategories([...trivia.categories,...extra]);
   } else if (trivia.categories?.length > TRIVIA_TOPICS_PER_PAGE &&
       (Object.values(trivia.rounds || {}).some(round => round?.resultChecked) ||
        (clean.progress.currentGame === "trivia" && clean.showUi.liveRoundStep !== "topic-select"))) {
@@ -4012,6 +4028,8 @@ function finishCurrentGameAndReturn(options = {}) {
   const persist = options.persist !== false;
   ensureShowUiState();
   const finishedGameId = state.progress.currentGame;
+  state.finishedRounds[finishedGameId]=state.progress.currentRound;
+  if(finishedGameId==="trivia")state.trivia.archives[state.trivia.variant]=state.trivia.rounds;
   if (finishedGameId === "trivia" && state.trivia.variant && !state.trivia.completedVariants.includes(state.trivia.variant)) {
     state.trivia.completedVariants.push(state.trivia.variant);
   }
@@ -4143,9 +4161,7 @@ function renderShowStageControls(gameId = state.progress.currentGame, liveStep =
     : activeGameTeam
     ? `La rând · ${state.teams[activeGameTeam].name}`
     : `${state.teams.teamA.name} vs ${state.teams.teamB.name}`;
-  const compactStatus = gameId === "trivia" || gameId === CINEMA_ID
-    ? `${covers[gameId].title} · ${state.progress.currentRound} / ${getGameRoundLimit(gameId)}`
-    : `${covers[gameId].title} · Runda ${state.progress.currentRound}`;
+  const compactStatus = `${covers[gameId].title} · ${state.progress.currentRound} / ${getGameRoundLimit(gameId)}`;
 
   return `
     <div class="show-control-strip">
@@ -4990,8 +5006,11 @@ function renderFlowActionButtons(buttons) {
   if (!Array.isArray(buttons) || buttons.length === 0) {
     return "";
   }
+  const id=state.progress.currentGame;
+  const settled=buttons.some(b=>["next-round","finish-game-return","pretul-next-topic","trivia-next-topic"].includes(b.action));
   return `
     <div class="show-action-footer show-flow-actions">
+      ${settled && id!==CINEMA_ID?roundPlan(id,true):""}
       ${buttons
         .map((button) => {
           const tone = button.tone || "secondary-btn";
@@ -5311,7 +5330,7 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
       diffA < diffB ? state.teams.teamA.name : diffB < diffA ? state.teams.teamB.name : "Egalitate";
     const chooserTeam = state.teams[roundState.chooserTeamKey];
     if (liveStep === "topic-select") {
-      const cards = state.pretul.items
+      const cards = state.pretul.items.slice(usedItemIds.size>=12?12:0,usedItemIds.size>=12?undefined:12)
         .map((entry) => {
           const isUsed = usedItemIds.has(entry.id);
           const isSelected = entry.id === roundState.selectedItemId;
@@ -5330,7 +5349,7 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
       const hasAvailable = state.pretul.items.some((entry) => !usedItemIds.has(entry.id));
       return `
         <section class="show-stage-stack">
-          <p class="kicker">Categoria ${state.progress.currentRound} din 12</p>
+          <p class="kicker">Categoria ${state.progress.currentRound} din ${getGameRoundLimit(PRICE_GAME)}</p>
           <p class="show-round-title">${escapeHtml(chooserTeam.name)} · Alegeți categoria</p>
           <div class="show-stage-topic-grid">${cards}</div>
           ${hasAvailable ? "" : '<p class="show-round-copy">Toate categoriile au fost jucate. Încheie jocul pentru a reveni la meniu.</p>'}
@@ -6235,10 +6254,10 @@ function buildShowScreenContent(screenId) {
     )} ${formatMoney(state.teams.teamB.money)}`;
     let completionHint = "Finalizeaza jocul curent si revino la Game Select pentru urmatorul mini-game.";
     if (gameId === "cel-mai-bun-samsar") {
-      const totalRounds = Math.max(1, state.samsarGame?.roundsData?.length || 6);
+      const totalRounds = getGameRoundLimit(gameId);
       completionHint =
         state.progress.currentRound >= totalRounds
-          ? "Samsar a ajuns la finalul celor 6 runde. Poti merge direct la Game Select."
+          ? "Ai terminat rundele planificate. Poți reveni la jocuri."
           : `Samsar are ${totalRounds} runde totale. Inca esti la runda ${state.progress.currentRound}.`;
     }
     return `
@@ -6823,8 +6842,9 @@ function handleShowOverlayAction(action, trigger) {
       saveState("Lineup confirmation blocked: no assigned tokens.");
       return;
     }
-    if(gameId===CINEMA_ID && state.showUi.completedGameIds.includes(gameId)){
+    if(gameId!=="trivia" && state.showUi.completedGameIds.includes(gameId)){
       state.showUi.completedGameIds=state.showUi.completedGameIds.filter(id=>id!==gameId);
+      delete state.finishedRounds[gameId];
     }
     setGameLineupReady(gameId, true);
     setLastResultSummary(`Lineup confirmed for ${getGameLabel(gameId)}. Live round ready.`);
@@ -7338,15 +7358,11 @@ function handleShowOverlayClick(event) {
     const gameId = selectGameButton.getAttribute("data-show-select-game");
     if (GAME_ORDER.includes(gameId)) {
       ensureShowUiState();
-      const resumeCinema=gameId===CINEMA_ID && state.showUi.completedGameIds.includes(gameId)
-        && getFilmUsedItemIdSet().size<state.filmGame.items.length;
-      if(gameId!=="trivia" && !resumeCinema && state.showUi.completedGameIds.includes(gameId)) return studioNotice("Joc încheiat. Rezultatele sunt în clasament.");
+      const done=gameId===CINEMA_ID?getFilmUsedItemIdSet().size:state.finishedRounds[gameId];
+      const resume=gameId!=="trivia" && state.showUi.completedGameIds.includes(gameId);
+      if(resume && done>=roundCapacity(gameId))return studioNotice("Toate rundele au fost jucate.");
       selectStudioGame(gameId);
-      if(resumeCinema){
-        const done=getFilmUsedItemIdSet().size;
-        state.filmGame.limit=Math.min(done+2,state.filmGame.items.length);
-        switchRoundContext(gameId,done+1);
-      }
+      if(resume)resumeRounds(gameId,done);
       state.showUi.gameNightStarted = true;
       setShowScreen("game-intro", { persist: false });
       saveState(`Game selected from overlay: ${getGameLabel(gameId)}.`);
@@ -7737,7 +7753,7 @@ function renderSettingsRulesSnapshot() {
   elements.settingsFilmRuleLine.textContent =
     "Film/Joc/Franciza/Fun Fact: one-team-per-round with automatic team turn switch, category pick each round, component weights 1/1/3, and active-team bet applies at minimum 2/3 correct.";
   elements.settingsSamsarRuleLine.textContent =
-    "Cel mai bun samsar: 6 rounds cu persona/cerinte editabile, no link fields, one duelist per team, higher score wins, equal score draw, payout standard + fixed bonus.";
+    "Cel mai bun samsar: un reprezentant pe echipă, un client pe rundă. Câștigă media mai mare. La egalitate, mizele se restituie.";
   elements.settingsShotFakeRuleLine.textContent =
     "Shot Fake: one shot team (no bet) vs one detector team (bet), discover success pays fixed bonus + detector bet x active opponents, no-discover gives only fixed bonus to shot team; side bets/manual adjust supported.";
   elements.settingsCurseRuleLine.textContent =
@@ -8858,7 +8874,7 @@ function renderSamsarControls() {
     roundState.activePlayerTeamBId = "";
   }
 
-  elements.samsarRoundBadge.textContent = `Round ${roundNumber} / 6`;
+  elements.samsarRoundBadge.textContent = `Runda ${roundNumber} / ${getGameRoundLimit("cel-mai-bun-samsar")}`;
   elements.samsarPersonaTitle.textContent = roundTemplate.personaTitle;
   elements.samsarPersonaRequirements.textContent = roundTemplate.personaRequirements;
 

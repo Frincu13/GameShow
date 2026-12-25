@@ -610,6 +610,41 @@ const triviaBoards = [
   [4,8,15,18,20,23,26,29,35,38,41,43,46,49,51,54,57,60,65,70].map(i=>questions[i]),
 ];
 
+// A second page opens after the original 5 × 4 board is exhausted.
+const extraQuestions = [
+  ["Ultimul pătrat","Un pion alb ajunge pe ultima linie. În care dintre aceste piese NU se poate transforma?","Rege","Turn","Cal","Nebun"],
+  ["Sub oraș","În ce salină românească găsești lacul subteran din Mina Terezia?","Turda","Praid","Slănic Prahova","Târgu Ocna"],
+  ["La mixer","Ce băutură cu ghimbir completează vodca și sucul de lime într-un Moscow Mule clasic?","Ginger beer","Apă tonică","Cola","Cidru"],
+  ["Pe șantier","Pe un plan la scara 1 la 50, o cameră are 8 cm lungime. Cât măsoară în realitate?","4 m","40 m","1,6 m","6,25 m"],
+  ["După degustare","Cine a dat verdictul la jocul de amuletă din episodul 2 al sezonului 12 din Chefi la cuțite?","Dani Oțil","Răzvan Simion","Florin Ristei","Liviu Vârciu"],
+  ["Seară în oraș","Ce nuanță percepi de obicei ca fiind mai caldă la un bec alb?","2.700 K","4.000 K","5.000 K","6.500 K"],
+  ["Până la fluier","Care e numărul maxim de jucători ai unei echipe pe teren în handbalul de sală, cu tot cu portar?","7","6","8","9"],
+  ["Scaune muzicale","Se joacă 4 runde și după fiecare iese exact un copil. La final rămân 3. Câți copii au început jocul?","7","6","8","12"],
+  ["Sala plină","În ce oraș se află Sala Unirii în care delegații au votat unirea Transilvaniei cu România în 1918?","Alba Iulia","Cluj-Napoca","Sibiu","Blaj"],
+  ["La tastatură","Într-o foaie de calcul, ce celulă urmează imediat la dreapta lui Z7?","AA7","Z8","A8","AZ7"],
+  ["Vara americană","Pe cine a eliminat naționala României cu 3–2 în optimile Mondialului de fotbal din 1994?","Argentina","Brazilia","Suedia","Columbia"],
+  ["Din trei ingrediente","Ce cocktail clasic combini din rom alb, suc de lime și zahăr, fără mentă?","Daiquiri","Mojito","Margarita","Caipirinha"],
+  ["Duminică la muzeu","În ce oraș din România se află Biserica Neagră, afectată de marele incendiu din 1689?","Brașov","Sibiu","Sighișoara","Bistrița"],
+  ["Drum lung","Cât măsoară exact un maraton oficial?","42,195 km","42,095 km","42,500 km","41,195 km"],
+  ["Becul potrivit","Ce unitate cauți pe cutia unui bec pentru a compara fluxul luminos?","Lumen","Kelvin","Watt","Volt"],
+  ["Un singur drum","Într-un bloc cu parter și 8 etaje, fiecare nivel e la 3 m de următorul. Cât urcă liftul de la etajul 2 la 8?","18 m","21 m","24 m","15 m"],
+  ["Ordine în meniu","Ce termen italian îți indică paste care opun încă puțină rezistență când le muști?","Al dente","Al forno","Al fresco","Al taglio"],
+  ["Mesaj scurt","Într-o adresă de e-mail, ce semn separă numele căsuței de domeniu?","@","#","&","%"],
+  ["Trei generații","Sora tatălui tău are o fiică. Ce îți este fiica ei?","Verișoară primară","Nepoată","Mătușă","Soră vitregă"],
+  ["Pe graniță","Ce râu formează cea mai mare parte a frontierei dintre România și Republica Moldova?","Prut","Siret","Nistru","Olt"],
+  ["Ritm de vacanță","Ce artistă din România cântă alături de R3HAB și Sash! în piesa Rock My Body?","INNA","Delia","Irina Rimes","Antonia"],
+  ["Covor pe comandă","Un covor de 2 pe 3 metri lasă liberă ce parte dintr-o cameră de 3 pe 4 metri?","Jumătate","Un sfert","O treime","Două treimi"],
+  ["Fără ecou","Cum se numește semnul care prelungește o notă cu jumătate din durata ei, când este scris imediat în dreapta ei?","Punct de prelungire","Diez","Bemol","Becar"],
+  ["Cât încape?","Ce volum are un acvariu dreptunghiular de 60 × 30 × 40 cm la interior, umplut până la margine?","72 litri","7,2 litri","720 litri","36 litri"],
+  ["Mâini ocupate","Un copil înșiră mărgele pe un șnur. Ce abilitate motorie exersează mai ales?","Motricitatea fină","Echilibrul pe un picior","Rezistența la efort","Viteza de alergare"],
+  ["Cercul mic","Privești un ceas cu limbi la 3 și jumătate. Care e unghiul mai mic dintre cele două limbi?","75°","90°","60°","105°"],
+  ["În oglindă","Ce literă mare de tipar are o axă verticală de simetrie într-un font geometric simplu?","A","F","R","L"],
+  ["Ieșire la mare","În ce mare se varsă Dunărea după ce traversează delta?","Marea Neagră","Marea Adriatică","Marea Caspică","Marea Egee"],
+  ["Cu două zerouri","Un produs costă 100 de lei. Cât plătești după două reduceri succesive de câte 10% aplicate prețului curent?","81 lei","80 lei","82 lei","90 lei"],
+  ["Gheață spartă","Un cub mare de gheață e tăiat în 8 cuburi egale, cu latura la jumătate. Cum se schimbă suprafața totală expusă când le separi?","Se dublează","Rămâne la fel","Se înjumătățește","Crește de 8 ori"],
+];
+triviaBoards.forEach((board,i)=>board.push(...extraQuestions.slice(i*10,i*10+10)));
+
 function makeTriviaBoard(variant) {
   return triviaBoards[variant-1].map(([title,question,answer,...wrong],index)=>{
     const options=[answer,...wrong];
@@ -783,6 +818,20 @@ const DEFAULT_PRETUL_ITEMS = [
   }
 ];
 
+const reserveProducts=[
+  {"id":"12","category":"Cafea","productTitle":"De’Longhi Magnifica Evo","imageHint":"ECAM293.52.B","actualPriceLei":2099.9,"quickSpecs":["ECAM293.52.B","1,8 l · 15 bar"],"productUrl":"https://altex.ro/espressor-automat-delonghi-magnifica-evo-ecam-293-52-b-1-8l-1450w-15-bar-negru-argintiu/cpd/EXSECAM29352B/","imageUrl":"assets/reserve0.jpg"},
+  {"id":"13","category":"Periferice","productTitle":"Logitech G502 HERO","imageHint":"Mouse cu fir","actualPriceLei":199.9,"quickSpecs":["Mouse cu fir","Negru · USB"],"productUrl":"https://altex.ro/mouse-gaming-logitech-g502-hero-high-performance-24-000-dpi-negru/cpd/MOU910005470/","imageUrl":"assets/reserve1.jpg"},
+  {"id":"14","category":"Îngrijire","productTitle":"Philips Seria 3000","imageHint":"BHD321/00","actualPriceLei":139.9,"quickSpecs":["BHD321/00","1.600 W · 2 viteze"],"productUrl":"https://altex.ro/uscator-de-par-philips-seria-3000-bhd321-00-1600w-2-viteze-2-trepte-temperatura-portocaliu/cpd/USCBHD321/","imageUrl":"assets/reserve2.jpg"},
+  {"id":"15","category":"Fitness","productTitle":"Techfit XB200","imageHint":"Bicicletă de fitness","actualPriceLei":599,"quickSpecs":["Bicicletă de fitness","8 trepte · volantă de 2,6 kg"],"productUrl":"https://altex.ro/bicicleta-fitness-techfit-xb200-8-trepte-volanta-2-6kg-greutate-suportata-120kg-negru/cpd/BICXB200/","imageUrl":"assets/reserve3.jpg"},
+  {"id":"16","category":"Mobilier","productTitle":"TOBIAS","imageHint":"Scaun transparent","actualPriceLei":399,"quickSpecs":["Scaun transparent","Cadru cromat"],"productUrl":"https://www.ikea.com/ro/ro/p/tobias-scaun-trnsp-cromat-80349671/","imageUrl":"assets/item0.jpg"},
+  {"id":"17","category":"Plante","productTitle":"OLIVBLAD","imageHint":"Suport de plante","actualPriceLei":79.9,"quickSpecs":["Suport de plante","Negru · 58 cm"],"productUrl":"https://www.ikea.com/ro/ro/p/olivblad-suport-plante-interior-exterior-negru-50486650/","imageUrl":"assets/item5.jpg"},
+  {"id":"18","category":"Dressing","productTitle":"BRIMNES","imageHint":"Dulap alb cu două uși","actualPriceLei":499,"quickSpecs":["Dulap alb cu două uși","78 × 190 cm"],"productUrl":"https://www.ikea.com/ro/ro/p/brimnes-dulap-2-usi-alb-40400478/","imageUrl":"assets/item7.jpg"},
+  {"id":"19","category":"Textile","productTitle":"STOENSE","imageHint":"Covor cu fir scurt","actualPriceLei":699,"quickSpecs":["Covor cu fir scurt","200 × 300 cm"],"productUrl":"https://www.ikea.com/ro/ro/p/stoense-covor-fir-scurt-alb-murdar-20426808/","imageUrl":"assets/item8.jpg"},
+  {"id":"20","category":"Oglinzi","productTitle":"LINDBYN","imageHint":"Ramă neagră","actualPriceLei":299,"quickSpecs":["Ramă neagră","60 × 120 cm"],"productUrl":"https://www.ikea.com/ro/ro/p/lindbyn-oglinda-negru-30458610/","imageUrl":"assets/item9.jpg"},
+  {"id":"21","category":"Vase de gătit","productTitle":"KLIPPFISK","imageHint":"Tigaie antiaderentă","actualPriceLei":149.9,"quickSpecs":["Tigaie antiaderentă","Diametru 28 cm"],"productUrl":"https://www.ikea.com/ro/ro/p/klippfisk-tigaie-strat-antiaderent-lemn-gri-inchis-albastru-80602511/","imageUrl":"assets/item11.jpg"},
+];
+DEFAULT_PRETUL_ITEMS.push(...reserveProducts);
+
 function shopName(item) {
   if (!/^https:\/\/[^/]+\//.test(item?.productUrl)) return "Magazin";
   let host;
@@ -805,7 +854,16 @@ const DEFAULT_SAMSAR_ROUNDS = customers.map((c,i)=>({
 const cupRounds = [
   "Mâna cealaltă · Prima aruncare a fiecărui jucător se face cu mâna pe care o folosește mai rar.",
   "La comandă · Numește paharul înainte să arunci. Dacă mingea cade în altul, paharul rămâne pe masă.",
-  "Finala în perechi · Alternați aruncătorul după fiecare încercare. Fiecare echipă poate rearanja o singură dată paharele.",
+  "În perechi · Alternați aruncătorul după fiecare încercare. Fiecare echipă poate rearanja o singură dată paharele.",
+  "O singură săritură · Mingea trebuie să atingă masa o dată înainte să intre în pahar.",
+  "Linia întâi · Paharele se elimină începând cu rândul cel mai apropiat de aruncător. Celelalte rămân pe loc dacă sunt nimerite.",
+  "A doua șansă · Fiecare echipă poate repeta o singură aruncare ratată, imediat după ratare.",
+  "Pe diagonală · Marcați două poziții la capătul mesei. Prima aruncare se face din stânga, a doua din dreapta și tot așa.",
+  "Căpitanul · Un coleg indică ținta înainte de fiecare aruncare. Dacă o nimerești, mai arunci o dată. Maximum o aruncare bonus pe tură.",
+  "Ultimul bastion · Fiecare echipă alege un pahar pe care adversarii îl pot elimina doar la final.",
+  "Triunghi nou · Când mai ai trei pahare pe masă, adversarii aleg cum să ți le așeze, lipite, în linie sau în triunghi.",
+  "Fără panou · Se punctează numai aruncările directe. Dacă mingea atinge masa înainte să intre, paharul rămâne.",
+  "Ștafeta · După ce nimerești un pahar, următoarea ta aruncare îi revine unui coechipier ales de adversari. Dacă joci singur, schimbi mâna.",
 ];
 const bluffRounds = [
   "Degustare de lux · Descrie apa ca la un concurs culinar.",
@@ -814,6 +872,18 @@ const bluffRounds = [
   "Reclamă TV · Convinge publicul că ai descoperit băutura anului.",
   "Film mut · Folosește doar expresia feței și gesturi.",
   "Conferință de presă · Adversarii pot pune două întrebări înainte de vot.",
+  "Telejurnal · Anunță ce tocmai ai gustat ca pe o știre de ultimă oră. Ai zece secunde.",
+  "Recenzie de o stea · Spune un singur motiv pentru care ai cere banii înapoi.",
+  "În reluare · După ce toți au pus paharele jos, repetați reacția la jumătate de viteză.",
+  "Metoda actorului · Adversarii aleg aceeași emoție pentru toți. Reacționați pe rând, fără cuvinte.",
+  "Prognoza · Descrie senzația folosind doar cuvinte dintr-un buletin meteo.",
+  "Un cuvânt · Spune un singur adjectiv. N-ai voie să repeți ce a spus altcineva.",
+  "Traducere simultană · Mimează reacția unui coleg ales de adversari după ce toți au gustat.",
+  "Juriul · Acordă o notă de la 1 la 10 și justific-o în exact trei cuvinte.",
+  "Fără cuvinte · Arată printr-un singur gest cui i-ai recomanda băutura. Ceilalți nu comentează până la vot.",
+  "Telefonul · Prefă-te că îi povestești unui prieten ce ai gustat. Nu poți folosi cuvintele apă, pahar sau gust.",
+  "Replica la indigo · Spune «Exact ce îmi trebuia» cât mai convingător. Adversarii pot cere o singură reluare.",
+  "Poveste în lanț · Primul începe o poveste despre băutură. Fiecare coleg adaugă câte o propoziție înainte de vot.",
 ];
 
 

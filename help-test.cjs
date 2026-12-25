@@ -51,6 +51,6 @@ const assert=require("node:assert/strict");
       await next();
     }
     assert.deepEqual(errors,[]);
-    console.log("OK lifelines, per-team usage, reload, 60 polls",wrong);
+    console.log("OK lifelines, per-team usage, reload, 90 polls",wrong);
   } finally {await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

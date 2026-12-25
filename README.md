@@ -7,11 +7,17 @@
 3. Intră în Echipe, personalizează numele și jucătorii, apoi apasă „Salvează și continuă”. Fiecare echipă pornește cu 1.000 $ virtuali.
 4. Alege un joc sau folosește „Joc aleatoriu”. Citește regulile, verifică selecția și pornește runda. Sunetul se activează din bara de sus.
 
+## Câte runde jucăm?
+
+Toate cele opt jocuri au un selector înainte de start. După o rundă, alege câte mai vrei sau „Încheiem aici”. La sticle, fă asta înainte să confirmi manșa. Dacă ai revenit la meniu, selectează din nou jocul pentru a continua cu rundele nefolosite. La Milionar alege și varianta de continuat.
+
+[Fișa gazdei cu întrebările, sursele, produsele, scenariile și provocările de rezervă](rezerve.md)
+
 ## Vrei să fii milionar?
 
 Fiecare echipă are trei ajutoare pe tablă. 50/50 elimină două variante greșite. Publicul este simulat și poate greși. Dacă votează după 50/50, procentele se împart între cele două opțiuni rămase. Dacă a votat înainte, se păstrează sondajul inițial. La apel, gazda pornește cele 30 de secunde când răspunde prietenul. Echipa poate confirma răspunsul și după expirarea timpului de apel.
 
-Alege una dintre cele trei variante înainte de prima întrebare. Echipele aleg pe rând de pe aceeași tablă. Fiecare răspunde la 10 întrebări. După încheiere poți reveni la joc pentru o altă variantă, cu bugetele păstrate. Testul pentru cele trei table se rulează cu node trivia-test.cjs.
+Alege una dintre cele trei variante înainte de prima întrebare. Echipele aleg pe rând de pe aceeași tablă. În configurația inițială fiecare răspunde la 10 întrebări. După primele 20, fiecare variantă are încă 10 întrebări proprii. După încheiere poți reveni la joc pentru o altă variantă, cu bugetele păstrate. Testul pentru cele trei table se rulează cu node trivia-test.cjs.
 
 ## În timpul jocului
 
@@ -21,11 +27,11 @@ Selectează cel puțin un jucător activ pentru fiecare echipă. La Shot Fake, m
 
 La cursele de cai poți continua după o reîncărcare de la ultima extragere salvată. Resetarea cursei șterge pariurile din acea cursă și redeschide ecranul de pariuri.
 
-La Ordinea corectă, arbitrul ascunde modelul cu cele cinci culori. Echipele schimbă pe rând două sticle și arbitrul introduce numărul de poziții corecte după fiecare schimb. Cu cinci culori distincte, patru potriviri implică automat cinci. O tură include o mutare pentru fiecare echipă. Dacă ambele obțin 5/5 în aceeași tură, primesc câte un punct și își păstrează mizele. Verifică rezultatul înainte să îl confirmi. Sunt trei manșe.
+La Ordinea corectă, arbitrul ascunde modelul cu cele cinci culori. Echipele schimbă pe rând două sticle și arbitrul introduce numărul de poziții corecte după fiecare schimb. Cu cinci culori distincte, patru potriviri implică automat cinci. O tură include o mutare pentru fiecare echipă. Dacă ambele obțin 5/5 în aceeași tură, primesc câte un punct și își păstrează mizele. Verifică rezultatul înainte să îl confirmi. Implicit sunt trei manșe.
 
 Butonul „Jocuri” permite schimbarea probei. Revino la o probă începută pentru a o continua. Lasă o cursă pornită să se încheie înainte de a schimba jocul. După ultima rundă a unei probe, apasă „Încheie jocul” dacă apare. Premiile finale se deschid după toate cele opt probe.
 
-La „Prețul corect”, echipele aleg alternativ câte o categorie în cele 12 runde. Înainte de afișarea produsului, adversarii desemnează un singur jucător. Acesta estimează primul, apoi echipa care a ales se sfătuiește și răspunde. Câștigă estimarea cea mai apropiată, inclusiv peste preț. La distanțe egale se restituie mizele. Introdu sumele fără separator de mii, în lei sau, pentru mașină, în euro la prețul de listă.
+La „Prețul corect”, echipele aleg alternativ câte o categorie în cele 12 runde inițiale și în cele 10 de rezervă. Înainte de afișarea produsului, adversarii desemnează un singur jucător. Acesta estimează primul, apoi echipa care a ales se sfătuiește și răspunde. Câștigă estimarea cea mai apropiată, inclusiv peste preț. La distanțe egale se restituie mizele. Introdu sumele fără separator de mii, în lei sau, pentru mașină, în euro la prețul de listă.
 
 Fotografiile Altex, Dedeman, IKEA și Dacia sunt disponibile offline. Linkurile din rezultat și din catalogul produse.html necesită internet. Catalogul conține răspunsurile. Prețurile sunt fixe în joc și se pot schimba în magazin.
 

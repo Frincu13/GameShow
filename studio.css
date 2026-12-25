@@ -1554,6 +1554,11 @@ details[open] > summary {
   .show-stage .show-stage-race-bet-row label {overflow-wrap:normal;word-break:normal}
 }
 
+.round-plan{display:flex;justify-content:center;align-items:center;gap:14px;color:#f5f6ff;font-size:16px;font-weight:650;margin:6px auto}
+.round-plan small{display:block;color:#bbc4e0;font-size:13px;font-weight:500}
+.round-plan .text-input{width:auto;min-height:42px;padding:8px 12px;font:inherit;cursor:pointer}
+.show-action-footer .round-plan{margin:0 auto 0 0;text-align:left}
+@media(max-width:700px){.show-action-footer .round-plan{width:100%;margin:auto;justify-content:space-between}.round-plan{gap:6px;font-size:14px}.round-plan small{font-size:12px}.round-plan .text-input{min-width:0;padding:7px}}
 .cinema-plan,.cinema-tabs,.cinema-plan label {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px}
 .cinema-plan,.cinema-tabs {padding:10px 0;color:#e3e7ff;font-size:16px;font-weight:650}
 .cinema-plan .text-input {width:auto;min-height:44px;font:inherit;cursor:pointer}
