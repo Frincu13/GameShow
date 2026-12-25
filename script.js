@@ -2112,6 +2112,11 @@ function sanitizeSamsarRoundsData(rawRoundsData) {
 
 function sanitizeSamsarRoundState(rawRoundState) {
   const safeState = {
+    buyA: sanitizeString(rawRoundState?.buyA, "").slice(0, 16),
+    sellA: sanitizeString(rawRoundState?.sellA, "").slice(0, 16),
+    buyB: sanitizeString(rawRoundState?.buyB, "").slice(0, 16),
+    sellB: sanitizeString(rawRoundState?.sellB, "").slice(0, 16),
+    profitBonus: Number.isSafeInteger(rawRoundState?.profitBonus) ? rawRoundState.profitBonus : null,
     scoreEnteredA: rawRoundState?.scoreEnteredA ?? (Number(rawRoundState?.scoreTeamA) > 0),
     scoreEnteredB: rawRoundState?.scoreEnteredB ?? (Number(rawRoundState?.scoreTeamB) > 0),
     urlA: sanitizeString(rawRoundState?.urlA,""),
@@ -5622,20 +5627,24 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
         <textarea hidden data-case-text aria-label="Caz pentru ChatGPT" rows="6"></textarea>
         <details><summary>Profil, criterii și anunțuri</summary>${carBrief(client)}${carCriteria(client)}${carLinks(roundState)}</details>`}
         <p class="show-round-copy">Media celor 9 note · Preț + 6 criterii + 2 surprize</p>
+        ${roundState.payoutApplied ? "" : '<p class="show-round-copy">Introdu prețurile fără separator de mii. Echipa cu media mai mare primește 1 $ în joc pentru fiecare 10 € de profit, plus câștigul din pariu.</p>'}
         <div class="show-vs-input-grid">
           <article class="show-stage-mini-card">
             <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} · Media din 10</p>
             <input class="text-input show-stage-score-input" type="text" inputmode="decimal" ${roundState.payoutApplied?"disabled":""} value="${roundState.payoutApplied || roundState.scoreEnteredA ? roundState.scoreTeamA : ""}" data-show-samsar-score-teama>
+            ${samsarPriceFields(roundState, "A")}
           </article>
           <article class="show-stage-mini-card">
             <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} · Media din 10</p>
             <input class="text-input show-stage-score-input" type="text" inputmode="decimal" ${roundState.payoutApplied?"disabled":""} value="${roundState.payoutApplied || roundState.scoreEnteredB ? roundState.scoreTeamB : ""}" data-show-samsar-score-teamb>
+            ${samsarPriceFields(roundState, "B")}
           </article>
         </div>
         ${roundState.payoutApplied ? `<p class="show-stage-result-headline">${escapeHtml(winnerLabel)}</p>
         <p class="show-round-copy">${escapeHtml(state.teams.teamA.name)} ${roundState.scoreTeamA} - ${roundState.scoreTeamB} ${escapeHtml(
           state.teams.teamB.name
         )}</p>
+        ${samsarPayoutDetails(roundState, roundState.scoreTeamA === roundState.scoreTeamB ? null : roundState.scoreTeamA > roundState.scoreTeamB ? "teamA" : "teamB")}
         ` : ""}
         <p class="show-round-copy">Mize · ${escapeHtml(state.teams.teamA.name)} ${formatMoney(roundState.betTeamA)} | ${escapeHtml(
           state.teams.teamB.name
@@ -9050,6 +9059,12 @@ function applySamsarRoundResult() {
   const roundNumber = getSamsarRoundNumber();
   const roundState = getOrCreateSamsarRoundState(roundNumber);
   if (roundState.payoutApplied) return false;
+  const profitA = samsarProfit(roundState, "A");
+  const profitB = samsarProfit(roundState, "B");
+  if (profitA === null || profitB === null) {
+    studioNotice("Introdu prețul de cumpărare și de vânzare pentru ambele echipe.");
+    return false;
+  }
   roundState.scoreTeamA = carScore(sanitizeNumber(elements.samsarScoreTeamAInput.value, roundState.scoreTeamA));
   roundState.scoreTeamB = carScore(sanitizeNumber(elements.samsarScoreTeamBInput.value, roundState.scoreTeamB));
 
@@ -9075,33 +9090,34 @@ function applySamsarRoundResult() {
     return false;
   }
 
-  const fixedBonus = getStandardFixedBonus("cel-mai-bun-samsar");
-
   let resultText = "";
   let winnerTeam = "draw";
   let deltaA = 0;
   let deltaB = 0;
   pushResultUndoSnapshot("Cel mai bun samsar round result");
+  roundState.profitBonus = 0;
 
   if (roundState.scoreTeamA > roundState.scoreTeamB) {
-    state.teams.teamA.money += fixedBonus + stakeA;
+    roundState.profitBonus = Math.max(0, Math.round(profitA / 10));
+    state.teams.teamA.money += roundState.profitBonus + stakeA;
     state.teams.teamB.money = Math.max(0, state.teams.teamB.money - stakeB);
     winnerTeam = "teamA";
-    deltaA = fixedBonus + stakeA;
+    deltaA = roundState.profitBonus + stakeA;
     deltaB = -stakeB;
     resultText =
       `${state.teams.teamA.name} wins Samsar round ${roundNumber} (${roundState.scoreTeamA} - ${roundState.scoreTeamB}). ` +
-      `${state.teams.teamA.name} +${formatMoney(fixedBonus)} bonus +${formatMoney(stakeA)} bet, ` +
+      `${state.teams.teamA.name} +${formatMoney(roundState.profitBonus)} profit +${formatMoney(stakeA)} pariu, ` +
       `${state.teams.teamB.name} -${formatMoney(stakeB)}.`;
   } else if (roundState.scoreTeamB > roundState.scoreTeamA) {
-    state.teams.teamB.money += fixedBonus + stakeB;
+    roundState.profitBonus = Math.max(0, Math.round(profitB / 10));
+    state.teams.teamB.money += roundState.profitBonus + stakeB;
     state.teams.teamA.money = Math.max(0, state.teams.teamA.money - stakeA);
     winnerTeam = "teamB";
     deltaA = -stakeA;
-    deltaB = fixedBonus + stakeB;
+    deltaB = roundState.profitBonus + stakeB;
     resultText =
       `${state.teams.teamB.name} wins Samsar round ${roundNumber} (${roundState.scoreTeamB} - ${roundState.scoreTeamA}). ` +
-      `${state.teams.teamB.name} +${formatMoney(fixedBonus)} bonus +${formatMoney(stakeB)} bet, ` +
+      `${state.teams.teamB.name} +${formatMoney(roundState.profitBonus)} profit +${formatMoney(stakeB)} pariu, ` +
       `${state.teams.teamA.name} -${formatMoney(stakeA)}.`;
   } else {
     resultText =

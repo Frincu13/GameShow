@@ -33,8 +33,27 @@ const assert=require("node:assert/strict");
       assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       await p.fill("[data-show-samsar-score-teama]","8,15");
       await p.fill("[data-show-samsar-score-teamb]",i%2?"8.15":"8.16");
+      const before = await p.evaluate(() => [state.teams.teamA.money, state.teams.teamB.money]);
+      if (i===0) {
+        await next();
+        assert.equal(await p.locator(".show-stage-result-headline").count(),0);
+      }
+      for (const [field, value] of Object.entries({buyA:"10 000",sellA:"12 000",buyB:"20000",sellB:i===2?"19000":"25000"})) {
+        await p.fill(`[data-samsar-price="${field}"]`, value);
+      }
+      if (i===0) await p.reload();
       await next();
       assert.equal(await p.innerText(".car-judge .show-stage-result-headline"),i%2?"Egalitate":"Vulturii");
+      const result = await p.evaluate(() => ({
+        round: getOrCreateSamsarRoundState(),
+        balances: [state.teams.teamA.money, state.teams.teamB.money],
+      }));
+      const bonus = i%2 || i===2 ? 0 : 500;
+      assert.equal(result.round.profitBonus, bonus);
+      assert.deepEqual(result.balances, i%2 ? before : [
+        before[0] - result.round.betTeamA,
+        before[1] + bonus + result.round.betTeamB,
+      ]);
       await next();
     }
     assert.deepEqual(errors,[]);

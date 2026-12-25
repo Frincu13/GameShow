@@ -150,6 +150,38 @@ function carLinks(round) {
   return `<div class="car-links">${["A","B"].map(k=>`<label>${escapeHtml(state.teams["team"+k].name)} · Anunț ${k} (opțional)
     <input type="url" class="text-input" placeholder="https://…" data-listing="${k}" value="${escapeHtml(round["url"+k])}"></label>`).join("")}</div>`;
 }
+function samsarPrice(raw) {
+  const text = String(raw ?? "").trim().replace(/\s/g, "").replace(",", ".");
+  if (!/^\d{1,7}(\.\d{1,2})?$/.test(text)) return null;
+  const amount = Number(text);
+  return amount > 0 ? amount : null;
+}
+
+function samsarProfit(round, team) {
+  const buy = samsarPrice(round["buy" + team]);
+  const sell = samsarPrice(round["sell" + team]);
+  if (buy === null || sell === null) return null;
+  return Math.round((sell - buy) * 100) / 100;
+}
+
+function samsarPriceFields(round, team) {
+  if (round.payoutApplied) return "";
+  return `<div class="car-links">${[["buy","Cumpărare (€)"],["sell","Vânzare (€)"]].map(([key,label]) => {
+    const field = key + team;
+    return `<label>${label}<input class="text-input" inputmode="decimal" maxlength="16" data-samsar-price="${field}" value="${escapeHtml(round[field])}"></label>`;
+  }).join("")}</div>`;
+}
+
+function samsarPayoutDetails(round, winner) {
+  if (round.profitBonus === null) return "";
+  if (!winner) return '<p class="show-round-copy">Egalitate. Mizele rămân în bugetele echipelor.</p>';
+  const team = winner === "teamA" ? "A" : "B";
+  const profit = samsarProfit(round, team);
+  const euro = value => value.toLocaleString("ro-RO", { maximumFractionDigits: 2 }) + " €";
+  const stake = round["betTeam" + team];
+  return `<p class="show-round-copy">${euro(samsarPrice(round["sell" + team]))} − ${euro(samsarPrice(round["buy" + team]))} = ${euro(profit)} profit</p>
+    <p class="show-round-copy">Profit în joc +${formatMoney(round.profitBonus)} · Pariu +${formatMoney(stake)} · Total +${formatMoney(round.profitBonus + stake)}</p>`;
+}
 function judgeText(c,round) {
   return `Arbitrează în română duelul „Cel mai bun samsar”. Clientul este ${c.name}, ${c.bio}. ${c.trip}. ${c.story} ${c.clue}
 Buget țintă ${carBudget(c)}. Price Fit (0–10) intră în medie. Acordă 10 în buget sau sub acesta, 7 peste țintă până la maxim inclusiv, 0 peste maxim.
@@ -173,6 +205,14 @@ async function copyCase() {
   }
 }
 document.addEventListener("input",e=>{
+  const field = e.target.dataset.samsarPrice;
+  if (["buyA", "sellA", "buyB", "sellB"].includes(field) && state.progress.currentGame === "cel-mai-bun-samsar") {
+    const round = getOrCreateSamsarRoundState();
+    if (round.payoutApplied) return;
+    round[field] = e.target.value.slice(0, 16);
+    saveState("Preț salvat.");
+    return;
+  }
   if (!e.target.matches("[data-listing]")) return;
   const round=getOrCreateSamsarRoundState(getSamsarRoundNumber());
   round["url"+e.target.dataset.listing]=e.target.value.trim();

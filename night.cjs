@@ -77,6 +77,10 @@ const assert = require("node:assert/strict");
             const el = q("[data-show-samsar-player-team" + suffix + "]");
             if (el) set(el, el.options[1].value);
           }
+          for (const field of document.querySelectorAll("[data-samsar-price]")) {
+            field.value = field.dataset.samsarPrice.startsWith("buy") ? "8000" : "10000";
+            field.dispatchEvent(new Event("input", { bubbles: true }));
+          }
           if (q(".bottle-pad")) {
             choose('[data-bottle="5"]');
             choose('[data-bottle="5"]');

@@ -116,6 +116,10 @@ const path = require("node:path");
         if (action === "samsar-apply") {
           await page.fill("[data-show-samsar-score-teama]", "8");
           await page.fill("[data-show-samsar-score-teamb]", "8");
+          for (const team of ["A", "B"]) {
+            await page.fill(`[data-samsar-price="buy${team}"]`, "8000");
+            await page.fill(`[data-samsar-price="sell${team}"]`, "10000");
+          }
         }
         if (await page.locator("[data-show-curse-bet]").count()) {
           for (const team of ["teamA", "teamB"])
