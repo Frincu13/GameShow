@@ -37,14 +37,12 @@ const assert=require("node:assert/strict");
         const round=getOrCreateFilmRoundState();
         if(round.teamKey!==(i%2?"teamA":"teamB"))throw Error("turn "+i);
         advance(); advance();
-        const image=q(".cinema-round img");
-        await image.decode();
-        if(!image.src.includes("cast"))throw Error(image.src);
+        const clue=q(".cinema-clue");
+        if(!clue || clue.innerText.length<25 || q(".cinema-round img"))throw Error("Missing text-only clue "+i);
         for(const key of FILM_COMPONENT_KEYS){
           choose('[data-show-film-reveal="'+key+'"]');
           choose('[data-show-film-outcome="'+key+':correct"]');
         }
-        if(!q(".cinema-round a"))throw Error("source "+i);
         advance();
         return round.selectedItemId;
       },i);

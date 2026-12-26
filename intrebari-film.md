@@ -1,369 +1,371 @@
 # Film sau joc? · Fișa gazdei
 
-Întreabă întâi „Cine este?” și „Din ce film, serial sau joc?”. Acordă câte un punct pentru fiecare răspuns corect și trei pentru bonus. Numerele corespund editorului. Cardurile 13–36 sunt de rezervă.
+Fiecare card are un indiciu comun, două răspunsuri de câte 1 punct și o curiozitate de 3 puncte. Numerele corespund editorului. Când pregătești fotografiile, pune numărul cardului la începutul numelui fișierului. De exemplu, `01-tony-stark.jpg`.
 
 ## Filme
 
-### 01 · Microfonul
+### 01 · Armura
 
-Pe stadionul Wembley, la Live Aid, publicul îi răspunde cu „Ay-oh!”
+Un inventator miliardar își construiește o armură și, după ce lucrează singur, se alătură echipei care apără New Yorkul de o invazie.
 
-**Freddie Mercury** · *Bohemian Rhapsody*
+**Tony Stark / Iron Man** · *The Avengers / Răzbunătorii (2012)*
 
-**Bonus** — Ce accesoriu de pe platou a transformat actorul într-un suvenir de aur?
+**Bonus** — Cum se numește cubul albastru pe care îl fură Loki?
 
-Dinții falși. Rami Malek a păstrat proteza și a făcut din ea un accesoriu de aur. [Sursă](https://www.youtube.com/watch?v=0wRhLaH6wkY)
+Tesseractul.
 
-### 03 · Gheață subțire
+### 05 · Ultimul loc
 
-Patinatoarea americană ajunge în mijlocul unui scandal înaintea Jocurilor Olimpice din 1994.
+Un pilot veteran se întoarce în Formula 1 și intră într-o echipă fictivă, unde face pereche cu debutantul Joshua Pearce.
 
-**Tonya Harding** · *I, Tonya*
+**Sonny Hayes** · *F1: The Movie / F1 / Formula 1*
 
-**Bonus** — Câte ore pe săptămână petrecea actrița pe gheață în primele cinci săptămâni de antrenament intensiv?
+**Bonus** — Cum se numește echipa fictivă pentru care pilotează cei doi?
 
-Șase ore. Margot Robbie făcea trei antrenamente de câte două ore. [Sursă](https://www.elle.com/culture/movies-tv/a14015639/sarah-kawahara-i-tonya-interview/)
+APXGP. [Sursă](https://tv.apple.com/us/movie/f1-the-movie/umc.cmc.3t6dvnnr87zwd4wmvpdx5came)
 
-### 04 · Ceaiul de la șase
+### 09 · Scrisoarea
 
-La masa lui nu se termină niciodată ora ceaiului. Căutăm adaptarea lui Tim Burton din 2010.
+Un băiat crescut de mătușă și unchi primește o scrisoare și află că are loc la o școală de magie. Căutăm primul film.
 
-**Pălărierul Nebun** · *Alice în Țara Minunilor / Alice in Wonderland*
+**Harry Potter** · *Harry Potter și Piatra Filozofală / Harry Potter and the Philosopher’s Stone / Sorcerer’s Stone*
 
-**Bonus** — Ce metal toxic, folosit cândva la fabricarea pălăriilor, a inspirat aspectul personajului?
+**Bonus** — Cum se numește banca vrăjitorilor pe care o vizitează cu Hagrid?
 
-Mercurul. Johnny Depp s-a inspirat din intoxicațiile celor care lucrau cu pâslă. [Sursă](https://www.latimes.com/archives/blogs/hero-complex-blog/story/2009-12-24/johnny-depp-explains-how-he-picked-his-poison-with-the-mad-hatter)
+Gringotts.
 
-### 05 · Deșertul
+### 13 · Urme în nisip
 
-În anii ’40, un fizician conduce un laborator secret la Los Alamos.
+Fiul unei familii nobile ajunge pe o planetă deșertică unde mai multe case se luptă pentru o resursă esențială. Căutăm filmul din 2021.
 
-**J. Robert Oppenheimer** · *Oppenheimer*
+**Paul Atreides** · *Dune (2021) / Dune: Part One*
 
-**Bonus** — A câta colaborare cu regizorul a fost primul rol principal al actorului într-un film de-al lui?
+**Bonus** — Cum se numește planeta deșertului?
 
-A șasea. Cillian Murphy mai lucrase cu Christopher Nolan la cinci filme. [Sursă](https://en.wikipedia.org/wiki/Oppenheimer_%28film%29)
+Arrakis.
 
-### 06 · Telefonul
+### 16 · Pălăria de căpitan
 
-Un broker din Long Island vinde acțiuni la telefon. La un seminar cere să i se vândă un pix.
+Un pirat carismatic încearcă să-și recupereze corabia de la fostul său echipaj. Căutăm primul film al seriei.
 
-**Jordan Belfort** · *Lupul de pe Wall Street / The Wolf of Wall Street*
+**Jack Sparrow** · *Pirații din Caraibe: Blestemul Perlei Negre / Pirates of the Caribbean: The Curse of the Black Pearl*
 
-**Bonus** — Ce fel de mâncare a tot înghițit actorul la duble, până i s-a făcut rău?
+**Bonus** — Cum se numește corabia pe care încearcă să o recupereze?
 
-Sushi. Martin Scorsese a povestit cum Leonardo DiCaprio a mâncat prea mult pește crud. [Sursă](https://www.thewrap.com/martin-scorsese-recalls-leonardo-dicaprio-nearly-oding-sushi-filming-wolf-wall-street-think-lost/)
+Perla Neagră / Black Pearl.
 
-### 08 · Numărul 24601
+### 20 · Alegerea
 
-După ce fură o pâine, devine ocnaș. Ani mai târziu, un inspector încă îl urmărește. Căutăm musicalul din 2012.
+Ziua scrie cod. Noaptea caută răspunsuri ca hacker. Un străin îi oferă două pastile și șansa să afle natura realității.
 
-**Jean Valjean** · *Mizerabilii / Les Misérables*
+**Neo / Thomas Anderson** · *The Matrix / Matrix*
 
-**Bonus** — Ce instrument auzeau actorii în cască în timp ce cântau live pe platou?
+**Bonus** — Ce culoare are pastila pe care o alege?
 
-Pianul. Acompaniamentul urmărea interpretarea actorilor, inclusiv pe cea a lui Hugh Jackman. [Sursă](https://www.northcountrypublicradio.org/news/npr/166065715/hathaway-jackman-no-complaints-from-these-miserables)
+Roșie.
 
-### 10 · Las Vegas
+### 23 · În tabără
 
-Colonelul Tom Parker povestește ascensiunea unui cântăreț din Tupelo. Căutăm filmul lui Baz Luhrmann.
+Un consultant dintr-un parc cu dinozauri antrenează un grup de velociraptori. Căutăm filmul din 2015.
 
-**Elvis Presley** · *Elvis*
+**Owen Grady** · *Jurassic World*
 
-**Bonus** — Câți ani spune actorul că a stat fără să-și vadă familia cât a lucrat la rol?
+**Bonus** — Care este numele celui mai apropiat velociraptor al său?
 
-Trei ani, potrivit lui Austin Butler. [Sursă](https://www.capitalfm.com/news/tv-film/austin-butler-elvis-voice-variety-interview/)
+Blue.
 
-### 11 · Scrisoarea
+### 26 · Instantaneul
 
-Un avocat englez ajunge în castelul unui conte din Transilvania. Căutăm filmul lui Coppola din 1992.
+Un adolescent fotograf din New York descoperă că poate urca pe pereți după o mușcătură. Căutăm filmul lui Sam Raimi din 2002.
 
-**Contele Dracula** · *Dracula / Bram Stoker’s Dracula*
+**Peter Parker / Spider-Man** · *Spider-Man (2002)*
 
-**Bonus** — Ce legătură de familie avea regizorul cu omul căruia i-a încredințat efectele vizuale?
+**Bonus** — Cine îl interpretează în film?
 
-Era fiul său, Roman Coppola, pasionat de trucuri de magie. [Sursă](https://cinephiliabeyond.org/dracula/)
+Tobey Maguire.
 
-### 13 · Ultima traversare
+### 30 · Singur de Crăciun
 
-În filmul lui James Cameron din 1997, acest căpitan pleacă din Southampton cu un transatlantic considerat de nescufundat.
+Un băiat rămâne singur acasă de Crăciun și își apără casa cu capcane improvizate. Căutăm primul film.
 
-**Edward John Smith / Căpitanul Smith** · *Titanic*
+**Kevin McCallister / Kevin** · *Home Alone / Singur acasă*
 
-**Bonus** — În ce oraș trebuia să se termine călătoria inaugurală?
+**Bonus** — Cum își spun cei doi hoți după ce lasă robinetele deschise în casele jefuite?
 
-New York. Nava a plecat din Southampton pe 10 aprilie 1912. [Sursă](https://www.titanicbelfast.com/history-of-titanic/titanic-stories/titanic-s-maiden-voyage-the-cherbourg-connection)
+Wet Bandits / Bandiții Uzi.
 
-### 16 · Pălăria în două colțuri
+### 33 · Ultima petală
 
-Joaquin Phoenix joacă un împărat francez. Filmul din 2023 urmărește atât marile bătălii, cât și relația cu Joséphine.
+O tânără își ia locul tatălui într-un castel vrăjit. Căutăm lungmetrajul Disney cu Emma Watson.
 
-**Napoleon Bonaparte** · *Napoleon*
+**Belle** · *Beauty and the Beast / Frumoasa și Bestia (2017)*
 
-**Bonus** — Cine a regizat filmul și l-a distribuit pe același actor și în Gladiator?
+**Bonus** — În ce obiect de mobilier e transformat personajul Cogsworth?
 
-Ridley Scott. [Sursă](https://www.apple.com/tv-pr/originals/napoleon/)
+Un ceas.
 
-### 19 · Jobenul
+### 36 · Arena
 
-Daniel Day-Lewis interpretează un președinte american în filmul lui Spielberg din 2012 despre votul pentru abolirea sclaviei.
+Un general roman trădat ajunge sclav și luptă în arenă. Caută să-l confrunte pe împăratul Commodus în filmul din 2000.
 
-**Abraham Lincoln** · *Lincoln*
+**Maximus Decimus Meridius / Maximus** · *Gladiator*
 
-**Bonus** — În ce fel de clădire se afla președintele când a fost împușcat?
+**Bonus** — Cum îl cheamă pe actorul care îl interpretează pe Maximus?
 
-Într-un teatru. Urmărea piesa Our American Cousin la Teatrul Ford. [Sursă](https://fords.org/wp-content/uploads/2026/04/2026-Lincoln-Assassination-Press-Release-Final.pdf#page=2)
-
-### 22 · În laborator
-
-Rosamund Pike joacă o cercetătoare care descoperă radiul alături de soțul ei, Pierre. Titlul filmului este un singur cuvânt în engleză.
-
-**Marie Curie / Maria Skłodowska-Curie** · *Radioactive*
-
-**Bonus** — Ce țară a inspirat numele poloniului, celălalt element descoperit de cei doi?
-
-Polonia, țara natală a cercetătoarei. [Sursă](https://www.nps.gov/people/manhattan-project-pioneers-marie-curie.htm)
-
-### 25 · Rivalul
-
-În filmul lui Miloš Forman, Salieri ne povestește despre talentul unui tânăr compozitor cu un râs inconfundabil, la Viena.
-
-**Wolfgang Amadeus Mozart / Mozart** · *Amadeus*
-
-**Bonus** — Filmul a primit 11 nominalizări la Oscar. Câte statuete a câștigat — 4, 6 sau 8?
-
-Opt, inclusiv premiul pentru cel mai bun film. [Sursă](https://www.oscars.org/da/oscars/ceremonies/1985/memorable-moments)
-
-### 28 · Ultima scrisoare
-
-Un tânăr încearcă să livreze o scrisoare rămasă după moartea autorului tabloului Noapte înstelată. Animația din 2017 e pictată în ulei.
-
-**Vincent van Gogh** · *Loving Vincent*
-
-**Bonus** — Cam câte cadre au pictat artiștii pentru film — 650, 6.500 sau 65.000?
-
-Aproximativ 65.000. La ele au lucrat 125 de artiști. [Sursă](https://lovingvincent.com/images/glowne/Loving%20Vincent%20%20Press%20Kit%20US.pdf#page=31)
-
-### 31 · În familie
-
-Robert Downey Jr. îl interpretează în filmul biografic din 1992 pe comediantul britanic celebru pentru baston, melon și mersul legănat.
-
-**Charlie Chaplin** · *Chaplin*
-
-**Bonus** — Fiica lui, Geraldine, apare și ea în film. Pe cine joacă din propria familie?
-
-Pe bunica ei, Hannah, mama comediantului. [Sursă](https://www.theguardian.com/film/movie/93636/chaplin)
-
-### 34 · În direct
-
-Colin Firth joacă un rege britanic care apelează la logopedul australian Lionel Logue înainte să vorbească la radio unei țări aflate în război.
-
-**George al VI-lea / George VI** · *Discursul regelui / The King’s Speech*
-
-**Bonus** — La Oscarurile din 2011, filmul a câștigat tot atâtea statuete ca Inception. Câte — două, patru sau șase?
-
-Patru. A câștigat pentru film, regie, actor principal și scenariu original. [Sursă](https://www.oscars.org/oscars/ceremonies/2011/memorable-moments)
+Russell Crowe.
 
 ## Seriale
 
-### 02 · Chiriașul
+### 02 · Ziarul de scandal
 
-Împarte un apartament pe Baker Street cu un medic militar. Căutăm serialul BBC plasat în prezent.
+Tânăra pe care societatea londoneză o subestimează publică pe ascuns un buletin de scandal, sub un pseudonim.
 
-**Sherlock Holmes** · *Sherlock*
+**Penelope Featherington / Penelope Bridgerton** · *Bridgerton*
 
-**Bonus** — Câți alți actori au dat probe pentru rolul detectivului, în afară de Benedict Cumberbatch?
+**Bonus** — Sub ce nume semnează articolele?
 
-Niciunul. A fost singurul actor care a dat probe pentru rol. [Sursă](https://www.digitalspy.com/tv/a802238/see-how-sherlock-would-have-looked-with-the-actors-who-were-nearly-cast/)
+Lady Whistledown. [Sursă](https://www.netflix.com/tudum/articles/bridgerton-season-3-ending)
 
-### 07 · Protocol
+### 06 · Telefonul roz
 
-Moartea tatălui ei o aduce pe tron la 25 de ani. Actrița din imagine joacă rolul în primele două sezoane.
+Un detectiv consultant locuiește cu un medic militar la 221B Baker Street. Adaptarea BBC mută acțiunea în Londra contemporană.
 
-**Regina Elisabeta a II-a** · *The Crown*
+**Sherlock Holmes** · *Sherlock (BBC)*
 
-**Bonus** — Ce detaliu al feței s-a schimbat vizibil în sezonul trei, fiindcă noua actriță nu putea purta lentile?
+**Bonus** — În primul episod, ce meserie are criminalul care își transportă victimele prin oraș?
 
-Culoarea ochilor. Claire Foy are ochi albaștri, Olivia Colman are ochi căprui. [Sursă](https://www.digitalspy.com/tv/a29143823/the-crown-season-3-teaser-trailer-olivia-colman-claire-foy/)
+Șofer de taxi.
 
-### 14 · Mintea sclipitoare
+### 08 · Diagnostic diferențial
 
-Geoffrey Rush îl joacă la maturitate în primul sezon al antologiei National Geographic. În al doilea sezon îl cunoaștem pe Picasso.
+Un medic genial, cu baston și replici acide, rezolvă cazuri pe care ceilalți doctori nu reușesc să le diagnosticheze.
 
-**Albert Einstein** · *Genius*
+**Gregory House / Dr. House** · *House M.D. / Dr. House*
 
-**Bonus** — Pentru care efect a primit Nobelul pentru Fizică — fotoelectric, Doppler sau de seră?
+**Bonus** — Cum îl cheamă pe prietenul său oncolog?
 
-Efectul fotoelectric. Premiul din 1921 a menționat explicit legea acestui efect. [Sursă](https://www.nobel.mpg.de/en/albert-einstein)
+James Wilson / Wilson.
 
-### 17 · La altar
+### 12 · Frații
 
-Jonathan Rhys Meyers joacă un rege englez care vrea să se despartă de Caterina de Aragon. Serialul poartă numele dinastiei.
+Un inginer își tatuează pe corp planuri mascate în desene și se lasă închis ca să-și scoată fratele din penitenciar.
 
-**Henric al VIII-lea / Henry VIII** · *The Tudors / Dinastia Tudor*
+**Michael Scofield** · *Prison Break*
 
-**Bonus** — Câte dintre cele șase soții ale regelui au fost decapitate?
+**Bonus** — Cum se numește penitenciarul din primul sezon?
 
-Două. Anne Boleyn și Catherine Howard. [Sursă](https://www.hrp.org.uk/hampton-court-palace/history-and-stories/henry-viii-s-wives-six-queens-six-women/)
+Fox River. [Sursă](https://www.hulu.com/series/d1d023da-ebb7-474c-b858-c4890e2d5757)
 
-### 20 · Prohibiția
+### 15 · Pălăria neagră
 
-În serialul HBO despre imperiul lui Nucky Thompson din Atlantic City, Stephen Graham îl joacă pe gangsterul din Chicago supranumit Scarface.
+Un profesor de chimie din Albuquerque intră în lumea traficului de droguri alături de un fost elev și își construiește o identitate secretă.
 
-**Al Capone** · *Boardwalk Empire*
+**Walter White** · *Breaking Bad*
 
-**Bonus** — Pentru ce a primit o sentință de 11 ani de închisoare — contrabandă cu alcool, evaziune fiscală sau jaf?
+**Bonus** — Ce pseudonim își alege profesorul?
 
-Evaziunea fiscală. A primit și o amendă de 50.000 de dolari. [Sursă](https://vault.fbi.gov/Al%20Capone/Al%20Capone%20Part%2028/#page=62)
+Heisenberg.
 
-### 23 · Palatul
+### 18 · Valiza
 
-În serialul ITV cu Jenna Coleman, o tânără de 18 ani urcă pe tronul britanic în 1837 și se îndrăgostește de prințul Albert.
+O femeie ajunge la închisoarea Litchfield din cauza unei infracțiuni comise cu ani în urmă. În penitenciar o reîntâlnește pe fosta iubită.
 
-**Regina Victoria** · *Victoria*
+**Piper Chapman** · *Orange Is the New Black*
 
-**Bonus** — Câți copii au avut cei doi — 5, 7 sau 9?
+**Bonus** — Cum o cheamă pe fosta iubită cu care se reîntâlnește?
 
-Nouă. Au avut cinci fete și patru băieți. [Sursă](https://www.english-heritage.org.uk/visit/places/osborne/things-to-do/queen-victorias-children/)
+Alex Vause / Alex.
 
-### 26 · Lovitura de palat
+### 22 · Pantofi în Manhattan
 
-În satira de pe Hulu, Elle Fanning ajunge la curtea Rusiei și încearcă să preia puterea de la soțul ei, Petru al III-lea.
+O editorialistă din New York scrie despre relații și își povestește întâlnirile cu trei prietene apropiate.
 
-**Ecaterina cea Mare / Ecaterina a II-a** · *The Great*
+**Carrie Bradshaw** · *Sex and the City / Totul despre sex*
 
-**Bonus** — Cum o cheamă pe sora mai mare a actriței principale, și ea actriță?
+**Bonus** — Ce poreclă îi dă bărbatului cu care are o relație intermitentă?
 
-Dakota Fanning. [Sursă](https://goldenglobes.com/person/elle-fanning/)
+Mr. Big / Big.
 
-### 29 · Moneda de argint
+### 25 · Cutia de carton
 
-Pe monedă este regele din Wessex care încearcă să unească Anglia. În serial îl are când aliat, când adversar pe Uhtred de Bebbanburg.
+Un paleontolog se ceartă cu iubita lui despre sensul unei pauze în relație și își petrece serile într-o cafenea cu gașca.
 
-**Alfred cel Mare / Regele Alfred** · *The Last Kingdom / Ultimul regat*
+**Ross Geller** · *Friends / Prietenii tăi*
 
-**Bonus** — În titlul englezesc al filmului care continuă serialul, câți regi trebuie să moară?
+**Bonus** — Cum se numește cafeneaua în care se întâlnește gașca?
 
-Șapte. Filmul se numește Seven Kings Must Die. [Sursă](https://www.netflix.com/title/81460361)
+Central Perk.
 
-### 32 · Dosar de Birmingham
+### 28 · Lumini în perete
 
-În serialul BBC despre familia Shelby, acest politician britanic îl trimite pe inspectorul Campbell să recupereze armele furate.
+O fată cu puteri telekinetice evadează dintr-un laborator și se împrietenește cu niște copii din Hawkins.
 
-**Winston Churchill** · *Peaky Blinders*
+**Eleven / Unsprezece / Jane Hopper** · *Stranger Things*
 
-**Bonus** — Câți actori au interpretat acest politician în cele șase sezoane ale serialului — doi, trei sau patru?
+**Bonus** — Ce fel de vafe preferă?
 
-Trei. Andy Nyman, Richard McCabe și Neil Maskell. [Sursă](https://www.tvmaze.com/characters/60714/peaky-blinders-winston-churchill)
+Eggo.
 
-### 35 · La curtea din Viena
+### 32 · Mâna dreaptă
 
-În serialul Netflix cu Devrim Lingnau, o tânără din Bavaria îl cucerește pe Franz Joseph, deși familia îl pregătea pentru o întâlnire cu sora ei.
+Un tânăr cu memorie excepțională începe să lucreze cu Harvey Specter la o firmă de avocatură, deși îi lipsește o diplomă esențială.
 
-**Elisabeta de Austria / Sisi / Sissi** · *Împărăteasa / The Empress / Die Kaiserin*
+**Mike Ross** · *Suits / Costume*
 
-**Bonus** — Cât timp era coafată, împărăteasa lua lecții. În ce limbă conversa cu profesorul ei — greacă, japoneză sau suedeză?
+**Bonus** — Ce facultate de drept pretinde firma că a absolvit?
 
-Greacă. Folosea timpul lung petrecut la coafat ca să studieze limbi străine. [Sursă](https://www.sisimuseum-hofburg.at/en/about-the-location/imperial-apartments/rooms/dressing-exercise-room)
+Harvard.
+
+### 35 · Mâna de ajutor
+
+O elevă cu umor macabru intră la Academia Nevermore și anchetează o serie de atacuri. Căutăm serialul cu Jenna Ortega.
+
+**Wednesday Addams** · *Wednesday*
+
+**Bonus** — Cum se numește mâna vie care o ajută?
+
+Thing / Mânuță.
 
 ## Jocuri
 
-### 09 · Gazon
+### 03 · Doi fugari
 
-Sportivul din fotografie apare în tricoul lui Real Madrid pe coperta globală a jocului EA lansat în septembrie 2017.
+Protagonista apare în al doilea trailer al jocului Rockstar alături de Jason. Cei doi ajung prinși într-o conspirație în statul fictiv Leonida.
 
-**Cristiano Ronaldo** · *FIFA 18*
+**Lucia Caminos / Lucia** · *Grand Theft Auto VI / GTA 6*
 
-**Bonus** — În ce oraș a înregistrat echipa jocului mișcările jucătorului pentru animații?
+**Bonus** — Cum se numește orașul inspirat de Miami care revine în joc?
 
-Madrid. Echipa a filmat acolo sesiunea de captură a mișcărilor. [Sursă](https://blog.playstation.com/archive/2017/06/05/fifa-18-fuelled-by-cristiano-ronaldo-hits-the-ps4-pitch-this-september)
+Vice City. [Sursă](https://www.rockstargames.com/newswire/article/3928aaa9471o3a/grand-theft-auto-vi-watch-trailer-2-now)
 
-### 12 · Ultima rundă
+### 07 · Fitil scurt
 
-Pe consola NES, în 1987, sportivul din imagine te aștepta la capătul unei serii de meciuri de box.
+O trăgătoare cu codițe albastre din Zaun poate schimba între o mitralieră și un lansator de rachete. Căutăm jocul de echipă de pe PC.
 
-**Mike Tyson** · *Mike Tyson’s Punch-Out!! / Punch-Out!!*
+**Jinx** · *League of Legends / LoL*
 
-**Bonus** — Ce s-a întâmplat cu adversarul final în reeditarea de după expirarea licenței?
+**Bonus** — Cum se numește lansatorul de rachete?
 
-Nintendo a înlocuit boxerul real cu un adversar fictiv. [Sursă](https://en.wikipedia.org/wiki/Punch-Out%21%21_%281987_video_game%29)
+Fishbones. [Sursă](https://wiki.leagueoflegends.com/en-us/Jinx)
 
-### 15 · Pe malul Nilului
+### 10 · Prima noapte
 
-În al șaselea joc de strategie pe ture din seria lui Sid Meier, această regină conduce Egiptul. Ridici minuni și întemeiezi orașe.
+Cu tricou turcoaz și pantaloni albaștri, avatarul clasic adună lemn, face unelte și își construiește adăpost într-o lume din blocuri.
 
-**Cleopatra a VII-a / Cleopatra** · *Sid Meier’s Civilization VI / Civilization 6*
+**Steve** · *Minecraft*
 
-**Bonus** — În jocul de bază, când un vecin trimite o rută comercială spre Egipt, el primește hrană. Ce primește Egiptul — aur, știință sau cultură?
+**Bonus** — Cum se numește creatura verde care se apropie în tăcere și explodează?
 
-Aur. Egiptul primește un bonus de 2 aur pe rută. [Sursă](https://www.civilopedia.net/en-US/standard-rules/leaders/leader_cleopatra/)
+Creeper. [Sursă](https://www.minecraft.net/content/dam/minecraftnet/games/minecraft/software/Minecraft-Monstrous-Compendium-revised.pdf#page=4)
 
-### 18 · Aripi de lemn
+### 14 · Calul din apus
 
-În al doilea joc principal al seriei Ubisoft cu asasini, un artist florentin îi construiește lui Ezio o mașină de zburat pentru o misiune în Veneția.
+Membrul unei bande de proscriși e prins între loialitatea față de Dutch și îndoielile despre viitor, într-un western al Rockstar.
 
-**Leonardo da Vinci** · *Assassin’s Creed II / Assassin’s Creed 2*
+**Arthur Morgan** · *Red Dead Redemption 2 / RDR2*
 
-**Bonus** — Scria adesea de la dreapta la stânga, cu litere inversate. Ce obiect din baie te-ar ajuta să-i citești notițele?
+**Bonus** — Cum se numește banda lui Dutch?
 
-O oglindă. Scrisul apare în sensul obișnuit în reflexie. [Sursă](https://www.mos.org/leonardo/activities/mirror-writing.html)
+Banda Van der Linde.
 
-### 21 · Stindardul
+### 17 · Ultima cursă
 
-În campania franceză din al doilea joc al seriei de strategie de la Microsoft, o tânără conduce armata spre Orléans. Începi cu săteni și avansezi prin epoci.
+Un fost contrabandist primește sarcina de a escorta o adolescentă printr-o Americă devastată. Căutăm jocul de la Naughty Dog.
 
-**Ioana d’Arc / Jeanne d’Arc / Joan of Arc** · *Age of Empires II / Age of Empires 2*
+**Joel Miller / Joel** · *The Last of Us / The Last of Us Part I*
 
-**Bonus** — Împotriva cărei armate lupți pentru eliberarea orașului Orléans?
+**Bonus** — Cum o cheamă pe adolescenta pe care trebuie s-o escorteze?
 
-Armata engleză. [Sursă](https://www.ageofempires.com/news/join-us-this-weekend-for-the-age-ii-de-campaign-weekend/)
+Ellie.
 
-### 24 · Scânteia
+### 21 · Testul imposibil
 
-Într-o Londră alternativă, inventatorul îi echipează pe cavalerii Mesei Rotunde cu arme electrice. Jocul de PS4 are anul 1886 în titlu.
+O participantă la experimente încearcă să evadeze dintr-un laborator cu un dispozitiv care deschide două porți legate. Apare un modul sferic foarte vorbăreț.
 
-**Nikola Tesla** · *The Order: 1886*
+**Chell** · *Portal 2*
 
-**Bonus** — În „războiul curenților”, Edison susținea curentul continuu. Ce tip de curent susținea rivalul său?
+**Bonus** — Cum se numește modulul sferic care vorbește cu ea?
 
-Curentul alternativ (AC). [Sursă](https://www.energy.gov/articles/war-currents-ac-vs-dc-power)
+Wheatley.
 
-### 27 · Sub pavilion
+### 24 · Pălăria roșie
 
-În al patrulea joc principal al seriei cu asasini, Edward Kenway navighează în Caraibe alături de acest pirat cu o poreclă legată de înfățișarea lui.
+Un instalator cu mustață călătorește prin regate cu o șapcă vie, într-un joc 3D de pe Nintendo Switch.
 
-**Barbă Neagră / Blackbeard / Edward Teach** · *Assassin’s Creed IV: Black Flag / Black Flag*
+**Mario** · *Super Mario Odyssey*
 
-**Bonus** — Legenda spune că își punea fitiluri aprinse sub pălărie înainte de luptă. Ce efect vizual urmărea?
+**Bonus** — Cum se numește șapca vie?
 
-Să-i iasă fum în jurul capului, ca să-și sperie adversarii. [Sursă](https://museumofthecapefear.ncdcr.gov/history-go-pirates)
+Cappy.
 
-### 30 · Fără arme
+### 27 · Două măști
 
-În seria de strategie pe ture a lui Sid Meier, liderul Indiei poate ajunge să folosească arme nucleare. Aici cerem doar numele seriei.
+Un tânăr erou din Brooklyn patrulează New Yorkul în pereche cu Peter, în jocul Insomniac pentru PS5 din 2023.
 
-**Mahatma Gandhi / Mohandas Gandhi** · *Civilization / Sid Meier’s Civilization*
+**Miles Morales** · *Marvel’s Spider-Man 2 / Spider-Man 2*
 
-**Bonus** — În 1930, a mers până la mare în semn de protest față de taxa pe un ingredient de bucătărie. Care?
+**Bonus** — Ce putere îl ajută să dispară din câmpul vizual al inamicilor?
 
-Sarea. Protestul este cunoscut drept Marșul Sării. [Sursă](https://www.mkgandhi.org/ebks/Gandhi-poster-exhibition-NGM.pdf#page=30)
+Camuflajul / invizibilitatea. [Sursă](https://www.playstation.com/en-us/games/marvels-spider-man-2/?smcid=ma+)
 
-### 33 · Călăreții stepei
+### 31 · Ieșirea de jos
 
-În al patrulea joc principal al seriei de strategie de la Microsoft, campania Imperiul Mongol urmărește cuceririle conducătorului care a unit triburile stepei.
+Un prinț din lumea subpământeană încearcă din nou și din nou să iasă la suprafață. Căutăm primul joc Supergiant din serie.
 
-**Ginghis Han / Genghis Khan** · *Age of Empires IV / Age of Empires 4*
+**Zagreus** · *Hades*
 
-**Bonus** — Cum se numea înainte să primească titlul de mare han — Temüjin, Kublai sau Timur?
+**Bonus** — Cine este tatăl pe care trebuie să-l înfrunte?
 
-Temüjin. Se acceptă și Temujin. [Sursă](https://www.metmuseum.org/zh/toah/ht/07/eac)
+Hades. [Sursă](https://www.supergiantgames.com/blog/hades-five-year-anniversary/)
 
-### 36 · Dincolo de Alpi
+### 34 · Garda de nord
 
-Într-un joc de strategie cu bătălii în timp real, acest general conduce legiunile romane în campania din Galia. Căutăm al doilea titlu al seriei dedicat Romei antice.
+Un fost zeu războinic pleacă prin ținuturile nordice cu fiul său, pentru a împrăștia cenușa soției. Căutăm jocul din 2018.
 
-**Iulius Cezar / Julius Caesar** · *Total War: Rome II / Rome II – Caesar in Gaul*
+**Kratos** · *God of War (2018)*
 
-**Bonus** — Roma e una dintre taberele pe care le poți conduce în această campanie. Câte sunt în total — trei, patru sau șase?
+**Bonus** — Cum îl cheamă pe fiul lui?
 
-Patru. Roma, arvernii, suebii și nervii. [Sursă](https://store.steampowered.com/app/261050/Total_War_ROME_II__Caesar_in_Gaul_Campaign_Pack/)
+Atreus.
+
+## Animație
+
+### 04 · Bentița
+
+Un băiat blond din Satul Ascuns în Frunze visează să conducă satul și poartă în el o vulpe cu nouă cozi.
+
+**Naruto Uzumaki / Naruto** · *Naruto / Naruto Shippuden*
+
+**Bonus** — Cum se numește rangul de conducător la care aspiră?
+
+Hokage.
+
+### 11 · Planul de rezervă
+
+Un adolescent din East Gackle pregătește farse elaborate împreună cu prietenul său Danny.
+
+**Andy Larkin / Andy** · *Ce-i cu Andy? / What’s with Andy?*
+
+**Bonus** — Ce relație are Jen cu protagonistul?
+
+Este sora lui. [Sursă](https://www.animationexplorer.com/serie/10964/What)
+
+### 19 · Partenerul galben
+
+Un antrenor la început de drum pornește din Pallet Town și primește un partener electric care refuză adesea să intre în minge.
+
+**Ash Ketchum / Satoshi** · *Pokémon / Pokémon: Indigo League*
+
+**Bonus** — Ce Pokémon îi dă profesorul Oak la plecare?
+
+Pikachu. [Sursă](https://www.pokemon.com/uk/pokemon-news/watch-ash-and-pikachus-most-memorable-kanto-region-episodes-on-pokemon-tv)
+
+### 29 · Bizonul zburător
+
+Un băiat cu o săgeată albastră pe cap poate învăța să stăpânească toate cele patru elemente. Căutăm serialul animat original.
+
+**Aang** · *Avatar: The Last Airbender / Avatar: Legenda lui Aang*
+
+**Bonus** — Cum îl cheamă pe bizonul zburător al grupului?
+
+Appa.

@@ -1571,6 +1571,8 @@ details[open] > summary {
   .show-live-screen .cinema-tabs + .show-trivia-topic-grid .show-trivia-topic-title {font-size:15px;overflow-wrap:anywhere}
 }
 .cinema-round {display:grid;grid-template-columns:34% 1fr;gap:16px;max-width:1180px;width:100%;margin:auto}
+.cinema-clue{align-self:start;margin:0;padding:clamp(16px,3vw,32px);border-radius:16px;background:#28213d;border:1px solid #ffffff25;text-align:left}
+.cinema-clue p:last-child{margin:8px 0 0;color:#f8f2ff;font-size:clamp(18px,2vw,29px);line-height:1.45;font-weight:650}
 .cinema-round figure {position:relative;margin:0;border-radius:20px;overflow:hidden;background:#101425;min-height:clamp(390px,58vh,660px)}
 .cinema-round img {width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:center 25%}
 .cinema-round figcaption {position:absolute;inset:auto 0 0;padding:64px 19px 18px;font-size:clamp(17px,1.42vw,24px);font-weight:600;background:linear-gradient(transparent,#070616ea 50%,#080b19)}

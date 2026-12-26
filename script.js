@@ -511,6 +511,7 @@ const DEFAULT_STATE = {
     rounds: {}
   },
   filmGame: {
+    deckVersion: CINEMA_DECK_VERSION,
     limit: GAME_ROUND_LIMITS[CINEMA_ID],
     items: DEFAULT_FILM_ITEMS,
     rounds: {}
@@ -2687,12 +2688,21 @@ function sanitizeState(rawState) {
 
   if (source.filmGame?.rounds && typeof source.filmGame.rounds === "object") {
     for (const [roundKey, rawRoundState] of Object.entries(source.filmGame.rounds)) {
-      const safeRoundState = sanitizeFilmRoundState(rawRoundState);
+      const needsNewClue = source.filmGame.deckVersion !== CINEMA_DECK_VERSION && !rawRoundState?.payoutApplied;
+      const safeRoundState = sanitizeFilmRoundState(needsNewClue
+        ? { ...rawRoundState, revealed: {}, outcomes: {}, outcomesByTeam: {} }
+        : rawRoundState);
       safeRoundState.usedItemIds = safeRoundState.usedItemIds.filter((id) => filmItemIdSet.has(id));
       if (!filmItemIdSet.has(safeRoundState.selectedItemId)) {
         safeRoundState.selectedItemId = clean.filmGame.items[0]?.id || "";
       }
       clean.filmGame.rounds[roundKey] = safeRoundState;
+      if (needsNewClue && roundKey === getFilmRoundKey(clean.progress.currentRound) && clean.progress.currentGame === CINEMA_ID) {
+        clean.showUi.liveRoundStep = "topic-select";
+      }
+      if (needsNewClue && clean.showUi.paused[CINEMA_ID] && roundKey === getFilmRoundKey(clean.showUi.paused[CINEMA_ID].round)) {
+        clean.showUi.paused[CINEMA_ID].step = "topic-select";
+      }
     }
   }
 
@@ -4076,7 +4086,7 @@ function finishCurrentGameAndReturn(options = {}) {
   const persist = options.persist !== false;
   ensureShowUiState();
   const finishedGameId = state.progress.currentGame;
-  state.finishedRounds[finishedGameId]=state.progress.currentRound;
+  state.finishedRounds[finishedGameId]=options.skipped ? 0 : state.progress.currentRound;
   if(finishedGameId==="trivia")state.trivia.archives[state.trivia.variant]=state.trivia.rounds;
   if (finishedGameId === "trivia" && state.trivia.variant && !state.trivia.completedVariants.includes(state.trivia.variant)) {
     state.trivia.completedVariants.push(state.trivia.variant);
@@ -6899,6 +6909,12 @@ function handleShowOverlayAction(action, trigger) {
     setShowScreen("live-round");
     return;
   }
+  if (action === "skip-races") {
+    if (state.progress.currentGame !== "curse-de-cai" || state.showUi.activeScreen !== "game-intro" || !canSkipRaces()) return;
+    finishCurrentGameAndReturn({ skipped: true });
+    studioNotice("Cursele au fost omise. Le poți porni oricând din meniu.");
+    return;
+  }
   if (action === "confirm-lineup-start") {
     const gameId = state.progress.currentGame;
     if (!hasAnyCurrentGameLineupMembers()) {
@@ -7427,7 +7443,7 @@ function handleShowOverlayClick(event) {
       const resume=gameId!=="trivia" && state.showUi.completedGameIds.includes(gameId);
       if(resume && done>=roundCapacity(gameId))return studioNotice("Toate rundele au fost jucate.");
       selectStudioGame(gameId);
-      if(resume)resumeRounds(gameId,done);
+      if(resume && done!==0)resumeRounds(gameId,done);
       state.showUi.gameNightStarted = true;
       setShowScreen("game-intro", { persist: false });
       saveState(`Game selected from overlay: ${getGameLabel(gameId)}.`);

@@ -1,76 +1,59 @@
-const cinemaSources = [
-  "https://www.youtube.com/watch?v=0wRhLaH6wkY",
-  "https://www.digitalspy.com/tv/a802238/see-how-sherlock-would-have-looked-with-the-actors-who-were-nearly-cast/",
-  "https://www.elle.com/culture/movies-tv/a14015639/sarah-kawahara-i-tonya-interview/",
-  "https://www.latimes.com/archives/blogs/hero-complex-blog/story/2009-12-24/johnny-depp-explains-how-he-picked-his-poison-with-the-mad-hatter",
-  "https://en.wikipedia.org/wiki/Oppenheimer_%28film%29",
-  "https://www.thewrap.com/martin-scorsese-recalls-leonardo-dicaprio-nearly-oding-sushi-filming-wolf-wall-street-think-lost/",
-  "https://www.digitalspy.com/tv/a29143823/the-crown-season-3-teaser-trailer-olivia-colman-claire-foy/",
-  "https://www.northcountrypublicradio.org/news/npr/166065715/hathaway-jackman-no-complaints-from-these-miserables",
-  "https://blog.playstation.com/archive/2017/06/05/fifa-18-fuelled-by-cristiano-ronaldo-hits-the-ps4-pitch-this-september",
-  "https://www.capitalfm.com/news/tv-film/austin-butler-elvis-voice-variety-interview/",
-  "https://cinephiliabeyond.org/dracula/",
-  "https://en.wikipedia.org/wiki/Punch-Out%21%21_%281987_video_game%29"
-];
-const cinemaDeck = [
-  ["Microfonul","Pe stadionul Wembley, la Live Aid, publicul îi răspunde cu „Ay-oh!”","Freddie Mercury","Bohemian Rhapsody","Ce accesoriu de pe platou a transformat actorul într-un suvenir de aur?","Dinții falși. Rami Malek a păstrat proteza și a făcut din ea un accesoriu de aur."],
-  ["Chiriașul","Împarte un apartament pe Baker Street cu un medic militar. Căutăm serialul BBC plasat în prezent.","Sherlock Holmes","Sherlock","Câți alți actori au dat probe pentru rolul detectivului, în afară de Benedict Cumberbatch?","Niciunul. A fost singurul actor care a dat probe pentru rol."],
-  ["Gheață subțire","Patinatoarea americană ajunge în mijlocul unui scandal înaintea Jocurilor Olimpice din 1994.","Tonya Harding","I, Tonya","Câte ore pe săptămână petrecea actrița pe gheață în primele cinci săptămâni de antrenament intensiv?","Șase ore. Margot Robbie făcea trei antrenamente de câte două ore."],
-  ["Ceaiul de la șase","La masa lui nu se termină niciodată ora ceaiului. Căutăm adaptarea lui Tim Burton din 2010.","Pălărierul Nebun","Alice în Țara Minunilor / Alice in Wonderland","Ce metal toxic, folosit cândva la fabricarea pălăriilor, a inspirat aspectul personajului?","Mercurul. Johnny Depp s-a inspirat din intoxicațiile celor care lucrau cu pâslă."],
-  ["Deșertul","În anii ’40, un fizician conduce un laborator secret la Los Alamos.","J. Robert Oppenheimer","Oppenheimer","A câta colaborare cu regizorul a fost primul rol principal al actorului într-un film de-al lui?","A șasea. Cillian Murphy mai lucrase cu Christopher Nolan la cinci filme."],
-  ["Telefonul","Un broker din Long Island vinde acțiuni la telefon. La un seminar cere să i se vândă un pix.","Jordan Belfort","Lupul de pe Wall Street / The Wolf of Wall Street","Ce fel de mâncare a tot înghițit actorul la duble, până i s-a făcut rău?","Sushi. Martin Scorsese a povestit cum Leonardo DiCaprio a mâncat prea mult pește crud."],
-  ["Protocol","Moartea tatălui ei o aduce pe tron la 25 de ani. Actrița din imagine joacă rolul în primele două sezoane.","Regina Elisabeta a II-a","The Crown","Ce detaliu al feței s-a schimbat vizibil în sezonul trei, fiindcă noua actriță nu putea purta lentile?","Culoarea ochilor. Claire Foy are ochi albaștri, Olivia Colman are ochi căprui."],
-  ["Numărul 24601","După ce fură o pâine, devine ocnaș. Ani mai târziu, un inspector încă îl urmărește. Căutăm musicalul din 2012.","Jean Valjean","Mizerabilii / Les Misérables","Ce instrument auzeau actorii în cască în timp ce cântau live pe platou?","Pianul. Acompaniamentul urmărea interpretarea actorilor, inclusiv pe cea a lui Hugh Jackman."],
-  ["Gazon","Sportivul din fotografie apare în tricoul lui Real Madrid pe coperta globală a jocului EA lansat în septembrie 2017.","Cristiano Ronaldo","FIFA 18","În ce oraș a înregistrat echipa jocului mișcările jucătorului pentru animații?","Madrid. Echipa a filmat acolo sesiunea de captură a mișcărilor."],
-  ["Las Vegas","Colonelul Tom Parker povestește ascensiunea unui cântăreț din Tupelo. Căutăm filmul lui Baz Luhrmann.","Elvis Presley","Elvis","Câți ani spune actorul că a stat fără să-și vadă familia cât a lucrat la rol?","Trei ani, potrivit lui Austin Butler."],
-  ["Scrisoarea","Un avocat englez ajunge în castelul unui conte din Transilvania. Căutăm filmul lui Coppola din 1992.","Contele Dracula","Dracula / Bram Stoker’s Dracula","Ce legătură de familie avea regizorul cu omul căruia i-a încredințat efectele vizuale?","Era fiul său, Roman Coppola, pasionat de trucuri de magie."],
-  ["Ultima rundă","Pe consola NES, în 1987, sportivul din imagine te aștepta la capătul unei serii de meciuri de box.","Mike Tyson","Mike Tyson’s Punch-Out!! / Punch-Out!!","Ce s-a întâmplat cu adversarul final în reeditarea de după expirarea licenței?","Nintendo a înlocuit boxerul real cu un adversar fictiv."]
-];
-// Keep the original IDs stable for saved games and the host's local cards.
+// Original quiz clues. Reference links are shown only after the bonus reveal.
 const CINEMA_ID = "film-joc-franciza-fun-fact";
-const cinemaKinds = ["Filme","Seriale","Jocuri"];
-const cinemaCategories = [0,1,0,0,0,0,1,0,2,0,0,2];
-const cinemaExtras = [
-  [0,"Ultima traversare","În filmul lui James Cameron din 1997, acest căpitan pleacă din Southampton cu un transatlantic considerat de nescufundat.","Edward John Smith / Căpitanul Smith","Titanic","În ce oraș trebuia să se termine călătoria inaugurală?","New York. Nava a plecat din Southampton pe 10 aprilie 1912.","https://www.titanicbelfast.com/history-of-titanic/titanic-stories/titanic-s-maiden-voyage-the-cherbourg-connection"],
-  [1,"Mintea sclipitoare","Geoffrey Rush îl joacă la maturitate în primul sezon al antologiei National Geographic. În al doilea sezon îl cunoaștem pe Picasso.","Albert Einstein","Genius","Pentru care efect a primit Nobelul pentru Fizică — fotoelectric, Doppler sau de seră?","Efectul fotoelectric. Premiul din 1921 a menționat explicit legea acestui efect.","https://www.nobel.mpg.de/en/albert-einstein"],
-  [2,"Pe malul Nilului","În al șaselea joc de strategie pe ture din seria lui Sid Meier, această regină conduce Egiptul. Ridici minuni și întemeiezi orașe.","Cleopatra a VII-a / Cleopatra","Sid Meier’s Civilization VI / Civilization 6","În jocul de bază, când un vecin trimite o rută comercială spre Egipt, el primește hrană. Ce primește Egiptul — aur, știință sau cultură?","Aur. Egiptul primește un bonus de 2 aur pe rută.","https://www.civilopedia.net/en-US/standard-rules/leaders/leader_cleopatra/"],
-  [0,"Pălăria în două colțuri","Joaquin Phoenix joacă un împărat francez. Filmul din 2023 urmărește atât marile bătălii, cât și relația cu Joséphine.","Napoleon Bonaparte","Napoleon","Cine a regizat filmul și l-a distribuit pe același actor și în Gladiator?","Ridley Scott.","https://www.apple.com/tv-pr/originals/napoleon/"],
-  [1,"La altar","Jonathan Rhys Meyers joacă un rege englez care vrea să se despartă de Caterina de Aragon. Serialul poartă numele dinastiei.","Henric al VIII-lea / Henry VIII","The Tudors / Dinastia Tudor","Câte dintre cele șase soții ale regelui au fost decapitate?","Două. Anne Boleyn și Catherine Howard.","https://www.hrp.org.uk/hampton-court-palace/history-and-stories/henry-viii-s-wives-six-queens-six-women/"],
-  [2,"Aripi de lemn","În al doilea joc principal al seriei Ubisoft cu asasini, un artist florentin îi construiește lui Ezio o mașină de zburat pentru o misiune în Veneția.","Leonardo da Vinci","Assassin’s Creed II / Assassin’s Creed 2","Scria adesea de la dreapta la stânga, cu litere inversate. Ce obiect din baie te-ar ajuta să-i citești notițele?","O oglindă. Scrisul apare în sensul obișnuit în reflexie.","https://www.mos.org/leonardo/activities/mirror-writing.html"],
-  [0,"Jobenul","Daniel Day-Lewis interpretează un președinte american în filmul lui Spielberg din 2012 despre votul pentru abolirea sclaviei.","Abraham Lincoln","Lincoln","În ce fel de clădire se afla președintele când a fost împușcat?","Într-un teatru. Urmărea piesa Our American Cousin la Teatrul Ford.","https://fords.org/wp-content/uploads/2026/04/2026-Lincoln-Assassination-Press-Release-Final.pdf#page=2"],
-  [1,"Prohibiția","În serialul HBO despre imperiul lui Nucky Thompson din Atlantic City, Stephen Graham îl joacă pe gangsterul din Chicago supranumit Scarface.","Al Capone","Boardwalk Empire","Pentru ce a primit o sentință de 11 ani de închisoare — contrabandă cu alcool, evaziune fiscală sau jaf?","Evaziunea fiscală. A primit și o amendă de 50.000 de dolari.","https://vault.fbi.gov/Al%20Capone/Al%20Capone%20Part%2028/#page=62"],
-  [2,"Stindardul","În campania franceză din al doilea joc al seriei de strategie de la Microsoft, o tânără conduce armata spre Orléans. Începi cu săteni și avansezi prin epoci.","Ioana d’Arc / Jeanne d’Arc / Joan of Arc","Age of Empires II / Age of Empires 2","Împotriva cărei armate lupți pentru eliberarea orașului Orléans?","Armata engleză.","https://www.ageofempires.com/news/join-us-this-weekend-for-the-age-ii-de-campaign-weekend/"],
-  [0,"În laborator","Rosamund Pike joacă o cercetătoare care descoperă radiul alături de soțul ei, Pierre. Titlul filmului este un singur cuvânt în engleză.","Marie Curie / Maria Skłodowska-Curie","Radioactive","Ce țară a inspirat numele poloniului, celălalt element descoperit de cei doi?","Polonia, țara natală a cercetătoarei.","https://www.nps.gov/people/manhattan-project-pioneers-marie-curie.htm"],
-  [1,"Palatul","În serialul ITV cu Jenna Coleman, o tânără de 18 ani urcă pe tronul britanic în 1837 și se îndrăgostește de prințul Albert.","Regina Victoria","Victoria","Câți copii au avut cei doi — 5, 7 sau 9?","Nouă. Au avut cinci fete și patru băieți.","https://www.english-heritage.org.uk/visit/places/osborne/things-to-do/queen-victorias-children/"],
-  [2,"Scânteia","Într-o Londră alternativă, inventatorul îi echipează pe cavalerii Mesei Rotunde cu arme electrice. Jocul de PS4 are anul 1886 în titlu.","Nikola Tesla","The Order: 1886","În „războiul curenților”, Edison susținea curentul continuu. Ce tip de curent susținea rivalul său?","Curentul alternativ (AC).","https://www.energy.gov/articles/war-currents-ac-vs-dc-power"],
-  [0,"Rivalul","În filmul lui Miloš Forman, Salieri ne povestește despre talentul unui tânăr compozitor cu un râs inconfundabil, la Viena.","Wolfgang Amadeus Mozart / Mozart","Amadeus","Filmul a primit 11 nominalizări la Oscar. Câte statuete a câștigat — 4, 6 sau 8?","Opt, inclusiv premiul pentru cel mai bun film.","https://www.oscars.org/da/oscars/ceremonies/1985/memorable-moments"],
-  [1,"Lovitura de palat","În satira de pe Hulu, Elle Fanning ajunge la curtea Rusiei și încearcă să preia puterea de la soțul ei, Petru al III-lea.","Ecaterina cea Mare / Ecaterina a II-a","The Great","Cum o cheamă pe sora mai mare a actriței principale, și ea actriță?","Dakota Fanning.","https://goldenglobes.com/person/elle-fanning/"],
-  [2,"Sub pavilion","În al patrulea joc principal al seriei cu asasini, Edward Kenway navighează în Caraibe alături de acest pirat cu o poreclă legată de înfățișarea lui.","Barbă Neagră / Blackbeard / Edward Teach","Assassin’s Creed IV: Black Flag / Black Flag","Legenda spune că își punea fitiluri aprinse sub pălărie înainte de luptă. Ce efect vizual urmărea?","Să-i iasă fum în jurul capului, ca să-și sperie adversarii.","https://museumofthecapefear.ncdcr.gov/history-go-pirates"],
-  [0,"Ultima scrisoare","Un tânăr încearcă să livreze o scrisoare rămasă după moartea autorului tabloului Noapte înstelată. Animația din 2017 e pictată în ulei.","Vincent van Gogh","Loving Vincent","Cam câte cadre au pictat artiștii pentru film — 650, 6.500 sau 65.000?","Aproximativ 65.000. La ele au lucrat 125 de artiști.","https://lovingvincent.com/images/glowne/Loving%20Vincent%20%20Press%20Kit%20US.pdf#page=31"],
-  [1,"Moneda de argint","Pe monedă este regele din Wessex care încearcă să unească Anglia. În serial îl are când aliat, când adversar pe Uhtred de Bebbanburg.","Alfred cel Mare / Regele Alfred","The Last Kingdom / Ultimul regat","În titlul englezesc al filmului care continuă serialul, câți regi trebuie să moară?","Șapte. Filmul se numește Seven Kings Must Die.","https://www.netflix.com/title/81460361"],
-  [2,"Fără arme","În seria de strategie pe ture a lui Sid Meier, liderul Indiei poate ajunge să folosească arme nucleare. Aici cerem doar numele seriei.","Mahatma Gandhi / Mohandas Gandhi","Civilization / Sid Meier’s Civilization","În 1930, a mers până la mare în semn de protest față de taxa pe un ingredient de bucătărie. Care?","Sarea. Protestul este cunoscut drept Marșul Sării.","https://www.mkgandhi.org/ebks/Gandhi-poster-exhibition-NGM.pdf#page=30"],
-  [0,"În familie","Robert Downey Jr. îl interpretează în filmul biografic din 1992 pe comediantul britanic celebru pentru baston, melon și mersul legănat.","Charlie Chaplin","Chaplin","Fiica lui, Geraldine, apare și ea în film. Pe cine joacă din propria familie?","Pe bunica ei, Hannah, mama comediantului.","https://www.theguardian.com/film/movie/93636/chaplin"],
-  [1,"Dosar de Birmingham","În serialul BBC despre familia Shelby, acest politician britanic îl trimite pe inspectorul Campbell să recupereze armele furate.","Winston Churchill","Peaky Blinders","Câți actori au interpretat acest politician în cele șase sezoane ale serialului — doi, trei sau patru?","Trei. Andy Nyman, Richard McCabe și Neil Maskell.","https://www.tvmaze.com/characters/60714/peaky-blinders-winston-churchill"],
-  [2,"Călăreții stepei","În al patrulea joc principal al seriei de strategie de la Microsoft, campania Imperiul Mongol urmărește cuceririle conducătorului care a unit triburile stepei.","Ginghis Han / Genghis Khan","Age of Empires IV / Age of Empires 4","Cum se numea înainte să primească titlul de mare han — Temüjin, Kublai sau Timur?","Temüjin. Se acceptă și Temujin.","https://www.metmuseum.org/zh/toah/ht/07/eac"],
-  [0,"În direct","Colin Firth joacă un rege britanic care apelează la logopedul australian Lionel Logue înainte să vorbească la radio unei țări aflate în război.","George al VI-lea / George VI","Discursul regelui / The King’s Speech","La Oscarurile din 2011, filmul a câștigat tot atâtea statuete ca Inception. Câte — două, patru sau șase?","Patru. A câștigat pentru film, regie, actor principal și scenariu original.","https://www.oscars.org/oscars/ceremonies/2011/memorable-moments"],
-  [1,"La curtea din Viena","În serialul Netflix cu Devrim Lingnau, o tânără din Bavaria îl cucerește pe Franz Joseph, deși familia îl pregătea pentru o întâlnire cu sora ei.","Elisabeta de Austria / Sisi / Sissi","Împărăteasa / The Empress / Die Kaiserin","Cât timp era coafată, împărăteasa lua lecții. În ce limbă conversa cu profesorul ei — greacă, japoneză sau suedeză?","Greacă. Folosea timpul lung petrecut la coafat ca să studieze limbi străine.","https://www.sisimuseum-hofburg.at/en/about-the-location/imperial-apartments/rooms/dressing-exercise-room"],
-  [2,"Dincolo de Alpi","Într-un joc de strategie cu bătălii în timp real, acest general conduce legiunile romane în campania din Galia. Căutăm al doilea titlu al seriei dedicat Romei antice.","Iulius Cezar / Julius Caesar","Total War: Rome II / Rome II – Caesar in Gaul","Roma e una dintre taberele pe care le poți conduce în această campanie. Câte sunt în total — trei, patru sau șase?","Patru. Roma, arvernii, suebii și nervii.","https://store.steampowered.com/app/261050/Total_War_ROME_II__Caesar_in_Gaul_Campaign_Pack/"],
+const CINEMA_DECK_VERSION = "popular-v1";
+const cinemaKinds = ["Filme", "Seriale", "Jocuri", "Animație"];
+const cinemaDeck = [
+  ["0","Armura","Un inventator miliardar își construiește o armură și, după ce lucrează singur, se alătură echipei care apără New Yorkul de o invazie.","Tony Stark / Iron Man","The Avengers / Răzbunătorii (2012)","Cum se numește cubul albastru pe care îl fură Loki?","Tesseractul.",""],
+  ["1","Ziarul de scandal","Tânăra pe care societatea londoneză o subestimează publică pe ascuns un buletin de scandal, sub un pseudonim.","Penelope Featherington / Penelope Bridgerton","Bridgerton","Sub ce nume semnează articolele?","Lady Whistledown.","https://www.netflix.com/tudum/articles/bridgerton-season-3-ending"],
+  ["2","Doi fugari","Protagonista apare în al doilea trailer al jocului Rockstar alături de Jason. Cei doi ajung prinși într-o conspirație în statul fictiv Leonida.","Lucia Caminos / Lucia","Grand Theft Auto VI / GTA 6","Cum se numește orașul inspirat de Miami care revine în joc?","Vice City.","https://www.rockstargames.com/newswire/article/3928aaa9471o3a/grand-theft-auto-vi-watch-trailer-2-now"],
+  ["3","Bentița","Un băiat blond din Satul Ascuns în Frunze visează să conducă satul și poartă în el o vulpe cu nouă cozi.","Naruto Uzumaki / Naruto","Naruto / Naruto Shippuden","Cum se numește rangul de conducător la care aspiră?","Hokage.",""],
+  ["0","Ultimul loc","Un pilot veteran se întoarce în Formula 1 și intră într-o echipă fictivă, unde face pereche cu debutantul Joshua Pearce.","Sonny Hayes","F1: The Movie / F1 / Formula 1","Cum se numește echipa fictivă pentru care pilotează cei doi?","APXGP.","https://tv.apple.com/us/movie/f1-the-movie/umc.cmc.3t6dvnnr87zwd4wmvpdx5came"],
+  ["1","Telefonul roz","Un detectiv consultant locuiește cu un medic militar la 221B Baker Street. Adaptarea BBC mută acțiunea în Londra contemporană.","Sherlock Holmes","Sherlock (BBC)","În primul episod, ce meserie are criminalul care își transportă victimele prin oraș?","Șofer de taxi.",""],
+  ["2","Fitil scurt","O trăgătoare cu codițe albastre din Zaun poate schimba între o mitralieră și un lansator de rachete. Căutăm jocul de echipă de pe PC.","Jinx","League of Legends / LoL","Cum se numește lansatorul de rachete?","Fishbones.","https://wiki.leagueoflegends.com/en-us/Jinx"],
+  ["1","Diagnostic diferențial","Un medic genial, cu baston și replici acide, rezolvă cazuri pe care ceilalți doctori nu reușesc să le diagnosticheze.","Gregory House / Dr. House","House M.D. / Dr. House","Cum îl cheamă pe prietenul său oncolog?","James Wilson / Wilson.",""],
+  ["0","Scrisoarea","Un băiat crescut de mătușă și unchi primește o scrisoare și află că are loc la o școală de magie. Căutăm primul film.","Harry Potter","Harry Potter și Piatra Filozofală / Harry Potter and the Philosopher’s Stone / Sorcerer’s Stone","Cum se numește banca vrăjitorilor pe care o vizitează cu Hagrid?","Gringotts.",""],
+  ["2","Prima noapte","Cu tricou turcoaz și pantaloni albaștri, avatarul clasic adună lemn, face unelte și își construiește adăpost într-o lume din blocuri.","Steve","Minecraft","Cum se numește creatura verde care se apropie în tăcere și explodează?","Creeper.","https://www.minecraft.net/content/dam/minecraftnet/games/minecraft/software/Minecraft-Monstrous-Compendium-revised.pdf#page=4"],
+  ["3","Planul de rezervă","Un adolescent din East Gackle pregătește farse elaborate împreună cu prietenul său Danny.","Andy Larkin / Andy","Ce-i cu Andy? / What’s with Andy?","Ce relație are Jen cu protagonistul?","Este sora lui.","https://www.animationexplorer.com/serie/10964/What"],
+  ["1","Frații","Un inginer își tatuează pe corp planuri mascate în desene și se lasă închis ca să-și scoată fratele din penitenciar.","Michael Scofield","Prison Break","Cum se numește penitenciarul din primul sezon?","Fox River.","https://www.hulu.com/series/d1d023da-ebb7-474c-b858-c4890e2d5757"],
+  ["0","Urme în nisip","Fiul unei familii nobile ajunge pe o planetă deșertică unde mai multe case se luptă pentru o resursă esențială. Căutăm filmul din 2021.","Paul Atreides","Dune (2021) / Dune: Part One","Cum se numește planeta deșertului?","Arrakis.",""],
+  ["2","Calul din apus","Membrul unei bande de proscriși e prins între loialitatea față de Dutch și îndoielile despre viitor, într-un western al Rockstar.","Arthur Morgan","Red Dead Redemption 2 / RDR2","Cum se numește banda lui Dutch?","Banda Van der Linde.",""],
+  ["1","Pălăria neagră","Un profesor de chimie din Albuquerque intră în lumea traficului de droguri alături de un fost elev și își construiește o identitate secretă.","Walter White","Breaking Bad","Ce pseudonim își alege profesorul?","Heisenberg.",""],
+  ["0","Pălăria de căpitan","Un pirat carismatic încearcă să-și recupereze corabia de la fostul său echipaj. Căutăm primul film al seriei.","Jack Sparrow","Pirații din Caraibe: Blestemul Perlei Negre / Pirates of the Caribbean: The Curse of the Black Pearl","Cum se numește corabia pe care încearcă să o recupereze?","Perla Neagră / Black Pearl.",""],
+  ["2","Ultima cursă","Un fost contrabandist primește sarcina de a escorta o adolescentă printr-o Americă devastată. Căutăm jocul de la Naughty Dog.","Joel Miller / Joel","The Last of Us / The Last of Us Part I","Cum o cheamă pe adolescenta pe care trebuie s-o escorteze?","Ellie.",""],
+  ["1","Valiza","O femeie ajunge la închisoarea Litchfield din cauza unei infracțiuni comise cu ani în urmă. În penitenciar o reîntâlnește pe fosta iubită.","Piper Chapman","Orange Is the New Black","Cum o cheamă pe fosta iubită cu care se reîntâlnește?","Alex Vause / Alex.",""],
+  ["3","Partenerul galben","Un antrenor la început de drum pornește din Pallet Town și primește un partener electric care refuză adesea să intre în minge.","Ash Ketchum / Satoshi","Pokémon / Pokémon: Indigo League","Ce Pokémon îi dă profesorul Oak la plecare?","Pikachu.","https://www.pokemon.com/uk/pokemon-news/watch-ash-and-pikachus-most-memorable-kanto-region-episodes-on-pokemon-tv"],
+  ["0","Alegerea","Ziua scrie cod. Noaptea caută răspunsuri ca hacker. Un străin îi oferă două pastile și șansa să afle natura realității.","Neo / Thomas Anderson","The Matrix / Matrix","Ce culoare are pastila pe care o alege?","Roșie.",""],
+  ["2","Testul imposibil","O participantă la experimente încearcă să evadeze dintr-un laborator cu un dispozitiv care deschide două porți legate. Apare un modul sferic foarte vorbăreț.","Chell","Portal 2","Cum se numește modulul sferic care vorbește cu ea?","Wheatley.",""],
+  ["1","Pantofi în Manhattan","O editorialistă din New York scrie despre relații și își povestește întâlnirile cu trei prietene apropiate.","Carrie Bradshaw","Sex and the City / Totul despre sex","Ce poreclă îi dă bărbatului cu care are o relație intermitentă?","Mr. Big / Big.",""],
+  ["0","În tabără","Un consultant dintr-un parc cu dinozauri antrenează un grup de velociraptori. Căutăm filmul din 2015.","Owen Grady","Jurassic World","Care este numele celui mai apropiat velociraptor al său?","Blue.",""],
+  ["2","Pălăria roșie","Un instalator cu mustață călătorește prin regate cu o șapcă vie, într-un joc 3D de pe Nintendo Switch.","Mario","Super Mario Odyssey","Cum se numește șapca vie?","Cappy.",""],
+  ["1","Cutia de carton","Un paleontolog se ceartă cu iubita lui despre sensul unei pauze în relație și își petrece serile într-o cafenea cu gașca.","Ross Geller","Friends / Prietenii tăi","Cum se numește cafeneaua în care se întâlnește gașca?","Central Perk.",""],
+  ["0","Instantaneul","Un adolescent fotograf din New York descoperă că poate urca pe pereți după o mușcătură. Căutăm filmul lui Sam Raimi din 2002.","Peter Parker / Spider-Man","Spider-Man (2002)","Cine îl interpretează în film?","Tobey Maguire.",""],
+  ["2","Două măști","Un tânăr erou din Brooklyn patrulează New Yorkul în pereche cu Peter, în jocul Insomniac pentru PS5 din 2023.","Miles Morales","Marvel’s Spider-Man 2 / Spider-Man 2","Ce putere îl ajută să dispară din câmpul vizual al inamicilor?","Camuflajul / invizibilitatea.","https://www.playstation.com/en-us/games/marvels-spider-man-2/?smcid=ma+"],
+  ["1","Lumini în perete","O fată cu puteri telekinetice evadează dintr-un laborator și se împrietenește cu niște copii din Hawkins.","Eleven / Unsprezece / Jane Hopper","Stranger Things","Ce fel de vafe preferă?","Eggo.",""],
+  ["3","Bizonul zburător","Un băiat cu o săgeată albastră pe cap poate învăța să stăpânească toate cele patru elemente. Căutăm serialul animat original.","Aang","Avatar: The Last Airbender / Avatar: Legenda lui Aang","Cum îl cheamă pe bizonul zburător al grupului?","Appa.",""],
+  ["0","Singur de Crăciun","Un băiat rămâne singur acasă de Crăciun și își apără casa cu capcane improvizate. Căutăm primul film.","Kevin McCallister / Kevin","Home Alone / Singur acasă","Cum își spun cei doi hoți după ce lasă robinetele deschise în casele jefuite?","Wet Bandits / Bandiții Uzi.",""],
+  ["2","Ieșirea de jos","Un prinț din lumea subpământeană încearcă din nou și din nou să iasă la suprafață. Căutăm primul joc Supergiant din serie.","Zagreus","Hades","Cine este tatăl pe care trebuie să-l înfrunte?","Hades.","https://www.supergiantgames.com/blog/hades-five-year-anniversary/"],
+  ["1","Mâna dreaptă","Un tânăr cu memorie excepțională începe să lucreze cu Harvey Specter la o firmă de avocatură, deși îi lipsește o diplomă esențială.","Mike Ross","Suits / Costume","Ce facultate de drept pretinde firma că a absolvit?","Harvard.",""],
+  ["0","Ultima petală","O tânără își ia locul tatălui într-un castel vrăjit. Căutăm lungmetrajul Disney cu Emma Watson.","Belle","Beauty and the Beast / Frumoasa și Bestia (2017)","În ce obiect de mobilier e transformat personajul Cogsworth?","Un ceas.",""],
+  ["2","Garda de nord","Un fost zeu războinic pleacă prin ținuturile nordice cu fiul său, pentru a împrăștia cenușa soției. Căutăm jocul din 2018.","Kratos","God of War (2018)","Cum îl cheamă pe fiul lui?","Atreus.",""],
+  ["1","Mâna de ajutor","O elevă cu umor macabru intră la Academia Nevermore și anchetează o serie de atacuri. Căutăm serialul cu Jenna Ortega.","Wednesday Addams","Wednesday","Cum se numește mâna vie care o ajută?","Thing / Mânuță.",""],
+  ["0","Arena","Un general roman trădat ajunge sclav și luptă în arenă. Caută să-l confrunte pe împăratul Commodus în filmul din 2000.","Maximus Decimus Meridius / Maximus","Gladiator","Cum îl cheamă pe actorul care îl interpretează pe Maximus?","Russell Crowe.",""],
 ];
-for(const [kind,title,clue,person,production,question,answer,source] of cinemaExtras){
-  cinemaCategories.push(kind);
-  cinemaDeck.push([title,clue,person,production,question,answer]);
-  cinemaSources.push(source);
-}
-const DEFAULT_FILM_ITEMS = cinemaDeck.map(([title,imageAlt,characterPrompt,franchisePrompt,imageSearchHint,funFactPrompt],i)=>({
-  id:"film-item-"+(i+1),title,imageAlt,characterPrompt,franchisePrompt,imageSearchHint,funFactPrompt,
-  imageUrl:"assets/cast"+i+([17,28].includes(i)?".png":".jpg"),funFactSourcePageUrl:cinemaSources[i]
+const cinemaCategories = cinemaDeck.map(([kind]) => kind);
+const cinemaSources = cinemaDeck.map(row => row[7]).filter(Boolean);
+const DEFAULT_FILM_ITEMS = cinemaDeck.map(([, title, imageAlt, characterPrompt, franchisePrompt, imageSearchHint, funFactPrompt, source], i) => ({
+  id: "film-item-" + (i + 1),
+  title, imageAlt, characterPrompt, franchisePrompt, imageSearchHint, funFactPrompt,
+  imageUrl: "",
+  funFactSourcePageUrl: source,
 }));
 
 // The host's own cards live in this browser, separately from the night's score.
 const customCinema=new Map();
-const cinemaFields={title:"Titlu scurt pe tablă",imageAlt:"Indiciu sub fotografie",characterPrompt:"Personaj",franchisePrompt:"Film, serial sau joc",imageSearchHint:"Întrebare despre curiozitate",funFactPrompt:"Răspuns la curiozitate"};
+const cinemaFields={title:"Titlu scurt pe tablă",imageAlt:"Indiciul rundei",characterPrompt:"Personaj",franchisePrompt:"Producție",imageSearchHint:"Întrebare bonus",funFactPrompt:"Răspuns la bonus"};
 function cinemaItem(item) {
-  return customCinema.get(item.id)||item;
+  return item ? customCinema.get(item.id) || item : null;
 }
 function setCinemaItem(id,data) {
   const prior=customCinema.get(id);
@@ -80,7 +63,7 @@ function setCinemaItem(id,data) {
 }
 const cinemaDb=new Promise(resolve=>{
   try{
-    const req=indexedDB.open("gameshow-cinema",1);
+    const req=indexedDB.open("gameshow-cinema-"+CINEMA_DECK_VERSION,1);
     req.onupgradeneeded=()=>req.result.createObjectStore("cards");
     req.onerror=()=>resolve(null);
     req.onsuccess=()=>{
@@ -101,7 +84,7 @@ async function cinemaEditor(){
   const dialog=document.createElement("dialog");
   dialog.className="cinema-editor";
   dialog.innerHTML=`<form><h2>Cardurile gazdei</h2>
-  <p>Înlocuiește un card cu propria fotografie și cele trei răspunsuri. Modificările rămân în acest browser.</p>
+  <p>Alege cardul numerotat și adaugă fotografia. Indiciul și răspunsurile sunt deja completate. Modificările rămân în acest browser.</p>
   <select name="slot" class="text-input" aria-label="Card">${DEFAULT_FILM_ITEMS.map((item,i)=>`<option value="${item.id}">${i+1} · ${item.title}</option>`).join("")}</select>
   <label>Imagine<input type="file" accept="image/jpeg,image/png,image/webp" name="picture"></label>
   ${Object.entries(cinemaFields).map(([field,label])=>`<label>${label}<input class="text-input" name="${field}" maxlength="240" required></label>`).join("")}
@@ -190,13 +173,16 @@ document.addEventListener("click",event=>{
 });
 
 function cinemaRound(item,round,team){
+  if (!item) return "";
+  const picture = item.imageUrl && !isPlaceholderImageUrl(item.imageUrl);
   const cards=[
-    ["character","Personaj","Cum se numește personajul sau sportivul?",item.characterPrompt],
-    ["franchise","Franciză","Din ce film, serial sau joc?",item.franchisePrompt],
+    ["character","Personaj","Cum se numește personajul?",item.characterPrompt],
+    ["franchise","Titlu","Din ce film, serial, joc sau animație?",item.franchisePrompt],
     ["funFact","Curiozitate",item.imageSearchHint,item.funFactPrompt]
   ];
   return `<section class="cinema-round">
-    <figure><img src="${escapeHtml(item.imageUrl)}" alt="Portretul rundei"><figcaption>${escapeHtml(item.imageAlt)}</figcaption></figure>
+    ${picture ? `<figure><img src="${escapeHtml(item.imageUrl)}" alt="Imaginea rundei"><figcaption>${escapeHtml(item.imageAlt)}</figcaption></figure>` :
+      `<article class="cinema-clue"><p class="kicker">Indiciu</p><p>${escapeHtml(item.imageAlt)}</p></article>`}
     <div class="cinema-answers">${cards.map(([key,title,question,answer])=>{
       const open=round.revealed[key],result=round.outcomesByTeam[team][key];
       const source=key==="funFact" && open && cinemaSources.includes(item.funFactSourcePageUrl);

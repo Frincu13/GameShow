@@ -27,6 +27,8 @@ Selectează cel puțin un jucător activ pentru fiecare echipă. La Shot Fake, m
 
 La cursele de cai poți continua după o reîncărcare de la ultima extragere salvată. Resetarea cursei șterge pariurile din acea cursă și redeschide ecranul de pariuri.
 
+Înainte de prima cursă, poți alege numărul de curse sau poți apăsa „Sari peste curse”. Proba apare ca „Omis” în meniu și poți ajunge la premiile finale. Dacă vă răzgândiți, deschide din nou proba din meniu. După o cursă plătită, „Câte mai jucăm?” îți permite să închei proba sau să o prelungești.
+
 La Ordinea corectă, arbitrul ascunde modelul cu cele cinci culori. Echipele schimbă pe rând două sticle și arbitrul introduce numărul de poziții corecte după fiecare schimb. Cu cinci culori distincte, patru potriviri implică automat cinci. O tură include o mutare pentru fiecare echipă. Dacă ambele obțin 5/5 în aceeași tură, primesc câte un punct și își păstrează mizele. Verifică rezultatul înainte să îl confirmi. Implicit sunt trei manșe.
 
 Butonul „Jocuri” permite schimbarea probei. Revino la o probă începută pentru a o continua. Lasă o cursă pornită să se încheie înainte de a schimba jocul. După ultima rundă a unei probe, apasă „Încheie jocul” dacă apare. Premiile finale se deschid după toate cele opt probe.
@@ -37,11 +39,11 @@ Fotografiile Altex, Dedeman, IKEA și Dacia sunt disponibile offline. Linkurile 
 
 ## Film sau joc?
 
-Alege între 1 și 36 de runde. Implicit sunt 12. Pentru un număr egal de tururi alege un total par. Cele trei file arată câte carduri mai sunt disponibile din fiecare categorie. Cardurile jucate dispar.
+Alege între 1 și 36 de runde. Implicit sunt 12. Pentru un număr egal de tururi alege un total par. Filele Filme, Seriale, Jocuri și Animație arată câte carduri mai sunt disponibile. Cardurile jucate dispar.
 
 După fiecare rezultat, „Câte mai jucăm?” stabilește câte runde mai rămân de acum înainte. Poți alege „Încheiem aici” sau poți continua. Dacă ați închis deja jocul, selectează-l din nou în meniu cât timp mai sunt carduri. Vei vedea o propunere de două runde suplimentare, în limita cardurilor rămase.
 
-Gazda întoarce fiecare card și marchează răspunsul. Personajul și producția valorează câte un punct, curiozitatea trei. Pariul se câștigă la minimum două răspunsuri corecte. Vezi [fișa gazdei](intrebari-film.md) și [sursele portretelor](surse-film.md). Din ecranul de prezentare poți personaliza fiecare card. Imaginile și răspunsurile personalizate rămân în browser, separat de exportul scorurilor.
+Rundele pornesc de la un indiciu scris. Gazda afișează pe rând răspunsurile și marchează rezultatul. Personajul și producția valorează câte un punct, curiozitatea trei. Pariul se câștigă la minimum două răspunsuri corecte. În [fișa gazdei](intrebari-film.md) găsești numărul fiecărui card, indiciile și răspunsurile. Din ecranul de prezentare poți adăuga câte o fotografie. Personalizările rămân în browser, separat de exportul scorurilor.
 
 ## Salvări
 

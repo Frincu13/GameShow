@@ -13,6 +13,10 @@ function roundCapacity(id){
   }
 }
 
+function canSkipRaces(){
+  return !isCurseRaceRunning() && !Object.values(state.curseRace.rounds).some(round => round.payoutApplied);
+}
+
 function readRoundPlans(clean,source){
   for(const id of GAME_ORDER){
     const max=roundCapacity(id);
@@ -20,7 +24,7 @@ function readRoundPlans(clean,source){
     clean.roundLimits[id]=clampNumber(total,1,max);
     if(clean.showUi.completedGameIds.includes(id)){
       const done=Math.round(sanitizeNumber(source.finishedRounds?.[id],clean.roundLimits[id]));
-      clean.finishedRounds[id]=clampNumber(done,1,max);
+      clean.finishedRounds[id]=clampNumber(done,id==="curse-de-cai"?0:1,max);
     }
   }
 }

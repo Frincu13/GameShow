@@ -71,6 +71,28 @@ const assert = require("node:assert/strict");
       return [reopened.teams.teamA.money, reopened.teams.teamA.score, price.betTeamA, price.answerTeamA, car.profitBonus, car.buyA, car.sellA];
     });
     assert.deepEqual(migrated, [12500, 3, 1200, 179.99, 5000, "20000", "25000"]);
+    await page.evaluate(() => {
+      state = cloneDefaultState();
+      state.showUi.completedGameIds = GAME_ORDER.filter(id => id !== "curse-de-cai");
+      renderAll();
+      saveState();
+    });
+    const race = page.locator('[data-show-select-game="curse-de-cai"]');
+    await race.click();
+    const beforeSkip = await balances();
+    await page.selectOption("[data-round-limit]", "5");
+    await page.click('[data-show-action="skip-races"]');
+    assert.equal(await page.evaluate(() => state.showUi.activeScreen), "end-screen");
+    assert.deepEqual(await balances(), beforeSkip);
+    await page.reload();
+    assert.equal(await page.evaluate(() => state.finishedRounds["curse-de-cai"]), 0);
+    await page.evaluate(() => setShowScreen("game-select"));
+    assert.match(await race.innerText(), /Omis/);
+    await race.click();
+    assert.equal(await page.inputValue("[data-round-limit]"), "5");
+    await page.click(".ready .primary-btn");
+    assert.equal(await page.evaluate(() => state.progress.currentRound), 1);
+    assert.equal(await page.evaluate(() => state.showUi.completedGameIds.includes("curse-de-cai")), false);
     assert.deepEqual(errors, []);
     console.log("OK explicit verdict, reload, undo and replay, stale tab, paid round recovery");
   } finally {

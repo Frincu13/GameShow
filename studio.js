@@ -39,7 +39,7 @@ const covers = {
     "tile": 3,
     "title": "Film sau joc?",
     "color": "#ba075d",
-    "rules": "Priviți fotografia și indiciul. Ghiciți personajul, filmul, serialul sau jocul și curiozitatea. După fiecare răspuns al echipei, gazda apasă „Arată răspunsul”, apoi „Corect” sau „Greșit”. Curiozitatea valorează triplu. Două răspunsuri corecte câștigă pariul."
+    "rules": "Citiți indiciul. Ghiciți personajul și titlul producției, apoi răspundeți la întrebarea bonus. După fiecare răspuns al echipei, gazda apasă „Arată răspunsul”, apoi „Corect” sau „Greșit”. Bonusul valorează trei puncte. Două răspunsuri corecte câștigă pariul."
   },
   "beer-pong": {
     "tile": 5,
@@ -59,11 +59,12 @@ function lobby() {
   const done = state.showUi.completedGameIds;
   return `<div class="lobby-head">
     <h1>Alege jocul<span>.</span> <small class="edition">Ediția 02</small></h1>
-    <div class="progress-label">${icon("flag")} ${done.length} / ${GAME_CONFIG.length} jucate</div>
+    <div class="progress-label">${icon("flag")} ${done.length} / ${GAME_CONFIG.length} încheiate</div>
     <button class="random" data-random>${icon("shuffle")} Joc aleatoriu</button>
     </div>
     <div class="games">${GAME_CONFIG.map(({ id }, index) => {
       const played = done.includes(id);
+      const skipped = played && id==="curse-de-cai" && state.finishedRounds[id]===0;
       const paused =
         state.showUi.paused?.[id] ||
         (state.progress.currentGame === id &&
@@ -71,7 +72,7 @@ function lobby() {
           isGameLineupReady(id));
       return `<button class="cover" data-show-select-game="${id}" style="--delay:${index * 32}ms">
         ${gameCover(id)}
-        <span class="number">${played ? icon("check") + " Jucat" : paused ? "Continuă" : String(index + 1).padStart(2, "0")}</span>
+        <span class="number">${skipped ? "Omis" : played ? icon("check") + " Jucat" : paused ? "Continuă" : String(index + 1).padStart(2, "0")}</span>
         <span class="caption">${covers[id].title}<small>Miză maximă ${getBetPercent(id)}%</small></span>
         <span class="launch">${icon("play")}</span>
       </button>`;
@@ -91,6 +92,7 @@ function gameBrief(id) {
     <div class="ready">
       <button class="secondary-btn" data-show-action="go-game-select">${icon("arrow-left")} Jocuri</button>
       <button class="secondary-btn" data-show-action="go-roster-management">${icon("users")} Editează echipele</button>
+      ${id==="curse-de-cai" && canSkipRaces()?'<button class="secondary-btn" data-show-action="skip-races">Sari peste curse</button>':""}
       <button class="primary-btn" data-show-action="confirm-lineup-start" ${hasAnyCurrentGameLineupMembers() && !(id === "trivia" && state.showUi.completedGameIds.includes(id)) ? "" : "disabled"}>${icon("play")} Începe runda ${state.progress.currentRound}</button>
     </div>
     <details class="lineup" ${count.includes(0) || document.querySelector(".lineup[open]") ? "open" : ""}>
