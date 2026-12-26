@@ -1,371 +1,83 @@
 # Film sau joc? · Fișa gazdei
 
-Fiecare card are un indiciu comun, două răspunsuri de câte 1 punct și o curiozitate de 3 puncte. Numerele corespund editorului. Când pregătești fotografiile, pune numărul cardului la începutul numelui fișierului. De exemplu, `01-tony-stark.jpg`.
-
-## Filme
-
-### 01 · Armura
-
-Un inventator miliardar își construiește o armură și, după ce lucrează singur, se alătură echipei care apără New Yorkul de o invazie.
-
-**Tony Stark / Iron Man** · *The Avengers / Răzbunătorii (2012)*
-
-**Bonus** — Cum se numește cubul albastru pe care îl fură Loki?
-
-Tesseractul.
-
-### 05 · Ultimul loc
-
-Un pilot veteran se întoarce în Formula 1 și intră într-o echipă fictivă, unde face pereche cu debutantul Joshua Pearce.
-
-**Sonny Hayes** · *F1: The Movie / F1 / Formula 1*
-
-**Bonus** — Cum se numește echipa fictivă pentru care pilotează cei doi?
-
-APXGP. [Sursă](https://tv.apple.com/us/movie/f1-the-movie/umc.cmc.3t6dvnnr87zwd4wmvpdx5came)
-
-### 09 · Scrisoarea
-
-Un băiat crescut de mătușă și unchi primește o scrisoare și află că are loc la o școală de magie. Căutăm primul film.
-
-**Harry Potter** · *Harry Potter și Piatra Filozofală / Harry Potter and the Philosopher’s Stone / Sorcerer’s Stone*
-
-**Bonus** — Cum se numește banca vrăjitorilor pe care o vizitează cu Hagrid?
-
-Gringotts.
-
-### 13 · Urme în nisip
-
-Fiul unei familii nobile ajunge pe o planetă deșertică unde mai multe case se luptă pentru o resursă esențială. Căutăm filmul din 2021.
-
-**Paul Atreides** · *Dune (2021) / Dune: Part One*
-
-**Bonus** — Cum se numește planeta deșertului?
-
-Arrakis.
-
-### 16 · Pălăria de căpitan
-
-Un pirat carismatic încearcă să-și recupereze corabia de la fostul său echipaj. Căutăm primul film al seriei.
-
-**Jack Sparrow** · *Pirații din Caraibe: Blestemul Perlei Negre / Pirates of the Caribbean: The Curse of the Black Pearl*
-
-**Bonus** — Cum se numește corabia pe care încearcă să o recupereze?
-
-Perla Neagră / Black Pearl.
-
-### 20 · Alegerea
-
-Ziua scrie cod. Noaptea caută răspunsuri ca hacker. Un străin îi oferă două pastile și șansa să afle natura realității.
-
-**Neo / Thomas Anderson** · *The Matrix / Matrix*
-
-**Bonus** — Ce culoare are pastila pe care o alege?
-
-Roșie.
-
-### 23 · În tabără
-
-Un consultant dintr-un parc cu dinozauri antrenează un grup de velociraptori. Căutăm filmul din 2015.
-
-**Owen Grady** · *Jurassic World*
-
-**Bonus** — Care este numele celui mai apropiat velociraptor al său?
-
-Blue.
-
-### 26 · Instantaneul
-
-Un adolescent fotograf din New York descoperă că poate urca pe pereți după o mușcătură. Căutăm filmul lui Sam Raimi din 2002.
-
-**Peter Parker / Spider-Man** · *Spider-Man (2002)*
-
-**Bonus** — Cine îl interpretează în film?
-
-Tobey Maguire.
-
-### 30 · Singur de Crăciun
-
-Un băiat rămâne singur acasă de Crăciun și își apără casa cu capcane improvizate. Căutăm primul film.
-
-**Kevin McCallister / Kevin** · *Home Alone / Singur acasă*
-
-**Bonus** — Cum își spun cei doi hoți după ce lasă robinetele deschise în casele jefuite?
-
-Wet Bandits / Bandiții Uzi.
-
-### 33 · Ultima petală
-
-O tânără își ia locul tatălui într-un castel vrăjit. Căutăm lungmetrajul Disney cu Emma Watson.
-
-**Belle** · *Beauty and the Beast / Frumoasa și Bestia (2017)*
-
-**Bonus** — În ce obiect de mobilier e transformat personajul Cogsworth?
-
-Un ceas.
-
-### 36 · Arena
-
-Un general roman trădat ajunge sclav și luptă în arenă. Caută să-l confrunte pe împăratul Commodus în filmul din 2000.
-
-**Maximus Decimus Meridius / Maximus** · *Gladiator*
-
-**Bonus** — Cum îl cheamă pe actorul care îl interpretează pe Maximus?
-
-Russell Crowe.
-
-## Seriale
-
-### 02 · Ziarul de scandal
-
-Tânăra pe care societatea londoneză o subestimează publică pe ascuns un buletin de scandal, sub un pseudonim.
-
-**Penelope Featherington / Penelope Bridgerton** · *Bridgerton*
-
-**Bonus** — Sub ce nume semnează articolele?
-
-Lady Whistledown. [Sursă](https://www.netflix.com/tudum/articles/bridgerton-season-3-ending)
-
-### 06 · Telefonul roz
-
-Un detectiv consultant locuiește cu un medic militar la 221B Baker Street. Adaptarea BBC mută acțiunea în Londra contemporană.
-
-**Sherlock Holmes** · *Sherlock (BBC)*
-
-**Bonus** — În primul episod, ce meserie are criminalul care își transportă victimele prin oraș?
-
-Șofer de taxi.
-
-### 08 · Diagnostic diferențial
-
-Un medic genial, cu baston și replici acide, rezolvă cazuri pe care ceilalți doctori nu reușesc să le diagnosticheze.
-
-**Gregory House / Dr. House** · *House M.D. / Dr. House*
-
-**Bonus** — Cum îl cheamă pe prietenul său oncolog?
-
-James Wilson / Wilson.
-
-### 12 · Frații
-
-Un inginer își tatuează pe corp planuri mascate în desene și se lasă închis ca să-și scoată fratele din penitenciar.
-
-**Michael Scofield** · *Prison Break*
-
-**Bonus** — Cum se numește penitenciarul din primul sezon?
-
-Fox River. [Sursă](https://www.hulu.com/series/d1d023da-ebb7-474c-b858-c4890e2d5757)
-
-### 15 · Pălăria neagră
-
-Un profesor de chimie din Albuquerque intră în lumea traficului de droguri alături de un fost elev și își construiește o identitate secretă.
-
-**Walter White** · *Breaking Bad*
-
-**Bonus** — Ce pseudonim își alege profesorul?
-
-Heisenberg.
-
-### 18 · Valiza
-
-O femeie ajunge la închisoarea Litchfield din cauza unei infracțiuni comise cu ani în urmă. În penitenciar o reîntâlnește pe fosta iubită.
-
-**Piper Chapman** · *Orange Is the New Black*
-
-**Bonus** — Cum o cheamă pe fosta iubită cu care se reîntâlnește?
-
-Alex Vause / Alex.
-
-### 22 · Pantofi în Manhattan
-
-O editorialistă din New York scrie despre relații și își povestește întâlnirile cu trei prietene apropiate.
-
-**Carrie Bradshaw** · *Sex and the City / Totul despre sex*
-
-**Bonus** — Ce poreclă îi dă bărbatului cu care are o relație intermitentă?
-
-Mr. Big / Big.
-
-### 25 · Cutia de carton
-
-Un paleontolog se ceartă cu iubita lui despre sensul unei pauze în relație și își petrece serile într-o cafenea cu gașca.
-
-**Ross Geller** · *Friends / Prietenii tăi*
-
-**Bonus** — Cum se numește cafeneaua în care se întâlnește gașca?
-
-Central Perk.
-
-### 28 · Lumini în perete
-
-O fată cu puteri telekinetice evadează dintr-un laborator și se împrietenește cu niște copii din Hawkins.
-
-**Eleven / Unsprezece / Jane Hopper** · *Stranger Things*
-
-**Bonus** — Ce fel de vafe preferă?
-
-Eggo.
-
-### 32 · Mâna dreaptă
-
-Un tânăr cu memorie excepțională începe să lucreze cu Harvey Specter la o firmă de avocatură, deși îi lipsește o diplomă esențială.
-
-**Mike Ross** · *Suits / Costume*
-
-**Bonus** — Ce facultate de drept pretinde firma că a absolvit?
-
-Harvard.
-
-### 35 · Mâna de ajutor
-
-O elevă cu umor macabru intră la Academia Nevermore și anchetează o serie de atacuri. Căutăm serialul cu Jenna Ortega.
-
-**Wednesday Addams** · *Wednesday*
-
-**Bonus** — Cum se numește mâna vie care o ajută?
-
-Thing / Mânuță.
-
-## Jocuri
-
-### 03 · Doi fugari
-
-Protagonista apare în al doilea trailer al jocului Rockstar alături de Jason. Cei doi ajung prinși într-o conspirație în statul fictiv Leonida.
-
-**Lucia Caminos / Lucia** · *Grand Theft Auto VI / GTA 6*
-
-**Bonus** — Cum se numește orașul inspirat de Miami care revine în joc?
-
-Vice City. [Sursă](https://www.rockstargames.com/newswire/article/3928aaa9471o3a/grand-theft-auto-vi-watch-trailer-2-now)
-
-### 07 · Fitil scurt
-
-O trăgătoare cu codițe albastre din Zaun poate schimba între o mitralieră și un lansator de rachete. Căutăm jocul de echipă de pe PC.
-
-**Jinx** · *League of Legends / LoL*
-
-**Bonus** — Cum se numește lansatorul de rachete?
-
-Fishbones. [Sursă](https://wiki.leagueoflegends.com/en-us/Jinx)
-
-### 10 · Prima noapte
-
-Cu tricou turcoaz și pantaloni albaștri, avatarul clasic adună lemn, face unelte și își construiește adăpost într-o lume din blocuri.
-
-**Steve** · *Minecraft*
-
-**Bonus** — Cum se numește creatura verde care se apropie în tăcere și explodează?
-
-Creeper. [Sursă](https://www.minecraft.net/content/dam/minecraftnet/games/minecraft/software/Minecraft-Monstrous-Compendium-revised.pdf#page=4)
-
-### 14 · Calul din apus
-
-Membrul unei bande de proscriși e prins între loialitatea față de Dutch și îndoielile despre viitor, într-un western al Rockstar.
-
-**Arthur Morgan** · *Red Dead Redemption 2 / RDR2*
-
-**Bonus** — Cum se numește banda lui Dutch?
-
-Banda Van der Linde.
-
-### 17 · Ultima cursă
-
-Un fost contrabandist primește sarcina de a escorta o adolescentă printr-o Americă devastată. Căutăm jocul de la Naughty Dog.
-
-**Joel Miller / Joel** · *The Last of Us / The Last of Us Part I*
-
-**Bonus** — Cum o cheamă pe adolescenta pe care trebuie s-o escorteze?
-
-Ellie.
-
-### 21 · Testul imposibil
-
-O participantă la experimente încearcă să evadeze dintr-un laborator cu un dispozitiv care deschide două porți legate. Apare un modul sferic foarte vorbăreț.
-
-**Chell** · *Portal 2*
-
-**Bonus** — Cum se numește modulul sferic care vorbește cu ea?
-
-Wheatley.
-
-### 24 · Pălăria roșie
-
-Un instalator cu mustață călătorește prin regate cu o șapcă vie, într-un joc 3D de pe Nintendo Switch.
-
-**Mario** · *Super Mario Odyssey*
-
-**Bonus** — Cum se numește șapca vie?
-
-Cappy.
-
-### 27 · Două măști
-
-Un tânăr erou din Brooklyn patrulează New Yorkul în pereche cu Peter, în jocul Insomniac pentru PS5 din 2023.
-
-**Miles Morales** · *Marvel’s Spider-Man 2 / Spider-Man 2*
-
-**Bonus** — Ce putere îl ajută să dispară din câmpul vizual al inamicilor?
-
-Camuflajul / invizibilitatea. [Sursă](https://www.playstation.com/en-us/games/marvels-spider-man-2/?smcid=ma+)
-
-### 31 · Ieșirea de jos
-
-Un prinț din lumea subpământeană încearcă din nou și din nou să iasă la suprafață. Căutăm primul joc Supergiant din serie.
-
-**Zagreus** · *Hades*
-
-**Bonus** — Cine este tatăl pe care trebuie să-l înfrunte?
-
-Hades. [Sursă](https://www.supergiantgames.com/blog/hades-five-year-anniversary/)
-
-### 34 · Garda de nord
-
-Un fost zeu războinic pleacă prin ținuturile nordice cu fiul său, pentru a împrăștia cenușa soției. Căutăm jocul din 2018.
-
-**Kratos** · *God of War (2018)*
-
-**Bonus** — Cum îl cheamă pe fiul lui?
-
-Atreus.
-
-## Animație
-
-### 04 · Bentița
-
-Un băiat blond din Satul Ascuns în Frunze visează să conducă satul și poartă în el o vulpe cu nouă cozi.
-
-**Naruto Uzumaki / Naruto** · *Naruto / Naruto Shippuden*
-
-**Bonus** — Cum se numește rangul de conducător la care aspiră?
-
-Hokage.
-
-### 11 · Planul de rezervă
-
-Un adolescent din East Gackle pregătește farse elaborate împreună cu prietenul său Danny.
-
-**Andy Larkin / Andy** · *Ce-i cu Andy? / What’s with Andy?*
-
-**Bonus** — Ce relație are Jen cu protagonistul?
-
-Este sora lui. [Sursă](https://www.animationexplorer.com/serie/10964/What)
-
-### 19 · Partenerul galben
-
-Un antrenor la început de drum pornește din Pallet Town și primește un partener electric care refuză adesea să intre în minge.
-
-**Ash Ketchum / Satoshi** · *Pokémon / Pokémon: Indigo League*
-
-**Bonus** — Ce Pokémon îi dă profesorul Oak la plecare?
-
-Pikachu. [Sursă](https://www.pokemon.com/uk/pokemon-news/watch-ash-and-pikachus-most-memorable-kanto-region-episodes-on-pokemon-tv)
-
-### 29 · Bizonul zburător
-
-Un băiat cu o săgeată albastră pe cap poate învăța să stăpânească toate cele patru elemente. Căutăm serialul animat original.
-
-**Aang** · *Avatar: The Last Airbender / Avatar: Legenda lui Aang*
-
-**Bonus** — Cum îl cheamă pe bizonul zburător al grupului?
-
-Appa.
+Fiecare card are un indiciu comun, două răspunsuri de câte 1 punct și un bonus de 3 puncte. Bonusurile sunt povești despre casting, producție și dezvoltare. Numerele corespund editorului. Pentru fotografii, folosește un nume care începe cu numărul cardului, de exemplu `01-tony-stark.jpg`.
+
+## Toate cele 36 de bonusuri
+
+| Nr. | Personaj | Producție | Întrebarea bonus | Răspuns și sursă |
+|---:|---|---|---|---|
+| 01 | Tony Stark / Iron Man | The Avengers / Răzbunătorii (2012) | Cu ani înainte să joace Tony Stark, Robert Downey Jr. discutase deja cu Marvel despre un alt rol. Ce antagonist era în discuție? | Doctor Doom. Jon Favreau a povestit că Marvel se întâlnise cu Downey Jr. pentru acel rol înainte de Iron Man. [Sursă](https://www.gamesradar.com/robert-downey-jr-doctor-doom-marvel-kevin-feige/) |
+| 02 | Penelope Featherington / Penelope Bridgerton | Bridgerton | Nicola Coughlan și Luke Newton au rupt din greșeală o piesă de mobilier în timpul unei scene intime. Ce era? | Un șezlong de interior. Cei doi s-au și fotografiat lângă piesa ruptă. [Sursă](https://www.digitalspy.com/tv/ustv/a61124473/bridgerton-nicola-coughlan-luke-newton-broken-furniture/) |
+| 03 | Lucia Caminos / Lucia | Grand Theft Auto VI / GTA 6 | Pe ce consolă a capturat Rockstar imaginile din prezentarea extinsă a jocului — PlayStation 5, Xbox Series X sau Switch 2? | PlayStation 5. Rockstar spune că prezentarea a fost realizată integral din imagini capturate în joc. [Sursă](https://www.rockstargames.com/VI/an-extended-look) |
+| 04 | Naruto Uzumaki / Naruto | Naruto / Naruto Shippuden | În povestea pilot din 1997, înainte ca seria să ia forma cunoscută, despre ce fel de spirite scria deja Masashi Kishimoto? | Spirite-vulpe. Versiunea pilot era o povestire de sine stătătoare, publicată cu doi ani înainte de serializarea manga. [Sursă](https://www.viz.com/blog/posts/exclusive-masashi-kishimoto-spotlight-254) |
+| 05 | Sonny Hayes | F1: The Movie / F1 / Formula 1 | Ca să obțină monoposturile din film, echipa a pornit de la șasiuri din ce categorie reală? | Formula 2. Au cumpărat șase șasiuri Dallara și le-au modificat cu ajutorul echipei Mercedes de Formula 1. [Sursă](https://www.formula1.com/en/latest/article/f1-explains-how-f1-the-movie-was-made-with-director-joseph-kosinski.2uaPicSZRTDSK1GoLMLBQ7) |
+| 06 | Sherlock Holmes | Sherlock (BBC) | Ce i s-a furat lui Martin Freeman chiar înainte de audiția pentru Watson, incident despre care spune că aproape l-a costat rolul? | Portofelul. A ajuns la audiție abătut și a avut impresia că n-a dat deloc bine. [Sursă](https://www.nme.com/news/tv/martin-freeman-reveals-how-he-nearly-blew-sherlock-883716) |
+| 07 | Jinx | League of Legends / LoL | Cum a prezentat Riot personajul chiar înainte de lansare — printr-un videoclip muzical animat, o reclamă cu actori sau o bandă desenată tipărită? | Printr-un videoclip muzical animat. Get Jinxed a fost publicat pe canalul oficial League of Legends. [Sursă](https://www.youtube.com/watch?v=0nlJuwO0GDs) |
+| 08 | Gregory House / Dr. House | House M.D. / Dr. House | Aflat la filmări în Namibia, Hugh Laurie a înregistrat audiția pentru House într-un loc din hotel cu lumină mai bună. Unde? | În baia hotelului. Lumina a făcut din baie locul potrivit pentru autoaudiție. [Sursă](https://www.everand.com/book/709049720/House-M-D-The-Official-Guide-to-the-Hit-Medical-Drama) |
+| 09 | Harry Potter | Harry Potter și Piatra Filozofală / Harry Potter and the Philosopher’s Stone / Sorcerer’s Stone | În ce fel de loc l-a întâlnit întâmplător producătorul David Heyman pe Daniel Radcliffe, înainte să îl convingă să dea probe pentru Harry? | La teatru. Radcliffe era în public, iar producătorul l-a recunoscut. [Sursă](https://www.the-independent.com/arts-entertainment/films/features/harry-potter-oral-history-b1956082.html) |
+| 10 | Steve | Minecraft | Creeperul a apărut dintr-o greșeală de modelare. Ce animal încerca să facă Notch când a încurcat dimensiunile? | Un porc. Proporțiile greșite au dat forma creaturii, pe care a păstrat-o în joc. [Sursă](https://www.minecraft.net/en-us/article/meet-creeper) |
+| 11 | Andy Larkin / Andy | Ce-i cu Andy? / What’s with Andy? | Andy Griffiths spune că băiatul din cărțile care au inspirat serialul e bazat pe cineva real. Pe cine? | Pe el însuși când era copil. Personajul pune în practică inclusiv farse pe care autorul doar le imagina. [Sursă](https://andygriffiths.com.au/just-books/) |
+| 12 | Michael Scofield | Prison Break | Cât dura să îi aplice lui Wentworth Miller tatuajul complet pentru filmări — 40 de minute, 2 ore sau 4 ore? | Aproximativ patru ore. Atât spune actorul că dura machiajul când era nevoie de tatuajul complet. [Sursă](https://www.justjared.com/2014/07/18/prison-breaks-wentworth-miller-to-details-i-feel-more-fully-expressed-after-coming-out/) |
+| 13 | Paul Atreides | Dune (2021) / Dune: Part One | Pentru sunetul unui vierme care înghite un utilaj, ce a înregistrat designerul de sunet după ce a încercat și cu furtunul unui aspirator? | Propriul zgomot de aspirare, făcut cu gura. L-a înregistrat cu o lavalieră și l-a încetinit la un sfert din viteză. [Sursă](https://blog.prosoundeffects.com/mark-mangini-on-his-new-book) |
+| 14 | Arthur Morgan | Red Dead Redemption 2 / RDR2 | Scenariul poveștii principale a depășit ce prag — 200, 1.000 sau 2.000 de pagini? | Peste 2.000 de pagini. Misiunile secundare și replicile ambientale au mai adăugat alte mii. [Sursă](https://www.gq-magazine.co.uk/article/red-dead-redemption-2-interview) |
+| 15 | Walter White | Breaking Bad | De câte duble a avut nevoie Bryan Cranston ca să arunce pizza și s-o facă să aterizeze pe acoperiș? | De una singură. Cranston spune că i-a ieșit din prima. [Sursă](https://www.routemagazine.us/stories/a-conversation-with-bryan-cranston) |
+| 16 | Jack Sparrow | Pirații din Caraibe: Blestemul Perlei Negre / Pirates of the Caribbean: The Curse of the Black Pearl | Ce chitarist celebru, care a ajuns să joace și în serie, i-a servit lui Johnny Depp drept inspirație pentru personaj? | Keith Richards, de la The Rolling Stones. Depp l-a menționat printre influențele lui Jack Sparrow. [Sursă](https://www.festival-cannes.com/en/2011/johnny-depp-jack-sparrow-is-a-weird-combination-of-keith-richard-and-pepe-le-pew/) |
+| 17 | Joel Miller / Joel | The Last of Us / The Last of Us Part I | Troy Baker l-a jucat pe Joel în joc. A apărut și în serialul HBO. A jucat acolo tot rolul lui Joel sau un alt personaj? | Un alt personaj, James, din grupul lui David. Joel este interpretat în serial de Pedro Pascal. [Sursă](https://www.thewrap.com/last-of-us-episode-8-troy-baker-interview/) |
+| 18 | Suzanne Warren / Crazy Eyes | Orange Is the New Black | Uzo Aduba alerga în liceu și în facultate. Pentru ce personaj a dat prima dată probe, înainte să fie distribuită ca Suzanne? | Janae Watson, atleta. Agentul ei credea că experiența la atletism o face potrivită pentru Janae. [Sursă](https://www.bostonmagazine.com/arts-entertainment/2015/04/19/uzo-aduba-boston-marathon-oitnb-season-3/) |
+| 19 | Ash Ketchum / Satoshi | Pokémon / Pokémon: Indigo League | În dublajul englezesc al anime-ului, vocea obișnuită a lui Pikachu a fost înregistrată din nou în engleză sau s-au păstrat înregistrările japoneze? | S-au păstrat înregistrările japoneze ale actriței Ikue Ōtani. [Sursă](https://www.howtodrawmanga.com/blogs/peek-at-chu/69336005-pika-chu-an-interview-with-ikue-otani-the-voice-of-pikachu) |
+| 20 | Neo / Thomas Anderson | The Matrix / Matrix | Pentru efectul bullet time, echipa a înconjurat actorul cu mai multe aparate. Ce a folosit în principal pentru acea secvență — aparate foto, camere de supraveghere sau camere de filmat subacvatice? | Aparate foto declanșate pe rând. Echipa de efecte a folosit până la 120. [Sursă](https://theasc.com/article/the-end-of-the-century-as-we-knew-it-the-1990s/) |
+| 21 | Chell | Portal 2 | Pe ce actor și cocreator al serialului britanic The Office l-a ales Valve pentru vocea lui Wheatley? | Stephen Merchant. A înregistrat vocea modulului sferic care o însoțește pe Chell. [Sursă](https://www.youtube.com/watch?v=jt0dt3QGVcc) |
+| 22 | Carrie Bradshaw | Sex and the City / Totul despre sex | Cât a costat tutu-ul din genericul serialului, potrivit creatoarei de costume — 5, 50 sau 500 de dolari? | 5 dolari. Patricia Field l-a găsit într-un coș dintr-un showroom. [Sursă](https://www.vogue.com/article/sex-in-the-city-costumes-patricia-field-book) |
+| 23 | Owen Grady | Jurassic World | Ca să stabilească mișcările celor patru velociraptori, echipa ILM a pus patru persoane să-i interpreteze. Din ce departament veneau? | Erau animatori de la Industrial Light & Magic. Și-au jucat propriile referințe pentru mișcările raptorilor. [Sursă](https://www.fxguide.com/fxfeatured/a-whole-new-jurassic-world/) |
+| 24 | Mario | Super Mario Odyssey | Pentru noua mecanică, creatorii au vrut ca Mario să arunce ceva ce fanii recunosc imediat. Ce obiect au ales? | Șapca roșie. Regizorul Kenta Motokura a explicat că echipa voia să pornească de la un obiect deja familiar. [Sursă](https://www.gq.com/story/super-mario-odyssey-director) |
+| 25 | Monica Geller | Friends / Prietenii tăi | Ce rol i-au oferit inițial producătorii lui Courteney Cox, înainte ca ea să le spună că se vede în rolul Monicăi? | Rachel. Courteney Cox a preferat rolul Monicăi, iar Rachel a fost interpretată de Jennifer Aniston. [Sursă](https://www.vanityfair.com/hollywood/2012/04/friends-oral-history-jennifer-aniston-rachel-green) |
+| 26 | Peter Parker / Spider-Man | Spider-Man (2002) | Cum a fost filmată prinderea tăvii și a mâncării în cantină — cu obiecte reale sau cu mâncarea adăugată digital? | Cu obiecte reale. Tobey Maguire chiar a prins tava și mâncarea. Echipa a folosit o substanță lipicioasă pe tavă și a repetat scena de multe ori. [Sursă](https://www.the-independent.com/arts-entertainment/films/news/that-spiderman-tray-scene-wasn-t-cgi-took-tobey-maguire-156-takes-a7358816.html) |
+| 27 | Miles Morales | Marvel’s Spider-Man 2 / Spider-Man 2 | Pentru ca eroii să traverseze mai repede harta extinsă, ce a adăugat Insomniac pe lângă legănatul pe pânze? | Aripi de pânză pentru planare. Curenții de aer pot accelera zborul. [Sursă](https://blog.playstation.com/2023/05/24/marvels-spider-man-2-gameplay-revealed/) |
+| 28 | Eleven / Unsprezece / Jane Hopper | Stranger Things | Pentru lookul din primul sezon, Millie Bobby Brown a purtat o perucă sau chiar și-a tuns părul? | Chiar și-a tuns părul. Pentru sezoane ulterioare, departamentul de coafură a recreat lookul cu perucă. [Sursă](https://www.netflix.com/tudum/articles/everything-to-know-about-elevens-shaved-head-in-stranger-things) |
+| 29 | Aang | Avatar: The Last Airbender / Avatar: Legenda lui Aang | Ca luptele din animație să pară credibile, echipa și-a construit mișcările pornind de la coregrafie de dans, lupte de wrestling sau arte marțiale chinezești? | Arte marțiale chinezești. Consultantul Sifu Kisu a lucrat cu echipa ca stilurile de luptă să se distingă. [Sursă](https://www.youtube.com/watch?v=DJ86QWzI2Wo) |
+| 30 | Kevin McCallister / Kevin | Home Alone / Singur acasă | În scena cu loțiunea după ras, ce a făcut Macaulay Culkin diferit față de indicația regizorului? | Și-a ținut palmele lipite de obraji în timp ce țipa. Indicația era să le îndepărteze imediat. [Sursă](https://www.justjared.com/2024/12/27/home-alone-director-reveals-macaulay-culkin-partly-improvised-an-iconic-scene/) |
+| 31 | Zagreus | Hades | Pentru aniversarea jocului, Supergiant a înregistrat o versiune orchestrală a piesei finale In the Blood. În ce studio londonez celebru a înregistrat orchestra? | Abbey Road, Studio 1. [Sursă](https://www.supergiantgames.com/blog/hades-five-year-anniversary/) |
+| 32 | Mike Ross | Suits / Costume | În prima variantă a scenariului, Mike și Harvey aveau o altă meserie. Ce erau înainte să fie rescriși ca avocați? | Bancheri de investiții. Creatorul Aaron Korsh lucrase chiar el în domeniu. [Sursă](https://www.netflix.com/tudum/articles/suits-reunion-atx-tv-festival-recap) |
+| 33 | Belle | Beauty and the Beast / Frumoasa și Bestia (2017) | Ce purta Dan Stevens la picioare când a filmat valsul cu Emma Watson, ca să aibă înălțimea Bestiei? | Picioroange. A dansat cu ele și cu un costum de captură a mișcării. [Sursă](https://www.notquitesusie.com/2017/03/exclusive-interview-emma-watson-belle-dan-stevens-beast-beauty-beast.html) |
+| 34 | Kratos | God of War (2018) | Ce regulă și-a impus echipa pentru cameră, de la începutul jocului până la final? | Un cadru continuu, fără tăieturi vizibile, inclusiv între scene și gameplay. [Sursă](https://sms.playstation.com/stories/evolving-our-tech-building-powerful-and-unique-game-talented-creatives) |
+| 35 | Wednesday Addams | Wednesday | Ce meserie are Victor Dorobanțu, românul care joacă mâna vie din serial? | Este magician. Echipa a folosit jocul mâinii lui în scenele cu Thing. [Sursă](https://www.netflix.com/tudum/articles/wednesday-season-2-character-cast-guide) |
+| 36 | Maximus Decimus Meridius / Maximus | Gladiator | După moartea lui Oliver Reed în timpul filmărilor, ce a refolosit echipa ca să-i poată încheia povestea lui Proximo? | Cadre cu Reed filmate anterior, integrate în scenele rescrise. Producătorul Doug Wick a povestit cum au reconstruit astfel dialogul cu Maximus. [Sursă](https://comicbook.com/movies/news/gladiator-interview-doug-wick-20th-anniversary-blu-ray-russell-crowe/) |
+
+## Indiciile afișate echipelor
+
+1. **Armura** — Un inventator miliardar își construiește o armură și, după ce lucrează singur, se alătură echipei care apără New Yorkul de o invazie.
+2. **Ziarul de scandal** — Tânăra pe care societatea londoneză o subestimează publică pe ascuns un buletin de scandal, sub un pseudonim.
+3. **Doi fugari** — Protagonista apare în al doilea trailer al jocului Rockstar alături de Jason. Cei doi ajung prinși într-o conspirație în statul fictiv Leonida.
+4. **Bentița** — Un băiat blond din Satul Ascuns în Frunze visează să conducă satul și poartă în el o vulpe cu nouă cozi.
+5. **Ultimul loc** — Un pilot veteran se întoarce în Formula 1 și intră într-o echipă fictivă, unde face pereche cu debutantul Joshua Pearce.
+6. **Telefonul roz** — Un detectiv consultant locuiește cu un medic militar la 221B Baker Street. Adaptarea BBC mută acțiunea în Londra contemporană.
+7. **Fitil scurt** — O trăgătoare cu codițe albastre din Zaun poate schimba între o mitralieră și un lansator de rachete. Căutăm jocul de echipă de pe PC.
+8. **Diagnostic diferențial** — Un medic genial, cu baston și replici acide, rezolvă cazuri pe care ceilalți doctori nu reușesc să le diagnosticheze.
+9. **Scrisoarea** — Un băiat crescut de mătușă și unchi primește o scrisoare și află că are loc la o școală de magie. Căutăm primul film.
+10. **Prima noapte** — Cu tricou turcoaz și pantaloni albaștri, avatarul clasic adună lemn, face unelte și își construiește adăpost într-o lume din blocuri.
+11. **Planul de rezervă** — Un adolescent din East Gackle pregătește farse elaborate împreună cu prietenul său Danny.
+12. **Frații** — Un inginer își tatuează pe corp planuri mascate în desene și se lasă închis ca să-și scoată fratele din penitenciar.
+13. **Urme în nisip** — Fiul unei familii nobile ajunge pe o planetă deșertică unde mai multe case se luptă pentru o resursă esențială. Căutăm filmul din 2021.
+14. **Calul din apus** — Membrul unei bande de proscriși e prins între loialitatea față de Dutch și îndoielile despre viitor, într-un western al Rockstar.
+15. **Pălăria neagră** — Un profesor de chimie din Albuquerque intră în lumea traficului de droguri alături de un fost elev și își construiește o identitate secretă.
+16. **Pălăria de căpitan** — Un pirat carismatic încearcă să-și recupereze corabia de la fostul său echipaj. Căutăm primul film al seriei.
+17. **Ultima cursă** — Un fost contrabandist primește sarcina de a escorta o adolescentă printr-o Americă devastată. Căutăm jocul de la Naughty Dog.
+18. **Privirea intensă** — O deținută de la Litchfield, cunoscută pentru privirea intensă, îi spune lui Piper «Dandelion» și își dorește să se apropie de ea.
+19. **Partenerul galben** — Un antrenor la început de drum pornește din Pallet Town și primește un partener electric care refuză adesea să intre în minge.
+20. **Alegerea** — Ziua scrie cod. Noaptea caută răspunsuri ca hacker. Un străin îi oferă două pastile și șansa să afle natura realității.
+21. **Testul imposibil** — O participantă la experimente încearcă să evadeze dintr-un laborator cu un dispozitiv care deschide două porți legate. Apare un modul sferic foarte vorbăreț.
+22. **Pantofi în Manhattan** — O editorialistă din New York scrie despre relații și își povestește întâlnirile cu trei prietene apropiate.
+23. **În tabără** — Un consultant dintr-un parc cu dinozauri antrenează un grup de velociraptori. Căutăm filmul din 2015.
+24. **Pălăria roșie** — Un instalator cu mustață călătorește prin regate cu o șapcă vie, într-un joc 3D de pe Nintendo Switch.
+25. **Apartamentul mov** — O bucătăreasă competitivă locuiește într-un apartament cu pereți mov din New York. Îi place să organizeze totul și e sora lui Ross.
+26. **Instantaneul** — Un adolescent fotograf din New York descoperă că poate urca pe pereți după o mușcătură. Căutăm filmul lui Sam Raimi din 2002.
+27. **Două măști** — Un tânăr erou din Brooklyn patrulează New Yorkul în pereche cu Peter, în jocul Insomniac pentru PS5 din 2023.
+28. **Lumini în perete** — O fată cu puteri telekinetice evadează dintr-un laborator și se împrietenește cu niște copii din Hawkins.
+29. **Bizonul zburător** — Un băiat cu o săgeată albastră pe cap poate învăța să stăpânească toate cele patru elemente. Căutăm serialul animat original.
+30. **Singur de Crăciun** — Un băiat rămâne singur acasă de Crăciun și își apără casa cu capcane improvizate. Căutăm primul film.
+31. **Ieșirea de jos** — Un prinț din lumea subpământeană încearcă din nou și din nou să iasă la suprafață. Căutăm primul joc Supergiant din serie.
+32. **Mâna dreaptă** — Un tânăr cu memorie excepțională începe să lucreze cu Harvey Specter la o firmă de avocatură, deși îi lipsește o diplomă esențială.
+33. **Ultima petală** — O tânără își ia locul tatălui într-un castel vrăjit. Căutăm lungmetrajul Disney cu Emma Watson.
+34. **Garda de nord** — Un fost zeu războinic pleacă prin ținuturile nordice cu fiul său, pentru a împrăștia cenușa soției. Căutăm jocul din 2018.
+35. **Mâna de ajutor** — O elevă cu umor macabru intră la Academia Nevermore și anchetează o serie de atacuri. Căutăm serialul cu Jenna Ortega.
+36. **Arena** — Un general roman trădat ajunge sclav și luptă în arenă. Caută să-l confrunte pe împăratul Commodus în filmul din 2000.

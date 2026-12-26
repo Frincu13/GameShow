@@ -43,6 +43,7 @@ const assert=require("node:assert/strict");
           choose('[data-show-film-reveal="'+key+'"]');
           choose('[data-show-film-outcome="'+key+':correct"]');
         }
+        if(!q(".cinema-round a")?.href.startsWith("https://"))throw Error("Missing bonus source "+i);
         advance();
         return round.selectedItemId;
       },i);
