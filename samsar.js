@@ -250,7 +250,7 @@ function samsarJuryPanel(round,client) {
       <label for="jury-json">Răspunsul de la ChatGPT</label>
       <textarea id="jury-json" class="text-input" data-jury-json rows="4" maxlength="16000" spellcheck="false">${escapeHtml(round.juryDraft)}</textarea>
       <button class="secondary-btn" data-read-jury>Verifică JSON și preia notele</button>
-      <p class="field-error" data-jury-feedback role="status"></p>
+      <div class="field-error" data-jury-feedback role="status"></div>
     </section>`}
     ${report ? `<section class="car-jury" data-jury-preview tabindex="-1" aria-labelledby="jury-verdict-title">
       <h3 id="jury-verdict-title">${round.payoutApplied ? "Evaluarea ofertelor" : "Previzualizare verdict"}</h3>
@@ -262,9 +262,18 @@ function samsarJuryPanel(round,client) {
     </section>` : ""}`;
 }
 
-function samsarJuryFeedback(message) {
+function samsarJuryFeedback(message, items = []) {
   const feedback=document.querySelector("[data-jury-feedback]");
-  if (feedback) feedback.textContent=message;
+  if (!feedback) return;
+  feedback.textContent=message;
+  if (!items.length) return;
+  const list=document.createElement("ul");
+  for (const item of items) {
+    const entry=document.createElement("li");
+    entry.textContent=item;
+    list.append(entry);
+  }
+  feedback.append(list);
 }
 
 function importSamsarJury() {
@@ -282,8 +291,10 @@ function importSamsarJury() {
     return samsarJuryFeedback("Răspunsul nu corespunde ofertelor curente. Copiază din nou cazul acestei runde.");
   }
   if (response.status==="date_lipsa") {
-    const missing=Array.isArray(response.lipsuri) ? response.lipsuri.filter(item=>typeof item==="string") : [];
-    return samsarJuryFeedback("Trimite-i lui ChatGPT informațiile lipsă și cere din nou JSON. "+missing.join(" · ").slice(0,800));
+    const missing=Array.isArray(response.lipsuri)
+      ? response.lipsuri.filter(item=>typeof item==="string" && item.trim())
+      : [];
+    return samsarJuryFeedback("Trimite-i lui ChatGPT informațiile lipsă și cere din nou JSON.",missing);
   }
   const report=response.status==="evaluat" ? readJuryReport(response) : null;
   if (!report) return samsarJuryFeedback("Aștept 9 note între 0 și 10 pentru fiecare echipă, cu motive și un rezumat.");
