@@ -43,7 +43,7 @@ Alege între 1 și 36 de runde. Implicit sunt 12. Pentru un număr egal de turur
 
 După fiecare rezultat, „Câte mai jucăm?” stabilește câte runde mai rămân de acum înainte. Poți alege „Încheiem aici” sau poți continua. Dacă ați închis deja jocul, selectează-l din nou în meniu cât timp mai sunt carduri. Vei vedea o propunere de două runde suplimentare, în limita cardurilor rămase.
 
-Rundele pornesc de la un indiciu scris. Gazda afișează pe rând răspunsurile și marchează rezultatul. Personajul și producția valorează câte un punct, curiozitatea trei. Pariul se câștigă la minimum două răspunsuri corecte. În [fișa gazdei](intrebari-film.md) găsești numărul fiecărui card, indiciile și răspunsurile. Din ecranul de prezentare poți adăuga câte o fotografie. Personalizările rămân în browser, separat de exportul scorurilor.
+Rundele pornesc cu fotografia personajului și un indiciu scris. Gazda afișează pe rând răspunsurile și marchează rezultatul. Personajul și producția valorează câte un punct, curiozitatea trei. Pariul se câștigă la minimum două răspunsuri corecte. În [fișa gazdei](intrebari-film.md) găsești numărul fiecărui card, indiciile și răspunsurile. Din ecranul de prezentare poți înlocui fotografiile. Personalizările rămân în browser, separat de exportul scorurilor. Vezi și [sursele fotografiilor](assets/personaje/surse.txt).
 
 ## Salvări
 

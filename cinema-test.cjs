@@ -37,8 +37,11 @@ const assert=require("node:assert/strict");
         const round=getOrCreateFilmRoundState();
         if(round.teamKey!==(i%2?"teamA":"teamB"))throw Error("turn "+i);
         advance(); advance();
-        const clue=q(".cinema-clue");
-        if(!clue || clue.innerText.length<25 || q(".cinema-round img"))throw Error("Missing text-only clue "+i);
+        const picture=q(".cinema-round img");
+        const number=round.selectedItemId.replace("film-item-","").padStart(2,"0");
+        if(!picture?.getAttribute("src").endsWith("/"+number+".jpg"))throw Error("Wrong picture for card "+number);
+        await picture.decode();
+        if(!q(".cinema-round figcaption")?.innerText)throw Error("Missing clue "+number);
         for(const key of FILM_COMPONENT_KEYS){
           choose('[data-show-film-reveal="'+key+'"]');
           choose('[data-show-film-outcome="'+key+':correct"]');

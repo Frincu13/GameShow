@@ -45,7 +45,7 @@ const cinemaSources = cinemaDeck.map(row => row[7]).filter(Boolean);
 const DEFAULT_FILM_ITEMS = cinemaDeck.map(([, title, imageAlt, characterPrompt, franchisePrompt, imageSearchHint, funFactPrompt, source], i) => ({
   id: "film-item-" + (i + 1),
   title, imageAlt, characterPrompt, franchisePrompt, imageSearchHint, funFactPrompt,
-  imageUrl: "",
+  imageUrl: `assets/personaje/${String(i + 1).padStart(2, "0")}.jpg`,
   funFactSourcePageUrl: source,
 }));
 

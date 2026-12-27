@@ -39,7 +39,7 @@ const covers = {
     "tile": 3,
     "title": "Film sau joc?",
     "color": "#ba075d",
-    "rules": "Citiți indiciul. Ghiciți personajul și titlul producției, apoi răspundeți la întrebarea bonus. După fiecare răspuns al echipei, gazda apasă „Arată răspunsul”, apoi „Corect” sau „Greșit”. Bonusul valorează trei puncte. Două răspunsuri corecte câștigă pariul."
+    "rules": "Priviți fotografia și citiți indiciul. Ghiciți personajul și titlul producției, apoi răspundeți la întrebarea bonus. După fiecare răspuns al echipei, gazda apasă „Arată răspunsul”, apoi „Corect” sau „Greșit”. Bonusul valorează trei puncte. Două răspunsuri corecte câștigă pariul."
   },
   "beer-pong": {
     "tile": 5,
