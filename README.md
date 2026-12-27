@@ -84,7 +84,7 @@ Aveți 18 clienți, dintre care 6 sunt incluși implicit. Fiecare reprezentant c
 
 1. Pentru fiecare ofertă, introduceți linkul, prețul de cumpărare și prețul de vânzare propus clientului, în euro.
 2. Dezvăluiți preferințele și apăsați „Copiază cazul pentru ChatGPT”. Promptul include profilul complet al clientului, ambele oferte și formatul JSON. Arbitrul verifică pozele și documentația versiunii. Dotările opționale cer dovezi pentru mașina din ofertă. Dacă un anunț nu se deschide, adăugați în același chat capturi sau detaliile solicitate.
-3. Lipiți răspunsul în joc și apăsați „Verifică JSON și preia notele”. Jocul validează răspunsul pentru oferta curentă și arată mediile, motivele și sumele care vor intra sau ieși din bugete. Puteți introduce mediile și manual.
+3. Lipiți răspunsul în joc și apăsați „Verifică JSON și preia notele”. Jocul validează răspunsul pentru oferta curentă și arată mediile și plata propusă. „Vezi notele pe criterii” afișează punctajele celor două echipe. Deschideți „Vezi motivul” la criteriul pe care vreți să îl discutați. Puteți introduce mediile și manual.
 4. Verificați verdictul și confirmați plata. Dacă ați schimbat o ofertă după copiere, copiați cazul din nou și cereți o evaluare actualizată.
 
 Fiecare ofertă primește nouă note cu ponderi egale. Clientul acceptă un preț de vânzare până la 10% peste limita superioară a bugetului țintă, fără a depăși maximul absolut al profilului. Nota de preț este 10 până la limita țintei, 7 până la plafon inclusiv și 0 peste. Jocul afișează „Interesat” la sau sub plafon și „Refuzat” peste plafon. Mediile se rotunjesc la două zecimale.

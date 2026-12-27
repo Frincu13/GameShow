@@ -1428,7 +1428,7 @@ details[open] > summary {
 .car-judge details[open]>* {margin-bottom:10px}
 .car-judge textarea {width:100%}
 .car-jury{width:100%;display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 14px;padding:14px 16px;border:1px solid #ffffff24;border-radius:14px;background:#1a2037;text-align:left}
-.car-jury :is(h3,p,dl,dd){margin:0}
+.car-jury :is(h3,p){margin:0}
 .car-jury :is(h3,label,textarea,details,strong,.field-error){grid-column:1/-1}
 .car-jury .field-error{overflow-wrap:anywhere}
 .car-jury .field-error ul{margin:8px 0 0;padding-inline-start:20px}
@@ -1442,8 +1442,17 @@ details[open] > summary {
 .car-verdict strong{color:var(--lime)}
 .car-verdict.is-refused strong{color:#ffabb9}
 @media(max-width:620px){.car-verdicts{grid-template-columns:1fr}}
-.car-jury dt{margin-top:8px;font-weight:650;color:var(--lime)}
-.car-jury dd{margin-top:3px}
+.car-jury-breakdown .car-jury-criterion{margin:0 0 6px;border:1px solid #ffffff24;border-radius:10px;background:#282c48}
+.car-jury-criterion>summary{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.5fr) auto;align-items:center;gap:8px 14px;padding:10px 12px;list-style:none}
+.car-jury-criterion>summary::-webkit-details-marker{display:none}
+.car-jury-marks{display:flex;flex-wrap:wrap;gap:4px 14px}
+.car-jury-expand{color:var(--lime);font-weight:650}
+.car-jury-criterion:not([open]) .car-jury-hide-reason,.car-jury-criterion[open] .car-jury-show-reason{display:none}
+.car-judge .car-jury-criterion[open]>summary{margin-bottom:0}
+.car-jury-reasons{display:grid;gap:8px;padding:10px 12px;border-top:1px solid #ffffff24;overflow-wrap:anywhere}
+.car-jury-reasons strong{display:block;color:#cad3ff}
+.car-judge .car-jury-criterion[open]>.car-jury-reasons{margin-bottom:0}
+@media(max-width:620px){.car-jury-criterion>summary{grid-template-columns:1fr}}
 @media(max-width:620px){.car-jury{grid-template-columns:1fr;padding:12px}.car-jury button{justify-self:start}}
 @media(max-width:760px){
   .car-brief,.car-list,.car-links {grid-template-columns:1fr}

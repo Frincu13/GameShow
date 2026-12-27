@@ -246,11 +246,13 @@ ${JSON.stringify(teams, null, 2)}
 Notează fiecare ofertă pe exact aceste 9 criterii, în ordinea de mai jos, cu numere între 0 și 10. Justifică fiecare notă într-o propoziție. Specifică în motiv ce ai dedus din fotografia mașinii, ce ai verificat din documentația versiunii și ce rămâne neconfirmat. Include în rezumat numele surselor sau linkurile esențiale folosite, păstrând formatul JSON.
 ${samsarCriteriaLabels(c).map((label, index) => `${index + 1}. ${label}`).join("\n")}
 
+În lista comparatii scrie exact 9 propoziții, una per criteriu, în aceeași ordine. Spune concret ce a făcut diferența dintre A și B sau ce justifică nota egală. Dacă diferența vine din lipsa unei dovezi, precizează asta în loc să afirmi că dotarea lipsește.
+
 Pentru criteriul 1 folosești prețul de VÂNZARE propus clientului. Acordă 10 până la limita superioară a țintei inclusiv, 7 peste țintă și până la plafonul efectiv inclusiv, 0 peste plafon. Notează toate cele 9 criterii pentru ambele oferte, inclusiv cele refuzate. În rezumat, pentru fiecare ofertă folosește „Interesat” la sau sub plafonul efectiv și „Refuzat” peste plafon. Dacă anunțul are un alt preț decât cel declarat, menționează diferența.
 Jocul recalculează media celor 9 note, cu ponderi egale și rotunjire la 2 zecimale. Dintre ofertele eligibile, câștigă media mai mare. Dacă există o singură ofertă eligibilă, ea câștigă. La egalitate sau la două refuzuri runda nu se plătește. Câștigătorul primește exclusiv diferența pozitivă dintre vânzare și cumpărare, 1 $ virtual pentru 1 € profit, rotunjit la dolar.
 
 Returnează exclusiv un obiect JSON valid, fără text în jur. Păstrează exact valorile schema și caz. Exemplul arată un singur element pe echipă. Repetă structura {"nota":număr,"motiv":"text"} exact de 9 ori în fiecare listă, cu câte un element pe criteriu:
-{"schema":"${SAMSAR_JURY_VERSION}","caz":"${round.juryCaseId}","status":"evaluat","A":[{"nota":8,"motiv":"Motivul notei"}],"B":[{"nota":7,"motiv":"Motivul notei"}],"rezumat":"Compară ofertele pe scurt și menționează eventualele diferențe de preț."}
+{"schema":"${SAMSAR_JURY_VERSION}","caz":"${round.juryCaseId}","status":"evaluat","A":[{"nota":8,"motiv":"Motivul notei"}],"B":[{"nota":7,"motiv":"Motivul notei"}],"comparatii":["Motivul diferenței la criteriul 1"],"rezumat":"Compară ofertele pe scurt și menționează eventualele diferențe de preț."}
 Dacă ai nevoie de capturi sau detalii pentru a continua, returnează:
 {"schema":"${SAMSAR_JURY_VERSION}","caz":"${round.juryCaseId}","status":"date_lipsa","lipsuri":["Echipa A sau B și informația care trebuie furnizată"]}`;
 }
@@ -265,7 +267,30 @@ function readJuryReport(raw) {
       typeof item.motiv !== "string" || !item.motiv.trim())) return null;
     report[key] = scores.map(({nota,motiv}) => ({nota,motiv:motiv.trim().slice(0, 400)}));
   }
+  if (Array.isArray(raw.comparatii) && raw.comparatii.length === 9) {
+    report.comparatii = raw.comparatii.map(reason => typeof reason === "string" ? reason.trim().slice(0, 400) : "");
+  }
   return report;
+}
+
+function samsarJuryBreakdown(report, client) {
+  const teamA = escapeHtml(state.teams.teamA.name);
+  const teamB = escapeHtml(state.teams.teamB.name);
+  return `<details class="car-jury-breakdown">
+    <summary>Vezi notele pe criterii</summary>
+    ${samsarCriteriaLabels(client).map((label, i) => `<details class="car-jury-criterion">
+      <summary>
+        <strong>${escapeHtml(label)}</strong>
+        <span class="car-jury-marks"><span>${teamA} · ${report.A[i].nota}/10</span><span>${teamB} · ${report.B[i].nota}/10</span></span>
+        <span class="car-jury-expand"><span class="car-jury-show-reason">Vezi motivul</span><span class="car-jury-hide-reason">Ascunde motivul</span></span>
+      </summary>
+      <div class="car-jury-reasons">
+        ${report.comparatii?.[i] ? `<p><strong>${report.A[i].nota === report.B[i].nota ? "De ce sunt egale notele" : "Ce a făcut diferența"}</strong> ${escapeHtml(report.comparatii[i])}</p>` : ""}
+        <p><strong>${teamA}</strong> ${escapeHtml(report.A[i].motiv)}</p>
+        <p><strong>${teamB}</strong> ${escapeHtml(report.B[i].motiv)}</p>
+      </div>
+    </details>`).join("")}
+  </details>`;
 }
 
 function samsarJuryPanel(round,client) {
@@ -290,9 +315,9 @@ function samsarJuryPanel(round,client) {
       <h3 id="jury-verdict-title">${round.payoutApplied ? "Evaluarea ofertelor" : "Previzualizare verdict"}</h3>
       ${round.payoutApplied ? "" : samsarOfferVerdicts(round,client)}
       ${round.payoutApplied ? "" : `<strong>${preview}</strong>`}
-      <p>${escapeHtml(report.rezumat)}</p>
-      <details><summary>Notele și motivarea pe criterii</summary>
-        <dl>${samsarCriteriaLabels(client).map((label,i)=>`<dt>${escapeHtml(label)}</dt><dd>A · ${report.A[i].nota}/10 · ${escapeHtml(report.A[i].motiv)}</dd><dd>B · ${report.B[i].nota}/10 · ${escapeHtml(report.B[i].motiv)}</dd>`).join("")}</dl>
+      ${samsarJuryBreakdown(report, client)}
+      <details class="car-jury-recap"><summary>Vezi rezumatul arbitrului</summary>
+        <p>${escapeHtml(report.rezumat)}</p>
       </details>
     </section>` : ""}`;
 }
