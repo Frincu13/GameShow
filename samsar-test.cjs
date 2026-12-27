@@ -45,7 +45,7 @@ const assert=require("node:assert/strict");
       }
       await p.click("[data-copy-case]");
       const text=await p.evaluate(()=>window.testCase);
-      for(const key of [c.name,...c.criteria,...c.extras,i+"A",i+"B","vanzare_eur",String(sellB),String(cap),"gameshow-samsar-v1"]) {
+      for(const key of [c.name,...c.criteria,...c.extras,i+"A",i+"B","vanzare_eur",String(sellB),String(cap),"gameshow-samsar-v1","examinează fotografiile","specificațiile pentru versiunea","dovadă pentru vehiculul concret"]) {
         assert(text.includes(key),key);
       }
       assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

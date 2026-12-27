@@ -83,7 +83,7 @@ Fontul Outfit și pictogramele Lucide au licențele în assets.
 Aveți 18 clienți, dintre care 6 sunt incluși implicit. Fiecare reprezentant caută o mașină dintr-un anunț real. Cele două preferințe suplimentare se pot deduce din poveste. În timpul duelului, indiciile pentru ele pot fi afișate codificat.
 
 1. Pentru fiecare ofertă, introduceți linkul, prețul de cumpărare și prețul de vânzare propus clientului, în euro.
-2. Dezvăluiți preferințele și apăsați „Copiază cazul pentru ChatGPT”. Promptul include profilul complet al clientului, ambele oferte și formatul JSON. Dacă un anunț nu se deschide, adăugați în același chat capturi sau detaliile solicitate.
+2. Dezvăluiți preferințele și apăsați „Copiază cazul pentru ChatGPT”. Promptul include profilul complet al clientului, ambele oferte și formatul JSON. Arbitrul verifică pozele și documentația versiunii. Dotările opționale cer dovezi pentru mașina din ofertă. Dacă un anunț nu se deschide, adăugați în același chat capturi sau detaliile solicitate.
 3. Lipiți răspunsul în joc și apăsați „Verifică JSON și preia notele”. Jocul validează răspunsul pentru oferta curentă și arată mediile, motivele și sumele care vor intra sau ieși din bugete. Puteți introduce mediile și manual.
 4. Verificați verdictul și confirmați plata. Dacă ați schimbat o ofertă după copiere, copiați cazul din nou și cereți o evaluare actualizată.
 
