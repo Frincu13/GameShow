@@ -74,6 +74,8 @@ Rulează și `node checks.cjs` pentru situații cu buget mic, rezerve, pariuri s
 
 Jocul rulează direct din HTML. Pentru testul separat, instalează Playwright 1.58.2 și Chromium, apoi rulează `node smoke.cjs`. Testul folosește un profil temporar, blochează resursele online și parcurge prima rundă a fiecărei probe. Pentru partida completă rulează `node night.cjs`.
 
+Testul partidei complete folosește aceleași extrageri la fiecare rulare și verifică depășirea lățimii ecranului. Alege dimensiunea cu `GAMESHOW_VIEWPORT` (de exemplu `844x390` pentru telefon culcat) și motorul cu `GAMESHOW_BROWSER=webkit` dacă ai instalat WebKit.
+
 Fontul Outfit și pictogramele Lucide au licențele în assets.
 
 ## Cel mai bun samsar

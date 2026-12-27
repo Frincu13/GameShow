@@ -105,31 +105,79 @@ try {
   soundEnabled = localStorage.getItem("studio-sound") === "on";
 } catch {}
 let audioContext;
+let playingTones = [];
+let audioRequest = 0;
+let lastResultSound = "";
+let resultSoundUntil = 0;
+
 function updateSound() {
   const button = document.querySelector("[data-sound]");
   button.innerHTML = icon(soundEnabled ? "volume-2" : "volume-x");
   button.setAttribute("aria-pressed", String(soundEnabled));
+  button.title = soundEnabled ? "Oprește sunetul" : "Pornește sunetul";
+  button.setAttribute("aria-label", button.title);
+  if (!soundEnabled) stopChime();
 }
-function chime(notes) {
-  if (!soundEnabled || !window.AudioContext) return;
-  audioContext ??= new AudioContext();
-  audioContext.resume();
-  notes.forEach((hz, index) => {
-    const tone = audioContext.createOscillator(),
-      gain = audioContext.createGain();
-    const start = audioContext.currentTime + index * 0.085;
-    tone.frequency.value = hz;
-    gain.gain.setValueAtTime(0.055, start);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.25);
-    tone.connect(gain).connect(audioContext.destination);
-    tone.start(start);
-    tone.stop(start + 0.26);
-  });
+
+function stopChime() {
+  for (const tone of playingTones) tone.stop();
+  playingTones = [];
+  audioRequest++;
+}
+
+async function chime(notes, result = false) {
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!soundEnabled || !Audio || document.hidden) return;
+  if (!result && performance.now() < resultSoundUntil) return;
+  stopChime();
+  if (result) resultSoundUntil = performance.now() + 450;
+  const request = audioRequest;
+  try {
+    audioContext ??= new Audio();
+    if (audioContext.state !== "running") await audioContext.resume();
+    if (request !== audioRequest || !soundEnabled || document.hidden) return;
+    notes.forEach((hz, index) => {
+      const tone = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      const start = audioContext.currentTime + index * 0.085;
+      tone.frequency.value = hz;
+      gain.gain.setValueAtTime(0.055, start);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.16);
+      tone.connect(gain).connect(audioContext.destination);
+      playingTones.push(tone);
+      tone.onended = () => {
+        playingTones = playingTones.filter(active => active !== tone);
+        tone.disconnect();
+        gain.disconnect();
+      };
+      tone.start(start);
+      tone.stop(start + 0.17);
+    });
+  } catch {
+    // Audio may be unavailable until the host interacts with the page.
+  }
+}
+
+function playRoundFeedback(screen, step) {
+  const game = state.progress.currentGame;
+  const round = state.progress.currentRound;
+  const key = screen === "end-screen" ? "final" : `${game}/${round}/${step}`;
+  if (!audioContext || key === lastResultSound) return;
+  if (screen === "end-screen") {
+    lastResultSound = key;
+    chime([523, 784, 1047], true);
+  } else if (screen === "live-round" && game === "trivia" && step === "result-screen") {
+    const result = getOrCreateTriviaRoundState(round);
+    if (!result.resultChecked) return;
+    lastResultSound = key;
+    chime(result.isCorrect ? [659, 880] : [392, 262], true);
+  }
 }
 function studioScreen(screen) {
   const shell = document.querySelector(".show-shell");
   const lobbyOpen = ["game-select", "show-home"].includes(screen);
   const step = screen === "live-round" ? getLiveRoundStep() : "";
+  playRoundFeedback(screen, step);
   if (shell.dataset.screen !== screen || shell.dataset.step !== step)
     window.scrollTo(0, 0);
   shell.dataset.step = step;
@@ -155,6 +203,19 @@ function studioScreen(screen) {
 }
 function setupStudio() {
   updateSound();
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopChime();
+  });
+  elements.showScreenContent.addEventListener("error", event => {
+    const image = event.target;
+    if (!image.matches(".cinema-round img, .shopping img")) return;
+    const fallback = document.createElement("p");
+    fallback.className = "game-media-fallback";
+    fallback.textContent = image.closest(".cinema-round")
+      ? "Imagine indisponibilă. Poți continua cu indiciul."
+      : "Imagine indisponibilă. Poți continua cu denumirea și detaliile produsului.";
+    image.replaceWith(fallback);
+  }, true);
   document.addEventListener("click", (event) => {
     const button = event.target.closest("button");
     if (!button) return;
@@ -189,7 +250,7 @@ function setupStudio() {
         .click();
       return;
     }
-    chime(button.matches(".primary-btn,.cover") ? [440, 659, 880] : [550]);
+    chime(button.matches(".primary-btn,.cover") ? [659] : [440]);
   });
 }
 

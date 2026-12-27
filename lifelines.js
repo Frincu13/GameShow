@@ -90,8 +90,9 @@ function tickPhone() {
   if (!clock) return;
   const until=Number(clock.dataset.phoneUntil);
   clock.textContent=callTime(until);
-  if (until>Date.now()) phoneTick=setTimeout(tickPhone,250);
+  if (!document.hidden && until>Date.now()) phoneTick=setTimeout(tickPhone,250);
 }
+document.addEventListener("visibilitychange", tickPhone);
 
 function showHelp(round) {
   const {poll,call}=round.help;

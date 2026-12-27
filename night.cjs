@@ -1,11 +1,21 @@
-const { chromium } = require("playwright");
+const { chromium, webkit } = require("playwright");
 const { pathToFileURL } = require("node:url");
 const assert = require("node:assert/strict");
 (async () => {
-  const browser = await chromium.launch();
+  const engine = process.env.GAMESHOW_BROWSER === "webkit" ? webkit : chromium;
+  const [width, height] = (process.env.GAMESHOW_VIEWPORT || "1366x768").split("x").map(Number);
+  const browser = await engine.launch();
   try {
     const page = await browser.newPage({
-      viewport: { width: 1366, height: 768 },
+      viewport: { width, height },
+      reducedMotion: "reduce",
+    });
+    await page.addInitScript(() => {
+      let seed = 20261227;
+      Math.random = () => {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
     });
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
@@ -39,6 +49,9 @@ const assert = require("node:assert/strict");
           n++
         ) {
           seen.add(state.progress.currentRound);
+          if (document.documentElement.scrollWidth > innerWidth) {
+            throw Error(game + " overflows at " + getLiveRoundStep() + " on " + innerWidth + "px");
+          }
           const step = getLiveRoundStep();
           if (game === "trivia" && step === "topic-select") {
             if (!q("[data-show-trivia-topic]:enabled"))

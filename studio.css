@@ -1578,6 +1578,7 @@ details[open] > summary {
 .cinema-round {display:grid;grid-template-columns:34% 1fr;gap:16px;max-width:1180px;width:100%;margin:auto}
 .cinema-clue{align-self:start;margin:0;padding:clamp(16px,3vw,32px);border-radius:16px;background:#28213d;border:1px solid #ffffff25;text-align:left}
 .cinema-clue p:last-child{margin:8px 0 0;color:#f8f2ff;font-size:clamp(18px,2vw,29px);line-height:1.45;font-weight:650}
+.game-media-fallback{margin:0;padding:16px;color:#ffddad;background:#211c34;font-size:1rem}
 .cinema-round figure {align-self:start;margin:0;min-width:0;border-radius:20px;overflow:hidden;background:#101425}
 .cinema-round img {display:block;width:100%;height:clamp(220px,39vh,460px);object-fit:contain;object-position:center}
 .cinema-round figcaption {padding:14px 18px;font-size:clamp(16px,1.25vw,22px);font-weight:600;background:#211c34}
