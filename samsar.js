@@ -132,9 +132,42 @@ function carBudget(c) {
   const [lo,hi,max]=c.budget.map(n=>n.toLocaleString("ro-RO"));
   return lo+"–"+hi+" € · maxim absolut "+max+" €";
 }
+const SAMSAR_TOLERANCE_PERCENT = 10;
+
+function samsarRefusalLimit(client) {
+  const [, target, maximum] = client.budget;
+  return Math.min(maximum, Math.round(target * (100 + SAMSAR_TOLERANCE_PERCENT)) / 100);
+}
+
+function samsarOfferInterested(round, client, team) {
+  const price = samsarPrice(round["sell" + team]);
+  return price !== null && price <= samsarRefusalLimit(client);
+}
+
+function samsarWinner(round, client) {
+  const a = samsarOfferInterested(round, client, "A");
+  const b = samsarOfferInterested(round, client, "B");
+  if (!a && !b) return "refused";
+  if (a !== b) return a ? "teamA" : "teamB";
+  if (round.scoreTeamA === round.scoreTeamB) return "draw";
+  return round.scoreTeamA > round.scoreTeamB ? "teamA" : "teamB";
+}
+
+function samsarOfferVerdicts(round, client) {
+  return `<div class="car-verdicts">${["A","B"].map(key => {
+    const interested = samsarOfferInterested(round, client, key);
+    const team = escapeHtml(state.teams["team" + key].name);
+    const price = samsarPrice(round["sell" + key])?.toLocaleString("ro-RO") ?? "—";
+    const limit = samsarRefusalLimit(client).toLocaleString("ro-RO");
+    return `<div class="car-verdict${interested ? "" : " is-refused"}" data-samsar-offer="${key}">
+      <strong>${team} · ${interested ? "Interesat" : "Refuzat"}</strong>
+      <span>${price} € · Plafon client ${limit} €</span>
+    </div>`;
+  }).join("")}</div>`;
+}
 function carBrief(c,compact=false) {
   return `<article class="car-brief">
-    <div><p class="kicker">${c.bio}</p><h2>${c.name}</h2><strong>${carBudget(c)}</strong></div>
+    <div><p class="kicker">${c.bio}</p><h2>${c.name}</h2><strong>${carBudget(c)}</strong><p>Plafon client · ${samsarRefusalLimit(c).toLocaleString("ro-RO")} €</p></div>
     <div><b>${c.trip}</b><p>${c.story}</p></div>
     ${compact?"":`<p class="car-detail">${c.clue}</p>`}
   </article>`;
@@ -171,19 +204,21 @@ function samsarPriceFields(round, team) {
 
 function samsarPayoutDetails(round, winner) {
   if (round.profitBonus === null) return "";
-  if (!winner) return '<p class="show-round-copy">Egalitate. Mizele rămân în bugetele echipelor.</p>';
+  if (winner === "refused") return '<p class="show-round-copy">Clientul refuză ambele oferte. Runda se încheie fără plată.</p>';
+  if (winner === "draw") return '<p class="show-round-copy">Egalitate. Runda se încheie fără plată.</p>';
   const team = winner === "teamA" ? "A" : "B";
   const profit = samsarProfit(round, team);
   const euro = value => value.toLocaleString("ro-RO", { maximumFractionDigits: 2 }) + " €";
-  const stake = round["betTeam" + team];
+  const extra = round.settlementWinner ? "" : ` · Pariu +${formatMoney(round["betTeam" + team])}`;
   return `<p class="show-round-copy">${euro(samsarPrice(round["sell" + team]))} − ${euro(samsarPrice(round["buy" + team]))} = ${euro(profit)} profit</p>
-    <p class="show-round-copy">Profit în joc +${formatMoney(round.profitBonus)} · Pariu +${formatMoney(stake)} · Total +${formatMoney(round.profitBonus + stake)}</p>`;
+    <p class="show-round-copy">Profit în joc +${formatMoney(round.profitBonus)}${extra}</p>`;
 }
 const SAMSAR_JURY_VERSION = "gameshow-samsar-v1";
+const SAMSAR_RULES_VERSION = 2;
 
 function samsarPriceFit(client, sell) {
   if (sell <= client.budget[1]) return 10;
-  return sell <= client.budget[2] ? 7 : 0;
+  return sell <= samsarRefusalLimit(client) ? 7 : 0;
 }
 
 function samsarCriteriaLabels(client) {
@@ -202,15 +237,15 @@ function judgeText(c,round) {
 Client: ${c.name}, ${c.bio}. ${c.trip}
 ${c.story}
 Indiciu: ${c.clue}
-Buget: ${carBudget(c)}. Limita superioară a țintei: ${c.budget[1]} EUR. Maxim absolut: ${c.budget[2]} EUR.
+Buget: ${carBudget(c)}. Limita superioară a țintei: ${c.budget[1]} EUR. Plafon efectiv de acceptare: ${samsarRefusalLimit(c)} EUR (ținta plus ${SAMSAR_TOLERANCE_PERCENT}%, limitată de maximul absolut).
 Oferte (prețurile declarate sunt în EUR):
 ${JSON.stringify(teams, null, 2)}
 
 Notează fiecare ofertă pe exact aceste 9 criterii, în ordinea de mai jos, cu numere între 0 și 10. Justifică fiecare notă într-o propoziție. Menționează dotările neverificate pentru care ai scăzut nota.
 ${samsarCriteriaLabels(c).map((label, index) => `${index + 1}. ${label}`).join("\n")}
 
-Pentru criteriul 1 folosești prețul de VÂNZARE propus clientului. Acordă 10 până la limita superioară a țintei inclusiv, 7 peste țintă și până la maxim inclusiv, 0 peste maxim. Prețul de cumpărare contează pentru profit. Dacă anunțul are un alt preț decât cel declarat, menționează diferența în rezumat.
-Jocul recalculează media celor 9 note, cu ponderi egale și rotunjire la 2 zecimale. Oferta cu media mai mare câștigă. Jocul calculează separat profitul câștigătorului (vânzare minus cumpărare, 1 $ virtual pentru 1 € de profit pozitiv, rotunjit la dolar) și mizele. La egalitate, bugetele rămân la fel.
+Pentru criteriul 1 folosești prețul de VÂNZARE propus clientului. Acordă 10 până la limita superioară a țintei inclusiv, 7 peste țintă și până la plafonul efectiv inclusiv, 0 peste plafon. Notează toate cele 9 criterii pentru ambele oferte, inclusiv cele refuzate. În rezumat, pentru fiecare ofertă folosește „Interesat” la sau sub plafonul efectiv și „Refuzat” peste plafon. Dacă anunțul are un alt preț decât cel declarat, menționează diferența.
+Jocul recalculează media celor 9 note, cu ponderi egale și rotunjire la 2 zecimale. Dintre ofertele eligibile, câștigă media mai mare. Dacă există o singură ofertă eligibilă, ea câștigă. La egalitate sau la două refuzuri runda nu se plătește. Câștigătorul primește exclusiv diferența pozitivă dintre vânzare și cumpărare, 1 $ virtual pentru 1 € profit, rotunjit la dolar.
 
 Returnează exclusiv un obiect JSON valid, fără text în jur. Păstrează exact valorile schema și caz. Exemplul arată un singur element pe echipă. Repetă structura {"nota":număr,"motiv":"text"} exact de 9 ori în fiecare listă, cu câte un element pe criteriu:
 {"schema":"${SAMSAR_JURY_VERSION}","caz":"${round.juryCaseId}","status":"evaluat","A":[{"nota":8,"motiv":"Motivul notei"}],"B":[{"nota":7,"motiv":"Motivul notei"}],"rezumat":"Compară ofertele pe scurt și menționează eventualele diferențe de preț."}
@@ -234,13 +269,10 @@ function readJuryReport(raw) {
 function samsarJuryPanel(round,client) {
   const report=round.juryReport;
   if (round.payoutApplied && !report) return "";
-  const winner=round.scoreTeamA===round.scoreTeamB ? null : round.scoreTeamA>round.scoreTeamB ? "A" : "B";
-  const loser=winner==="A"?"B":"A";
-  const profit=winner ? Math.max(0,Math.round(samsarProfit(round,winner))) : 0;
-  const stake=winner ? round["betTeam"+winner] : 0;
-  const preview=winner
-    ? `${escapeHtml(state.teams["team"+winner].name)} +${formatMoney(profit + stake)} (${formatMoney(profit)} profit + ${formatMoney(stake)} pariu) · ${escapeHtml(state.teams["team"+loser].name)} ${formatSignedMoney(-round["betTeam"+loser])}`
-    : "Egalitate · bugetele rămân la fel";
+  const result = report && !round.payoutApplied ? samsarWinner(round, client) : "draw";
+  const preview = result === "refused" ? "Ambele oferte refuzate · fără plată" :
+    result === "draw" ? "Egalitate · fără plată" :
+    `${escapeHtml(state.teams[result].name)} +${formatMoney(Math.max(0, Math.round(samsarProfit(round, result.slice(-1)))))} profit`;
   return `
     ${round.payoutApplied ? "" : `<section class="car-jury">
       <h3>Arbitraj cu ChatGPT</h3>
@@ -254,6 +286,7 @@ function samsarJuryPanel(round,client) {
     </section>`}
     ${report ? `<section class="car-jury" data-jury-preview tabindex="-1" aria-labelledby="jury-verdict-title">
       <h3 id="jury-verdict-title">${round.payoutApplied ? "Evaluarea ofertelor" : "Previzualizare verdict"}</h3>
+      ${round.payoutApplied ? "" : samsarOfferVerdicts(round,client)}
       ${round.payoutApplied ? "" : `<strong>${preview}</strong>`}
       <p>${escapeHtml(report.rezumat)}</p>
       <details><summary>Notele și motivarea pe criterii</summary>

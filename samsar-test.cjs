@@ -17,6 +17,10 @@ const assert=require("node:assert/strict");
     for(let i=0;i<18;i++) {
       if(i===4) await p.setViewportSize({width:390,height:844});
       const c=await p.evaluate(i=>customers[i],i);
+      const cap=Math.min(c.budget[2],c.budget[1]*110/100);
+      const sellA=c.budget[1]+(i===8?cap-c.budget[1]+1:0);
+      const sellB=cap+([6,8].includes(i)?1:0);
+      const prices={buyA:String(sellA-2000),sellA:String(sellA),buyB:String(Math.max(1,sellB+(i===2?1000:-5000))),sellB:String(sellB)};
       assert.equal(await p.locator(".car-list li").count(),6);
       const brief=await p.innerText(".car-brief");
       assert(brief.includes(c.name) && c.extras.every(e=>!brief.includes(e)));
@@ -26,7 +30,7 @@ const assert=require("node:assert/strict");
         await p.fill("[data-listing="+k+"]","https://example.com/"+i+k);
       }
       if(i!==0) {
-        for (const [field, value] of Object.entries({buyA:"10 000",sellA:"12 000",buyB:"20000",sellB:i===2?"19000":"25000"})) {
+        for (const [field, value] of Object.entries(prices)) {
           await p.fill(`[data-samsar-price="${field}"]`, value);
         }
       }
@@ -35,18 +39,18 @@ const assert=require("node:assert/strict");
       if(i===0) {
         await p.click("[data-copy-case]");
         assert.match(await p.locator("[data-jury-feedback]").innerText(),/Completează/);
-        for (const [field, value] of Object.entries({buyA:"10.000",sellA:"12000",buyB:"20000",sellB:"25.000"})) {
+        for (const [field, value] of Object.entries(prices)) {
           await p.fill(`[data-samsar-price="${field}"]`, value);
         }
       }
       await p.click("[data-copy-case]");
       const text=await p.evaluate(()=>window.testCase);
-      for(const key of [c.name,...c.criteria,...c.extras,i+"A",i+"B","vanzare_eur","25000","gameshow-samsar-v1"]) {
-        if(i!==2 || key!=="25000")assert(text.includes(key),key);
+      for(const key of [c.name,...c.criteria,...c.extras,i+"A",i+"B","vanzare_eur",String(sellB),String(cap),"gameshow-samsar-v1"]) {
+        assert(text.includes(key),key);
       }
       assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       const before = await p.evaluate(() => [state.teams.teamA.money, state.teams.teamB.money]);
-      if(i===0 || i===4) {
+      if(i===0 || i===4 || i===6) {
         const draft=p.locator("[data-jury-json]");
         const read=()=>p.click("[data-read-jury]");
         const sample=await p.evaluate(() => {
@@ -56,7 +60,7 @@ const assert=require("node:assert/strict");
             nota:j===0?samsarPriceFit(client,samsarPrice(round["sell"+key])):value,
             motiv:"Datele din ofertă au fost analizate.",
           }));
-          return {schema:SAMSAR_JURY_VERSION,caz:round.juryCaseId,status:"evaluat",A:make("A",5),B:make("B",9),rezumat:"Oferta B se potrivește mai bine."};
+          return {schema:SAMSAR_JURY_VERSION,caz:round.juryCaseId,status:"evaluat",A:make("A",5),B:make("B",9),rezumat:"Scorurile celor două oferte au fost calculate."};
         });
         if(i===0) {
           await draft.fill("nu este json");
@@ -80,18 +84,22 @@ const assert=require("node:assert/strict");
         await p.reload();
         await read();
         await p.locator("[data-jury-preview]").waitFor();
+        if(i===6) {
+          assert.match(await p.locator('[data-samsar-offer="B"]').innerText(),/Refuzat/);
+          assert.match(await p.locator("[data-jury-preview]").innerText(),/Lupii \+\$2,000/);
+        }
         assert.deepEqual(await p.evaluate(()=>[state.teams.teamA.money,state.teams.teamB.money]),before);
         if(i===0) {
           await p.reload();
           await p.locator("[data-jury-preview]").waitFor();
-          assert.equal(await p.inputValue("[data-show-samsar-score-teamb]"),"8");
-          await p.fill("[data-samsar-price=sellB]","25.100");
+          assert.equal(await p.inputValue("[data-show-samsar-score-teamb]"),"8.78");
+          await p.fill("[data-samsar-price=sellB]",String(sellB+100));
           assert.equal(await p.locator("[data-jury-preview]").count(),0);
           assert.equal(await p.inputValue("[data-show-samsar-score-teamb]"),"");
           await read();
           assert.match(await p.locator("[data-jury-feedback]").innerText(),/nu corespunde/);
           assert.deepEqual(await p.evaluate(()=>[state.teams.teamA.money,state.teams.teamB.money]),before);
-          await p.fill("[data-samsar-price=sellB]","25.000");
+          await p.fill("[data-samsar-price=sellB]",String(sellB));
           await p.click("[data-copy-case]");
           sample.caz=await p.evaluate(()=>getOrCreateSamsarRoundState().juryCaseId);
           await draft.fill(JSON.stringify(sample));
@@ -103,16 +111,24 @@ const assert=require("node:assert/strict");
         await p.fill("[data-show-samsar-score-teamb]",i%2?"8.15":"8.16");
       }
       await next();
-      assert.equal(await p.innerText(".car-judge .show-stage-result-headline"),i%2?"Egalitate":"Vulturii");
+      const expectedWinner=i===8?"Ambele oferte refuzate":i===6?"Lupii":i%2?"Egalitate":"Vulturii";
+      assert.equal(await p.innerText(".car-judge .show-stage-result-headline"),expectedWinner);
+      assert.match(await p.innerText('[data-samsar-offer="A"]'),i===8?/Refuzat/:/Interesat/);
+      assert.match(await p.innerText('[data-samsar-offer="B"]'),[6,8].includes(i)?/Refuzat/:/Interesat/);
+      if(i===6) {
+        await p.reload();
+        assert.match(await p.innerText('[data-samsar-offer="B"]'),/Refuzat/);
+        assert.equal(await p.innerText(".car-judge .show-stage-result-headline"),"Lupii");
+      }
       const result = await p.evaluate(() => ({
         round: getOrCreateSamsarRoundState(),
         balances: [state.teams.teamA.money, state.teams.teamB.money],
       }));
-      const bonus = i%2 || i===2 ? 0 : 5000;
+      const bonus = i%2 || i===2 || i===8 ? 0 : i===6 ? 2000 : Math.min(sellB-1,5000);
       assert.equal(result.round.profitBonus, bonus);
-      assert.deepEqual(result.balances, i%2 ? before : [
-        before[0] - result.round.betTeamA,
-        before[1] + bonus + result.round.betTeamB,
+      assert.deepEqual(result.balances, [
+        before[0] + (i===6 ? bonus : 0),
+        before[1] + (i===6 ? 0 : bonus),
       ]);
       await next();
     }

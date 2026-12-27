@@ -33,7 +33,7 @@ const covers = {
     "tile": 4,
     "title": "Cel mai bun samsar",
     "color": "#c25105",
-    "rules": "Citiți profilul clientului. Fiecare echipă alege un samsar care caută o mașină reală. După alegerea celor două anunțuri descoperiți cele două surprize. Copiați cazul în ChatGPT pentru verdict și introduceți mediile din tabel."
+    "rules": "Fiecare echipă caută o mașină reală și propune un preț de vânzare. Dezvăluiți surprizele și trimiteți cazul la arbitraj. Clientul refuză ofertele peste plafon. Dintre ofertele acceptate câștigă media mai mare, iar echipa încasează profitul."
   },
   "film-joc-franciza-fun-fact": {
     "tile": 3,

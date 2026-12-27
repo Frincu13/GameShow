@@ -1437,6 +1437,11 @@ details[open] > summary {
 .car-jury [data-read-jury]{justify-self:start}
 .car-jury[data-jury-preview]:focus{outline:2px solid var(--lime);outline-offset:-2px}
 .car-offer-prices{grid-column:1/-1}
+.car-verdicts{display:grid;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+.car-verdict{display:grid;gap:4px;padding:10px 12px;border:1px solid #ffffff24;border-radius:10px;background:#282c48}
+.car-verdict strong{color:var(--lime)}
+.car-verdict.is-refused strong{color:#ffabb9}
+@media(max-width:620px){.car-verdicts{grid-template-columns:1fr}}
 .car-jury dt{margin-top:8px;font-weight:650;color:var(--lime)}
 .car-jury dd{margin-top:3px}
 @media(max-width:620px){.car-jury{grid-template-columns:1fr;padding:12px}.car-jury button{justify-self:start}}

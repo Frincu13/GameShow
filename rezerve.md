@@ -199,6 +199,8 @@ Fiecare cursă folosește o nouă serie de extrageri. Câștigurile și pierderi
 
 ## Cel mai bun samsar
 
+Clientul refuză un preț de vânzare de peste 110% din limita superioară a țintei sau de peste plafonul absolut din profil, dacă acesta e mai mic.
+
 ### 7 · Anca Neagu · 36 de ani · medic veterinar mobil
 
 24.000 km/an · sate și drumuri de câmp · 1–2 persoane · 13000–16500 € · plafon 18500 €
