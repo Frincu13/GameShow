@@ -80,8 +80,13 @@ Fontul Outfit și pictogramele Lucide au licențele în assets.
 
 ## Cel mai bun samsar
 
-Aveți 18 clienți, dintre care 6 sunt incluși implicit. Citiți profilul și stabiliți mizele. Fiecare reprezentant caută o mașină dintr-un anunț real. Cele două preferințe suplimentare se pot deduce din poveste. Înainte de verdict apar opțional în format ROT+3. După alegerea mașinilor, dezvăluiți surprizele și copiați cazul în ChatGPT. Puteți adăuga linkurile direct în chat. Dacă anunțurile nu sunt accesibile, folosiți capturi cu detaliile, dotările și fotografiile.
+Aveți 18 clienți, dintre care 6 sunt incluși implicit. Citiți profilul și stabiliți mizele. Fiecare reprezentant caută o mașină dintr-un anunț real. Cele două preferințe suplimentare se pot deduce din poveste. În timpul duelului, indiciile pentru ele pot fi afișate codificat.
 
-Fiecare ofertă primește nouă note cu ponderi egale. Pentru preț acordați 10 până la limita superioară a bugetului țintă, 7 până la maximul absolut inclusiv și 0 peste. Celelalte opt note provin din cele șase criterii și cele două surprize. Introduceți mediile în joc, cu cel mult două zecimale. La egalitate bugetele rămân neschimbate.
+1. Pentru fiecare ofertă, introduceți linkul, prețul de cumpărare și prețul de vânzare propus clientului, în euro.
+2. Dezvăluiți preferințele și apăsați „Copiază cazul pentru ChatGPT”. Promptul include profilul complet al clientului, ambele oferte și formatul JSON. Dacă un anunț nu se deschide, adăugați în același chat capturi sau detaliile solicitate.
+3. Lipiți răspunsul în joc și apăsați „Verifică JSON și preia notele”. Jocul validează răspunsul pentru oferta curentă și arată mediile, motivele și sumele care vor intra sau ieși din bugete. Puteți introduce mediile și manual.
+4. Verificați verdictul și confirmați plata. Dacă ați schimbat o ofertă după copiere, copiați cazul din nou și cereți o evaluare actualizată.
 
-La verdict, gazda introduce prețul de cumpărare și prețul de vânzare propus de fiecare echipă, în euro. Echipa cu media mai mare primește diferența dintre prețuri convertită la 1 $ în joc pentru 1 € profit, rotunjită la dolar. De exemplu, la 20.000 € cumpărare și 25.000 € vânzare, echipa câștigătoare primește 5.000 $ din profit, plus câștigul din pariu. O vânzare fără profit nu aduce bonus.
+Fiecare ofertă primește nouă note cu ponderi egale. Pentru prețul de vânzare nota este 10 până la limita superioară a bugetului țintă, 7 până la maximul absolut inclusiv și 0 peste. Celelalte opt note provin din cele șase criterii și cele două preferințe dezvăluite. Mediile se rotunjesc la două zecimale.
+
+Echipa cu media mai mare primește 1 $ virtual pentru fiecare 1 € de profit, rotunjit la dolar, plus câștigul din pariu. De exemplu, la 20.000 € cumpărare și 25.000 € vânzare, echipa câștigătoare primește 5.000 $ din profit. O vânzare fără profit aduce doar câștigul din pariu. Echipa învinsă pierde miza. La egalitate, bugetele rămân neschimbate.

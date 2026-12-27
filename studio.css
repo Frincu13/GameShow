@@ -1427,6 +1427,16 @@ details[open] > summary {
 .car-judge summary {cursor:pointer;padding:10px 0;color:#cad3ff}
 .car-judge details[open]>* {margin-bottom:10px}
 .car-judge textarea {width:100%}
+.car-jury{width:100%;display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 14px;padding:14px 16px;border:1px solid #ffffff24;border-radius:14px;background:#1a2037;text-align:left}
+.car-jury :is(h3,p,dl,dd){margin:0}
+.car-jury :is(h3,label,textarea,details,strong,.field-error){grid-column:1/-1}
+.car-jury textarea:not([hidden]){display:block;min-width:0;resize:vertical;font:inherit;text-align:left}
+.car-jury [data-read-jury]{justify-self:start}
+.car-jury[data-jury-preview]:focus{outline:2px solid var(--lime);outline-offset:-2px}
+.car-offer-prices{grid-column:1/-1}
+.car-jury dt{margin-top:8px;font-weight:650;color:var(--lime)}
+.car-jury dd{margin-top:3px}
+@media(max-width:620px){.car-jury{grid-template-columns:1fr;padding:12px}.car-jury button{justify-self:start}}
 @media(max-width:760px){
   .car-brief,.car-list,.car-links {grid-template-columns:1fr}
   .car-brief {gap:12px}
@@ -1446,6 +1456,7 @@ details[open] > summary {
 
 @media(min-width:1000px) and (max-height:900px) {
   .show-stage-mini-card:has(select[data-show-samsar-player-teama],select[data-show-samsar-player-teamb]),.car-links label {display:grid;grid-template-columns:42% minmax(0,1fr);align-items:center;padding:5px 10px}
+  .car-offer-prices label {grid-template-columns:max-content minmax(0,1fr);padding:3px 0}
   .car-links label {font-size:14px}
   .car-links {gap:10px}
 }

@@ -2117,6 +2117,9 @@ function sanitizeSamsarRoundsData(rawRoundsData) {
 
 function sanitizeSamsarRoundState(rawRoundState) {
   const safeState = {
+    juryCaseId: sanitizeString(rawRoundState?.juryCaseId, "").slice(0, 60),
+    juryDraft: sanitizeString(rawRoundState?.juryDraft, "").slice(0, 16000),
+    juryReport: readJuryReport(rawRoundState?.juryReport),
     buyA: sanitizeString(rawRoundState?.buyA, "").slice(0, 16),
     sellA: sanitizeString(rawRoundState?.sellA, "").slice(0, 16),
     buyB: sanitizeString(rawRoundState?.buyB, "").slice(0, 16),
@@ -5636,6 +5639,7 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
                 <option value="">Alege jucătorul</option>
                 ${teamAOptions}
               </select>
+              ${samsarPriceFields(roundState, "A")}
             </article>
             <article class="show-stage-mini-card">
               <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} · Reprezentant</p>
@@ -5643,6 +5647,7 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
                 <option value="">Alege jucătorul</option>
                 ${teamBOptions}
               </select>
+              ${samsarPriceFields(roundState, "B")}
             </article>
           </div>
           ${carLinks(roundState)}
@@ -5661,11 +5666,9 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
         <p class="kicker">Ce mai contează pentru ${client.name}</p>
         <h2>${client.extras.join(" · ")}</h2>
         <p class="show-round-copy">${client.clue}</p>
-        ${roundState.payoutApplied?"":`<div class="car-copy"><button class="secondary-btn" data-copy-case>Copiază cazul pentru ChatGPT</button><span>Lipește textul în chat și introdu mai jos cele două medii.</span></div>
-        <textarea hidden data-case-text aria-label="Caz pentru ChatGPT" rows="6"></textarea>
-        <details><summary>Profil, criterii și anunțuri</summary>${carBrief(client)}${carCriteria(client)}${carLinks(roundState)}</details>`}
-        <p class="show-round-copy">Media celor 9 note · Preț + 6 criterii + 2 surprize</p>
-        ${roundState.payoutApplied ? "" : '<p class="show-round-copy">Introdu prețurile fără separator de mii. Echipa cu media mai mare primește 1 $ în joc pentru fiecare 1 € de profit, plus câștigul din pariu.</p>'}
+        ${roundState.payoutApplied?"":`<details><summary>Vezi profilul și criteriile</summary>${carBrief(client)}${carCriteria(client)}</details>
+        ${carLinks(roundState)}
+        <p class="show-round-copy">Preia mediile din JSON sau introdu-le manual. Oferta câștigătoare primește 1 $ virtual pentru fiecare 1 € de profit pozitiv, plus câștigul din pariu.</p>`}
         <div class="show-vs-input-grid">
           <article class="show-stage-mini-card">
             <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} · Media din 10</p>
@@ -5678,12 +5681,14 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
             ${samsarPriceFields(roundState, "B")}
           </article>
         </div>
+        ${roundState.payoutApplied ? "" : samsarJuryPanel(roundState,client)}
         ${roundState.payoutApplied ? `<p class="show-stage-result-headline">${escapeHtml(winnerLabel)}</p>
         <p class="show-round-copy">${escapeHtml(state.teams.teamA.name)} ${roundState.scoreTeamA} - ${roundState.scoreTeamB} ${escapeHtml(
           state.teams.teamB.name
         )}</p>
         ${samsarPayoutDetails(roundState, roundState.scoreTeamA === roundState.scoreTeamB ? null : roundState.scoreTeamA > roundState.scoreTeamB ? "teamA" : "teamB")}
         ` : ""}
+        ${roundState.payoutApplied ? samsarJuryPanel(roundState,client) : ""}
         <p class="show-round-copy">Mize · ${escapeHtml(state.teams.teamA.name)} ${formatMoney(roundState.betTeamA)} | ${escapeHtml(
           state.teams.teamB.name
         )} ${formatMoney(roundState.betTeamB)}</p>
@@ -9052,6 +9057,9 @@ function setSamsarScore(teamKey, rawScore) {
   if (roundState.payoutApplied) return;
   const entered = /^\d{1,2}([,.]\d{1,2})?$/.test(String(rawScore).trim()) && Number(String(rawScore).replace(",", ".")) <= 10;
   const normalizedScore = carScore(rawScore);
+  if (!entered || normalizedScore !== roundState[teamKey === "teamA" ? "scoreTeamA" : "scoreTeamB"]) {
+    roundState.juryReport = null;
+  }
   if (teamKey === "teamA") {
     roundState.scoreTeamA = normalizedScore;
     roundState.scoreEnteredA = entered;
