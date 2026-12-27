@@ -1429,7 +1429,7 @@ details[open] > summary {
 .car-judge textarea {width:100%}
 .car-jury{width:100%;display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 14px;padding:14px 16px;border:1px solid #ffffff24;border-radius:14px;background:#1a2037;text-align:left}
 .car-jury :is(h3,p){margin:0}
-.car-jury :is(h3,label,textarea,details,strong,.field-error){grid-column:1/-1}
+.car-jury > :is(h3,label,textarea,details,strong,.field-error){grid-column:1/-1}
 .car-jury .field-error{overflow-wrap:anywhere}
 .car-jury .field-error ul{margin:8px 0 0;padding-inline-start:20px}
 .car-jury .field-error li+li{margin-top:5px}
