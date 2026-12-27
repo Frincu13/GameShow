@@ -48,6 +48,11 @@ const assert = require("node:assert/strict");
       return JSON.parse(localStorage.getItem(STORAGE_KEY)).teams.teamA.money;
     });
     assert.equal(storedBalance, 1234);
+    assert(await stale.getByRole("button", {name:"Reîncarcă partida"}).isVisible());
+    assert.equal(await stale.locator("#showScreenContent").evaluate(stage => stage.inert), true);
+    await stale.click("[data-reload-session]");
+    await stale.waitForFunction(() => !document.querySelector("#showScreenContent").inert);
+    assert.equal(await stale.evaluate(() => state.teams.teamA.money), 1234);
 
     // Recover a paid round that had been saved before the result screen opened.
     await page.evaluate(() => {

@@ -33,7 +33,20 @@ const assert=require("node:assert/strict");
       const item=await p.evaluate(()=>state.pretul.items.find(x=>x.id===getOrCreatePretulRoundState().selectedItemId));
       assert((await p.innerText(".price-entry")).includes(i?"lei":"EUR"));
       const actual=item.actualPriceLei;
-      if(!i){await guess("0");assert.equal((await round()).firstLocked,false)}
+      if(!i){
+        await guess("0");
+        assert.equal((await round()).firstLocked,false);
+        assert.match(await p.locator("#price-entry-error").innerText(),/mai mare decât zero/);
+        await p.fill("[data-price-entry]","1.250,50");
+        await p.reload();
+        assert.equal(await p.inputValue("[data-price-entry]"),"1.250,50");
+        await p.press("[data-price-entry]","Enter");
+        const first = await round();
+        assert.equal(first.answerTeamB,1250.50);
+        await p.click('[data-show-action="pretul-fix-first"]');
+        assert.equal((await round()).firstLocked,false);
+        assert.equal(await p.inputValue("[data-price-entry]"),"1250.5");
+      }
       await guess((actual-.01).toFixed(2).replace(".",","));
       if(i<2 || i===23 || i===24) await p.reload();
       assert((await round()).firstLocked);

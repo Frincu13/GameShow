@@ -33,7 +33,9 @@ La Ordinea corectă, arbitrul ascunde modelul cu cele cinci culori. Echipele sch
 
 Butonul „Jocuri” permite schimbarea probei. Revino la o probă începută pentru a o continua. Lasă o cursă pornită să se încheie înainte de a schimba jocul. După ultima rundă a unei probe, apasă „Încheie jocul” dacă apare. Premiile finale se deschid după toate cele opt probe.
 
-La „Prețul corect”, echipele aleg alternativ câte o categorie în cele 12 runde inițiale și în cele 24 de rezervă, împărțite pe încă două table. Înainte de afișarea produsului, adversarii desemnează un singur jucător. Acesta estimează primul, apoi echipa care a ales se sfătuiește și răspunde. Câștigă estimarea cea mai apropiată, inclusiv peste preț. La distanțe egale se restituie mizele. Introdu sumele fără separator de mii, în lei sau, pentru mașină, în euro la prețul de listă.
+La „Prețul corect”, echipele aleg alternativ câte o categorie în cele 12 runde inițiale și în cele 24 de rezervă, împărțite pe încă două table. Înainte de afișarea produsului, adversarii desemnează un singur jucător. Acesta estimează primul, apoi echipa care a ales se sfătuiește și răspunde. Câștigă estimarea cea mai apropiată, inclusiv peste preț. La distanțe egale se restituie mizele. Introdu sumele în lei sau, pentru mașină, în euro la prețul de listă.
+
+Estimările acceptă formate precum 1250,50, 1.250,50 sau 1 250,50. Ce ai tastat rămâne disponibil dacă reîncarci pagina. Poți corecta prima estimare până la calcularea rezultatului.
 
 Fotografiile Altex, Dedeman, IKEA și Dacia sunt disponibile offline. Linkurile din rezultat și din catalogul produse.html necesită internet. Catalogul conține răspunsurile. Prețurile sunt fixe în joc și se pot schimba în magazin.
 

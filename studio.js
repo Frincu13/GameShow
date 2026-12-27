@@ -82,6 +82,7 @@ function lobby() {
 function gameBrief(id) {
   const {title, rules} = covers[id];
   const count = ["teamA", "teamB"].map((key) => countActiveWithJoker(key));
+  const startLabel = state.showUi.lineupReadyByGame[id] ? "Continuă runda" : "Începe runda";
   return `<section class="brief">
     <div class="poster">${gameCover(id)}</div>
     <div><p class="kicker">${getGameRoundLimit(id)===1?"1 rundă":getGameRoundLimit(id)+" runde"} &nbsp; / &nbsp; Miză maximă ${getBetPercent(id)}%</p>
@@ -93,7 +94,7 @@ function gameBrief(id) {
       <button class="secondary-btn" data-show-action="go-game-select">${icon("arrow-left")} Jocuri</button>
       <button class="secondary-btn" data-show-action="go-roster-management">${icon("users")} Editează echipele</button>
       ${id==="curse-de-cai" && canSkipRaces()?'<button class="secondary-btn" data-show-action="skip-races">Sari peste curse</button>':""}
-      <button class="primary-btn" data-show-action="confirm-lineup-start" ${hasAnyCurrentGameLineupMembers() && !(id === "trivia" && state.showUi.completedGameIds.includes(id)) ? "" : "disabled"}>${icon("play")} Începe runda ${state.progress.currentRound}</button>
+      <button class="primary-btn" data-show-action="confirm-lineup-start" ${hasAnyCurrentGameLineupMembers() && !(id === "trivia" && state.showUi.completedGameIds.includes(id)) ? "" : "disabled"}>${icon("play")} ${startLabel} ${state.progress.currentRound}</button>
     </div>
     <details class="lineup" ${count.includes(0) || document.querySelector(".lineup[open]") ? "open" : ""}>
     <summary>${count.includes(0)?"Alege cel puțin un jucător în fiecare echipă · ":""}Jucători activi · ${count.join(" vs ")} &nbsp; · &nbsp; Modifică selecția</summary>
@@ -157,6 +158,7 @@ function setupStudio() {
   document.addEventListener("click", (event) => {
     const button = event.target.closest("button");
     if (!button) return;
+    if (button.matches("[data-reload-session]")) return window.location.reload();
     if (button.matches("[data-download]")) exportSaveData();
     if (button.matches("[data-upload]")) {
       elements.importSaveFileInput.value = "";
@@ -198,6 +200,16 @@ function studioNotice(message) {
   notice.hidden = false;
   clearTimeout(noticeTimeout);
   noticeTimeout = setTimeout(() => (notice.hidden = true), 4200);
+}
+
+function showSaveConflict() {
+  const banner = document.querySelector(".save-conflict");
+  if (!banner || !banner.hidden) return;
+  const stage = elements.showScreenContent;
+  const focusWasInStage = stage.contains(document.activeElement);
+  stage.inert = true;
+  banner.hidden = false;
+  if (focusWasInStage) banner.querySelector("button").focus();
 }
 
 // Preserve the step as well as the round number when switching games.
@@ -251,6 +263,10 @@ function updateStudioContent(root, html) {
       return;
     }
   }
+  // Buttons are rebuilt after each selection. Keep the keyboard in the current flow.
+  const previous = root.contains(document.activeElement) ? document.activeElement : null;
+  const identifiers = previous ? [...previous.attributes].filter(({name}) =>
+    name.startsWith("data-") || ["id", "name", "href"].includes(name)) : [];
   root.innerHTML = html;
   if (
     root.querySelector(
@@ -263,11 +279,18 @@ function updateStudioContent(root, html) {
   }
   root.querySelectorAll("input,select").forEach((field) => {
     if(field.matches("[data-cinema-limit],[data-round-limit]"))return;
+    if (field.labels?.length || field.hasAttribute("aria-label")) return;
     const label =
       field.parentElement.querySelector("h3,.show-info-label")?.textContent ||
       field.placeholder;
     if (label) field.setAttribute("aria-label", label);
   });
+  if (previous && !root.inert) {
+    const match = identifiers.length && [...root.querySelectorAll(previous.tagName)].find(el =>
+      !el.disabled && identifiers.every(({name, value}) => el.getAttribute(name) === value));
+    const next = match || root.querySelector("footer .primary-btn:enabled, .ready .primary-btn:enabled");
+    next?.focus({preventScroll:true});
+  }
 }
 
 function maskClue(text = "") {

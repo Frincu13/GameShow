@@ -970,6 +970,11 @@ i[style] {
   width: max-content;
   max-width: 90vw;
 }
+.save-conflict:not([hidden]){position:sticky;top:8px;z-index:480;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;width:min(90%,760px);margin:8px auto;padding:12px 16px;border:1px solid #ffc679;border-radius:12px;background:#28213d;color:#fff4e8}
+.field-error{display:block;color:#ffabb9;font-size:0.875rem;font-weight:650}
+.field-error:empty{display:none}
+.text-input[aria-invalid="true"]{border-color:#ffabb9;outline:1px solid #ffabb9}
+.show-team-money,.show-live-team-money,.show-info-value{font-variant-numeric:tabular-nums}
 #hostDrawer {
   color: #161930;
   width: min(400px, 100vw);

@@ -43,7 +43,10 @@ const assert=require("node:assert/strict");
         await picture.decode();
         if(!q(".cinema-round figcaption")?.innerText)throw Error("Missing clue "+number);
         for(const key of FILM_COMPONENT_KEYS){
-          choose('[data-show-film-reveal="'+key+'"]');
+          const reveal='[data-show-film-reveal="'+key+'"]';
+          q(reveal).focus();
+          choose(reveal);
+          if(!document.activeElement.matches(reveal))throw Error("Lost keyboard focus "+key);
           choose('[data-show-film-outcome="'+key+':correct"]');
         }
         if(!q(".cinema-round a")?.href.startsWith("https://"))throw Error("Missing bonus source "+i);

@@ -64,7 +64,9 @@ function priceGuess(round, item, second) {
       </div>
       <label>Estimare în ${priceUnit(item)}
         <input type="text" inputmode="decimal" autocomplete="off" class="text-input" data-price-entry
-          placeholder="0,00" value="${current>0?current:""}">
+          placeholder="0,00" maxlength="24" aria-describedby="price-entry-error"
+          value="${escapeHtml(round.estimateDraft ?? (current>0?current:""))}">
+        <small id="price-entry-error" class="field-error" aria-live="polite"></small>
       </label>
     </div>
   </section>`;
@@ -91,7 +93,30 @@ function revealPriceItem() {
   round.answerTeamA=0;
   round.answerTeamB=0;
   round.firstLocked=false;
+  round.estimateDraft=null;
   setLiveRoundStep("product-reveal");
+}
+
+function parsePriceEstimate(raw) {
+  const text = raw.trim();
+  const simple = /^\d{1,8}([,.]\d{1,2})?$/;
+  const grouped = /^\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/;
+  const spaced = /^\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[,.]\d{1,2})?$/;
+  if (!simple.test(text) && !grouped.test(text) && !spaced.test(text)) return null;
+  const normalized = grouped.test(text) ? text.replaceAll(".", "") : text.replace(/\s/g, "");
+  const amount = Number(normalized.replace(",", "."));
+  return amount > 0 && amount <= 99999999.99 ? amount : null;
+}
+
+function correctFirstPrice() {
+  if (state.progress.currentGame !== PRICE_GAME || getLiveRoundStep() !== "answer-entry") return;
+  const round = getOrCreatePretulRoundState();
+  if (round.payoutApplied) return;
+  const {solo} = priceSides(round);
+  round.estimateDraft = String(solo==="teamA" ? round.answerTeamA : round.answerTeamB);
+  round.firstLocked = false;
+  setLiveRoundStep("product-reveal");
+  document.querySelector("[data-price-entry]")?.select();
 }
 
 function submitPrice(second) {
@@ -99,15 +124,18 @@ function submitPrice(second) {
   if (state.progress.currentGame!==PRICE_GAME || round.payoutApplied ||
       getLiveRoundStep()!==(second?"answer-entry":"product-reveal") || second!==round.firstLocked) return;
   const field=document.querySelector("[data-price-entry]");
-  const text=field.value.trim().replace(",",".");
-  if (!/^\d{1,8}(\.\d{1,2})?$/.test(text) || Number(text)<=0) {
-    studioNotice("Introdu o sumă pozitivă fără separator de mii, cu cel mult două zecimale.");
+  if (!field) return;
+  const amount = parsePriceEstimate(field.value);
+  if (amount === null) {
+    field.setAttribute("aria-invalid", "true");
+    field.parentElement.querySelector(".field-error").textContent = "Introdu o sumă mai mare decât zero, de exemplu 1.250,50.";
     field.focus();
     return;
   }
   const {group,solo}=priceSides(round);
-  if ((second?group:solo)==="teamA") round.answerTeamA=Number(text);
-  else round.answerTeamB=Number(text);
+  if ((second?group:solo)==="teamA") round.answerTeamA=amount;
+  else round.answerTeamB=amount;
+  round.estimateDraft=null;
   if (!second) {
     round.firstLocked=true;
     setLiveRoundStep("answer-entry");
@@ -118,6 +146,23 @@ function submitPrice(second) {
     setLiveRoundStep("auto-winner");
   }
 }
+
+document.addEventListener("input", (event) => {
+  const field = event.target;
+  if (!field.matches("[data-price-entry]") || state.progress.currentGame !== PRICE_GAME) return;
+  if (field.hasAttribute("aria-invalid")) {
+    field.removeAttribute("aria-invalid");
+    field.parentElement.querySelector(".field-error").textContent = "";
+  }
+  getOrCreatePretulRoundState().estimateDraft = field.value.slice(0, 24);
+  saveState("Estimare salvată.");
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" || event.repeat || !event.target.matches("[data-price-entry]")) return;
+  event.preventDefault();
+  submitPrice(getLiveRoundStep() === "answer-entry");
+});
 
 function priceDistance(a,b) {
   return Math.abs(Math.round(a*100)-Math.round(b*100))/100;

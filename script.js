@@ -1740,6 +1740,7 @@ function sanitizePretulRoundState(rawRoundState) {
     speakerId: sanitizeString(rawRoundState?.speakerId, ""),
     speakerName: sanitizeString(rawRoundState?.speakerName, ""),
     firstLocked: Boolean(rawRoundState?.firstLocked),
+    estimateDraft: typeof rawRoundState?.estimateDraft === "string" ? rawRoundState.estimateDraft.slice(0, 24) : null,
     participantsTeamA: [],
     participantsTeamB: [],
     answerTeamA: 0,
@@ -3432,7 +3433,7 @@ function saveState(statusMessage) {
   try {
     if (staleSession || localStorage.getItem(STORAGE_KEY) !== lastSavedSession) {
       staleSession = true;
-      studioNotice("Partida a fost actualizată în altă filă. Reîncarcă pagina înainte să continui.");
+      showSaveConflict();
       return;
     }
     state.updatedAt = new Date().toISOString();
@@ -5967,7 +5968,8 @@ function buildLiveRoundQuickActions(gameId, liveStep) {
       actions.push({ tone: "primary-btn", action: "trivia-confirm-bet", label: "Confirmă miza" });
       actions.push({ tone: "secondary-btn", action: "live-step-topic-select", label: "Schimbă categoria" });
     } else if (liveStep === "question-screen") {
-      actions.push({ tone: "primary-btn", action: "trivia-confirm-answer", label: "Confirmă răspunsul" });
+      const selected = triviaRoundState.selectedOptionIndex >= 0;
+      actions.push({ tone: "primary-btn", action: "trivia-confirm-answer", disabled: !selected, label: selected ? "Confirmă răspunsul" : "Alege un răspuns" });
     } else if (liveStep === "result-screen") {
       actions.push({
         tone: "primary-btn",
@@ -5993,12 +5995,15 @@ function buildLiveRoundQuickActions(gameId, liveStep) {
       }
 
     } else if (liveStep === "bet-screen") {
-      actions.push({ tone: "primary-btn", action: "pretul-reveal", label: "Arată produsul", disabled: !priceSides(roundState).speaker || !getActiveParticipantsForTeam(roundState.chooserTeamKey).length });
+      const { speaker, group } = priceSides(roundState);
+      const ready = Boolean(speaker) && getActiveParticipantsForTeam(group).length > 0;
+      actions.push({ tone: "primary-btn", action: "pretul-reveal", label: ready ? "Arată produsul" : "Alege reprezentantul", disabled: !ready });
       actions.push({ tone: "secondary-btn", action: "live-step-topic-select", label: "Schimbă categoria" });
     } else if (liveStep === "product-reveal") {
       actions.push({ tone: "primary-btn", action: "pretul-first", label: "Confirmă prima estimare" });
     } else if (liveStep === "answer-entry") {
       actions.push({ tone: "primary-btn", action: "pretul-evaluate", label: "Compară estimările" });
+      actions.push({ tone: "secondary-btn", action: "pretul-fix-first", label: "Corectează prima estimare" });
     } else if (liveStep === "auto-winner") {
       actions.push({
         tone: "primary-btn",
@@ -6992,6 +6997,7 @@ function handleShowOverlayAction(action, trigger) {
   }
   if (action === "pretul-reveal") return revealPriceItem();
   if (action === "pretul-first") return submitPrice(false);
+  if (action === "pretul-fix-first") return correctFirstPrice();
   if (action === "pretul-lock-topic") {
     lockPretulSelectedTopic();
     return;
@@ -12835,7 +12841,7 @@ function bindEvents() {
   window.addEventListener("storage", (event) => {
     if (event.key !== STORAGE_KEY || event.newValue === lastSavedSession) return;
     staleSession = true;
-    studioNotice("Partida a fost actualizată în altă filă. Reîncarcă pagina înainte să continui.");
+    showSaveConflict();
   });
   window.addEventListener("beforeunload", () => {
     if (staleSession) return;
