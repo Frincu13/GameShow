@@ -132,14 +132,14 @@ const GAME_FLOW_DEFINITIONS = {
       {
         id: "product-reveal",
         label: "Estimarea individuală",
-        description: "Răspunde reprezentantul adversarilor.",
+        description: "Răspunde reprezentantul echipei care a ales categoria.",
         visible: ["product image", "solo guess"],
         actions: ["lock first guess"]
       },
       {
         id: "answer-entry",
         label: "Estimarea echipei",
-        description: "Echipa care a ales categoria răspunde a doua.",
+        description: "Cealaltă echipă se consultă și răspunde a doua.",
         visible: ["product image", "first estimate"],
         actions: ["auto winner + payout"]
       },
@@ -418,7 +418,7 @@ const SECTION_NOTES_DEFAULTS = {
   triviaRules:
     "- O singura echipa joaca runda.\n- Doar echipa activa pariaza (max 10%, rotunjit la 100).\n- Corect: bonus fix + castig din bet.\n- Gresit: pierdere bet.\n- Categoriile folosite se marcheaza automat.",
   pretulRules:
-    "- Echipa care a ales categoria estimează prima. Reprezentantul advers răspunde al doilea.\n- Ambele echipe dau raspuns si pariu (max 15%, rotunjit la 100).\n- Pretul real vine din itemul selectat si ramane ascuns pana la reveal.\n- Castigatorul este detectat automat dupa distanta fata de pretul real.\n- Distanta egala = tie, pariurile se returneaza.",
+    "- Reprezentantul echipei care a ales categoria estimează primul, fără ajutor. Cealaltă echipă se consultă și estimează a doua.\n- Ambele echipe dau raspuns si pariu (max 15%, rotunjit la 100).\n- Pretul real vine din itemul selectat si ramane ascuns pana la reveal.\n- Castigatorul este detectat automat dupa distanta fata de pretul real.\n- Distanta egala = tie, pariurile se returneaza.",
   filmJocRules:
     "- O singura echipa joaca pe runda (alternare automata Team 1 / Team 2).\n- Echipa activa alege o categorie/card nefolosit(a).\n- Componente: Character/Title x1, Franchise x1, Fun Fact x3.\n- Payout partial pe componente, nu all-or-nothing.\n- Bet-ul echipei active se activeaza la minim 2/3 corecte.",
   samsarRules:
@@ -1739,7 +1739,10 @@ function sanitizePretulRoundState(rawRoundState) {
     chooserTeamKey: "teamA",
     speakerId: sanitizeString(rawRoundState?.speakerId, ""),
     speakerName: sanitizeString(rawRoundState?.speakerName, ""),
-    // Rounds revealed before the order change keep their original first speaker.
+    // Older revealed rounds keep the roles and answer order they began with.
+    chooserGuessesSolo: typeof rawRoundState?.chooserGuessesSolo === "boolean"
+      ? rawRoundState.chooserGuessesSolo
+      : !rawRoundState?.speakerName && !rawRoundState?.firstLocked,
     soloGuessesFirst: typeof rawRoundState?.soloGuessesFirst === "boolean"
       ? rawRoundState.soloGuessesFirst
       : Boolean(rawRoundState?.speakerName || rawRoundState?.firstLocked),
@@ -8127,6 +8130,9 @@ function lockPretulSelectedTopic() {
   }
   roundState.usedItemIds = Array.from(usedItems);
   roundState.speakerId = "";
+  roundState.speakerName = "";
+  roundState.chooserGuessesSolo = true;
+  roundState.soloGuessesFirst = true;
   roundState.firstLocked = false;
   roundState.realPrice = getPretulItemActualPrice(selectedItem);
   roundState.payoutApplied = false;
@@ -8334,8 +8340,9 @@ function applyPretulRoundResult(fromDuel = false) {
   const teamBOutcome = getOutcomeForTeamFromWinner(winnerTeam, "teamB");
   const teamABetOutcome = betA > 0 ? teamAOutcome : "draw";
   const teamBBetOutcome = betB > 0 ? teamBOutcome : "draw";
+  const consultingTeam = fromDuel ? priceSides(roundState).group : null;
   const participants = key => fromDuel
-    ? getActiveParticipantsForTeam(key).filter(player => key === roundState.chooserTeamKey || player.id === roundState.speakerId)
+    ? getActiveParticipantsForTeam(key).filter(player => key === consultingTeam || player.id === roundState.speakerId)
     : getSelectedParticipantsForTeam(key, key === "teamA" ? roundState.participantsTeamA : roundState.participantsTeamB);
   const selectedParticipantsA = participants("teamA");
   const selectedParticipantsB = participants("teamB");

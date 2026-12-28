@@ -33,7 +33,7 @@ La Ordinea corectă, arbitrul ascunde modelul cu cele cinci culori. Echipele sch
 
 Butonul „Jocuri” permite schimbarea probei. Revino la o probă începută pentru a o continua. Lasă o cursă pornită să se încheie înainte de a schimba jocul. După ultima rundă a unei probe, apasă „Încheie jocul” dacă apare. Premiile finale se deschid după toate cele opt probe.
 
-La „Prețul corect”, echipele aleg alternativ câte o categorie în cele 12 runde inițiale și în cele 24 de rezervă, împărțite pe încă două table. Înainte de afișarea produsului, adversarii desemnează un singur jucător. Echipa care a ales categoria se consultă și estimează prima, apoi răspunde reprezentantul advers. Câștigă estimarea cea mai apropiată, inclusiv peste preț. La distanțe egale se restituie mizele. Introdu sumele în lei sau, pentru mașină, în euro la prețul de listă.
+La „Prețul corect”, echipele aleg alternativ câte o categorie în cele 12 runde inițiale și în cele 24 de rezervă, împărțite pe încă două table. Echipa care a ales categoria își desemnează reprezentantul înainte să apară produsul. Acesta estimează primul, fără ajutor. Cealaltă echipă se consultă și estimează a doua. Câștigă estimarea cea mai apropiată, inclusiv peste preț. La distanțe egale se restituie mizele. Introdu sumele în lei sau, pentru mașină, în euro la prețul de listă.
 
 Estimările acceptă formate precum 1250,50, 1.250,50 sau 1 250,50. Ce ai tastat rămâne disponibil dacă reîncarci pagina. Poți corecta prima estimare până la calcularea rezultatului.
 

@@ -15,7 +15,7 @@ const covers = {
     "tile": 2,
     "title": "Prețul corect",
     "color": "#008879",
-    "rules": "Echipele aleg categoria pe rând. Adversarii desemnează un singur jucător înainte de dezvăluire. Echipa care a ales categoria se consultă și estimează prima, apoi răspunde reprezentantul advers. Câștigă estimarea cea mai apropiată. La egalitate, mizele se restituie."
+    "rules": "Echipele aleg categoria pe rând. Înainte de dezvăluire, echipa care a ales desemnează un singur jucător. Acesta estimează primul, fără ajutor. Cealaltă echipă se consultă și estimează a doua. Câștigă estimarea cea mai apropiată. La egalitate, mizele se restituie."
   },
   "shot-fake": {
     "tile": 6,
