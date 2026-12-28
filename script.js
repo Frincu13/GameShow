@@ -418,7 +418,7 @@ const SECTION_NOTES_DEFAULTS = {
   triviaRules:
     "- O singura echipa joaca runda.\n- Doar echipa activa pariaza (max 10%, rotunjit la 100).\n- Corect: bonus fix + castig din bet.\n- Gresit: pierdere bet.\n- Categoriile folosite se marcheaza automat.",
   pretulRules:
-    "- Ambele echipe dau raspuns si pariu (max 15%, rotunjit la 100).\n- Pretul real vine din itemul selectat si ramane ascuns pana la reveal.\n- Castigatorul este detectat automat dupa distanta fata de pretul real.\n- Distanta egala = tie, pariurile se returneaza.",
+    "- Echipa care a ales categoria estimează prima. Reprezentantul advers răspunde al doilea.\n- Ambele echipe dau raspuns si pariu (max 15%, rotunjit la 100).\n- Pretul real vine din itemul selectat si ramane ascuns pana la reveal.\n- Castigatorul este detectat automat dupa distanta fata de pretul real.\n- Distanta egala = tie, pariurile se returneaza.",
   filmJocRules:
     "- O singura echipa joaca pe runda (alternare automata Team 1 / Team 2).\n- Echipa activa alege o categorie/card nefolosit(a).\n- Componente: Character/Title x1, Franchise x1, Fun Fact x3.\n- Payout partial pe componente, nu all-or-nothing.\n- Bet-ul echipei active se activeaza la minim 2/3 corecte.",
   samsarRules:
@@ -1739,6 +1739,10 @@ function sanitizePretulRoundState(rawRoundState) {
     chooserTeamKey: "teamA",
     speakerId: sanitizeString(rawRoundState?.speakerId, ""),
     speakerName: sanitizeString(rawRoundState?.speakerName, ""),
+    // Rounds revealed before the order change keep their original first speaker.
+    soloGuessesFirst: typeof rawRoundState?.soloGuessesFirst === "boolean"
+      ? rawRoundState.soloGuessesFirst
+      : Boolean(rawRoundState?.speakerName || rawRoundState?.firstLocked),
     firstLocked: Boolean(rawRoundState?.firstLocked),
     estimateDraft: typeof rawRoundState?.estimateDraft === "string" ? rawRoundState.estimateDraft.slice(0, 24) : null,
     participantsTeamA: [],

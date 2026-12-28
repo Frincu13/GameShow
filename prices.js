@@ -1,4 +1,4 @@
-// The team that picks a category answers second. The other team nominates
+// The team that picks a category answers first. The other team nominates
 // one active player before either side sees the product.
 const PRICE_GAME = "pretul-corect";
 
@@ -7,7 +7,9 @@ function priceSides(round) {
   const solo = group === "teamA" ? "teamB" : "teamA";
   const players = getActiveParticipantsForTeam(solo);
   const speaker = players.find(p => p.id === round.speakerId);
-  return {group, solo, players, speaker};
+  const first = round.soloGuessesFirst ? solo : group;
+  const second = round.soloGuessesFirst ? group : solo;
+  return {group, solo, first, second, players, speaker};
 }
 
 function priceSetup(round, category) {
@@ -24,28 +26,31 @@ function priceSetup(round, category) {
     <h2>${escapeHtml(category)}</h2>
     <div class="price-pair">
       <section>
-        <span>01 · Răspunde un singur jucător</span>
-        <h3>${escapeHtml(state.teams[solo].name)}</h3>
-        <p>Alegeți cine va estima fără ajutor.</p>
-        <div class="price-names">${players.map(p=>`<button class="pill-btn ${p.id===round.speakerId?"is-active":""}" aria-pressed="${p.id===round.speakerId}" data-price-speaker="${escapeHtml(p.id)}">${escapeHtml(p.displayName)}</button>`).join("") || "Adaugă un jucător activ."}</div>
-        ${stakes(solo)}
-      </section>
-      <section>
-        <span>02 · Răspunde echipa</span>
+        <span>01 · Răspunde echipa</span>
         <h3>${escapeHtml(state.teams[group].name)}</h3>
-        <p>Ați ales categoria. Vă puteți sfătui după ce auziți prima estimare.</p>
+        <p>Ați ales categoria. Vă consultați și dați prima estimare.</p>
         <div class="price-names">${getActiveParticipantsForTeam(group).map(p=>`<span>${escapeHtml(p.displayName)}</span>`).join("") || "Adaugă un jucător activ."}</div>
         ${stakes(group)}
+      </section>
+      <section>
+        <span>02 · Răspunde un singur jucător</span>
+        <h3>${escapeHtml(state.teams[solo].name)}</h3>
+        <p>Alegeți acum cine va estima al doilea, fără ajutorul echipei.</p>
+        <div class="price-names">${players.map(p=>`<button class="pill-btn ${p.id===round.speakerId?"is-active":""}" aria-pressed="${p.id===round.speakerId}" data-price-speaker="${escapeHtml(p.id)}">${escapeHtml(p.displayName)}</button>`).join("") || "Adaugă un jucător activ."}</div>
+        ${stakes(solo)}
       </section>
     </div>
   </div>`;
 }
 
-function priceGuess(round, item, second) {
-  const {group, solo, speaker} = priceSides(round);
+function priceGuess(round, item, isSecond) {
+  const {group, solo, first, second, speaker} = priceSides(round);
   const person = escapeHtml(speaker?.displayName || round.speakerName || state.teams[solo].name);
-  const key = second ? group : solo;
-  const firstPrice = solo==="teamA" ? round.answerTeamA : round.answerTeamB;
+  const teamName = escapeHtml(state.teams[group].name);
+  const key = isSecond ? second : first;
+  const groupTurn = key === group;
+  const firstName = first === group ? teamName : person;
+  const firstPrice = first==="teamA" ? round.answerTeamA : round.answerTeamB;
   const current = key==="teamA" ? round.answerTeamA : round.answerTeamB;
   return `<section class="price-duel">
     <div class="shopping">
@@ -58,9 +63,10 @@ function priceGuess(round, item, second) {
     </div>
     <div class="price-entry">
       <div>
-        <p class="kicker">${second?"02 · Consultați-vă":"01 · Fără ajutor"}</p>
-        <h3>${second?escapeHtml(state.teams[group].name):person}</h3>
-        <p>${second?person+" a spus "+productMoney(item, firstPrice):"Răspunzi pentru "+escapeHtml(state.teams[solo].name)+"."}</p>
+        <p class="kicker">${isSecond ? "02" : "01"} · ${groupTurn ? "Consultați-vă" : "Fără ajutor"}</p>
+        <h3>${groupTurn ? teamName : person}</h3>
+        ${isSecond ? `<p>Prima estimare · ${firstName} · ${productMoney(item, firstPrice)}</p>` : ""}
+        ${groupTurn ? "" : `<p>Răspunzi pentru ${escapeHtml(state.teams[solo].name)}.</p>`}
       </div>
       <label>Estimare în ${priceUnit(item)}
         <input type="text" inputmode="decimal" autocomplete="off" class="text-input" data-price-entry
@@ -90,6 +96,7 @@ function revealPriceItem() {
     return;
   }
   round.speakerName=speaker.displayName;
+  round.soloGuessesFirst=false;
   round.answerTeamA=0;
   round.answerTeamB=0;
   round.firstLocked=false;
@@ -112,17 +119,17 @@ function correctFirstPrice() {
   if (state.progress.currentGame !== PRICE_GAME || getLiveRoundStep() !== "answer-entry") return;
   const round = getOrCreatePretulRoundState();
   if (round.payoutApplied) return;
-  const {solo} = priceSides(round);
-  round.estimateDraft = String(solo==="teamA" ? round.answerTeamA : round.answerTeamB);
+  const {first} = priceSides(round);
+  round.estimateDraft = String(first==="teamA" ? round.answerTeamA : round.answerTeamB);
   round.firstLocked = false;
   setLiveRoundStep("product-reveal");
   document.querySelector("[data-price-entry]")?.select();
 }
 
-function submitPrice(second) {
+function submitPrice(isSecond) {
   const round=getOrCreatePretulRoundState();
   if (state.progress.currentGame!==PRICE_GAME || round.payoutApplied ||
-      getLiveRoundStep()!==(second?"answer-entry":"product-reveal") || second!==round.firstLocked) return;
+      getLiveRoundStep()!==(isSecond?"answer-entry":"product-reveal") || isSecond!==round.firstLocked) return;
   const field=document.querySelector("[data-price-entry]");
   if (!field) return;
   const amount = parsePriceEstimate(field.value);
@@ -132,11 +139,11 @@ function submitPrice(second) {
     field.focus();
     return;
   }
-  const {group,solo}=priceSides(round);
-  if ((second?group:solo)==="teamA") round.answerTeamA=amount;
+  const {first,second}=priceSides(round);
+  if ((isSecond?second:first)==="teamA") round.answerTeamA=amount;
   else round.answerTeamB=amount;
   round.estimateDraft=null;
-  if (!second) {
+  if (!isSecond) {
     round.firstLocked=true;
     setLiveRoundStep("answer-entry");
     return;
