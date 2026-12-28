@@ -7110,7 +7110,12 @@ function handleShowOverlayAction(action, trigger) {
     return;
   }
   if (action === "samsar-apply") {
-    if ([...document.querySelectorAll(".car-judge .show-stage-score-input")].some(el=>!/^\d{1,2}([,.]\d{1,2})?$/.test(el.value.trim()) || Number(el.value.replace(",","."))>10)) { studioNotice("Introdu ambele medii între 0 și 10."); return; }
+    const invalidScore = [...document.querySelectorAll(".car-judge .show-stage-score-input")].find(field => !isSamsarScoreValid(field.value));
+    if (invalidScore) {
+      invalidScore.focus();
+      studioNotice("Introdu ambele medii între 0 și 10.");
+      return;
+    }
     syncSamsarOverlayIntoHostInputs();
     const applied = applySamsarRoundResult();
     if (!applied) {
@@ -7315,11 +7320,11 @@ function handleShowOverlayChange(target) {
     return;
   }
   if (target.matches("[data-show-samsar-score-teama]")) {
-    setSamsarScore("teamA", target.value);
+    setSamsarScore("teamA", target.value, { render: false });
     return;
   }
   if (target.matches("[data-show-samsar-score-teamb]")) {
-    setSamsarScore("teamB", target.value);
+    setSamsarScore("teamB", target.value, { render: false });
     return;
   }
   if (target.matches("[data-show-samsar-bet-teama]")) {
@@ -9025,26 +9030,24 @@ function setSamsarActivePlayer(teamKey, playerId) {
   saveState("Samsar active player updated.");
 }
 
-function setSamsarScore(teamKey, rawScore) {
+function setSamsarScore(teamKey, rawScore, { render = true } = {}) {
+  if (teamKey !== "teamA" && teamKey !== "teamB") return;
   const roundState = getOrCreateSamsarRoundState(getSamsarRoundNumber());
   if (roundState.payoutApplied) return;
-  const entered = /^\d{1,2}([,.]\d{1,2})?$/.test(String(rawScore).trim()) && Number(String(rawScore).replace(",", ".")) <= 10;
+  const team = teamKey.slice(-1);
+  const scoreField = "scoreTeam" + team;
+  const enteredField = "scoreEntered" + team;
+  const entered = isSamsarScoreValid(rawScore);
   const normalizedScore = carScore(rawScore);
-  if (!entered || normalizedScore !== roundState[teamKey === "teamA" ? "scoreTeamA" : "scoreTeamB"]) {
+  if (roundState[enteredField] === entered && roundState[scoreField] === normalizedScore) return;
+  if (roundState.juryReport) {
     roundState.juryReport = null;
+    document.querySelector("[data-jury-preview]")?.remove();
   }
-  if (teamKey === "teamA") {
-    roundState.scoreTeamA = normalizedScore;
-    roundState.scoreEnteredA = entered;
-  } else if (teamKey === "teamB") {
-    roundState.scoreTeamB = normalizedScore;
-    roundState.scoreEnteredB = entered;
-  } else {
-    return;
-  }
-  roundState.payoutApplied = false;
+  roundState[scoreField] = normalizedScore;
+  roundState[enteredField] = entered;
   roundState.lastResult = "";
-  renderSamsarControls();
+  if (render) renderSamsarControls();
   saveState("Samsar score updated.");
 }
 

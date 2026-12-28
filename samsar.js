@@ -393,6 +393,7 @@ async function copyCase() {
     studioNotice("Caz copiat. Lipește-l în ChatGPT.");
   } catch {
     const field=document.querySelector("[data-case-text]");
+    if (!field) return;
     field.hidden=false;
     field.value=text;
     field.select();
@@ -417,6 +418,11 @@ function clearSamsarJuryAnswer(round, offerChanged) {
 
 document.addEventListener("input",e=>{
   if (state.progress.currentGame !== "cel-mai-bun-samsar") return;
+  if (e.target.matches("[data-show-samsar-score-teama], [data-show-samsar-score-teamb]")) {
+    const team = e.target.hasAttribute("data-show-samsar-score-teama") ? "teamA" : "teamB";
+    setSamsarScore(team, e.target.value, { render: false });
+    return;
+  }
   if (e.target.matches("[data-jury-json]")) {
     const round=getOrCreateSamsarRoundState();
     clearSamsarJuryAnswer(round,false);
@@ -447,4 +453,9 @@ document.addEventListener("click",e=>{
 });
 function carScore(v) {
   return Math.min(10,Math.max(0,Math.round((Number(String(v).replace(",","."))||0)*100)/100));
+}
+
+function isSamsarScoreValid(value) {
+  const text = String(value).trim();
+  return /^\d{1,2}([,.]\d{1,2})?$/.test(text) && Number(text.replace(",", ".")) <= 10;
 }

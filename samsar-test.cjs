@@ -128,6 +128,12 @@ const assert=require("node:assert/strict");
       } else {
         await p.fill("[data-show-samsar-score-teama]","8,15");
         await p.fill("[data-show-samsar-score-teamb]",i%2?"8.15":"8.16");
+        if(i===1) {
+          await p.reload();
+          assert.equal(await p.inputValue("[data-show-samsar-score-teama]"),"8.15");
+          assert.equal(await p.inputValue("[data-show-samsar-score-teamb]"),"8.15");
+          assert.deepEqual(await p.evaluate(()=>[state.teams.teamA.money,state.teams.teamB.money]),before);
+        }
       }
       await next();
       const expectedWinner=i===8?"Ambele oferte refuzate":i===6?"Lupii":i%2?"Egalitate":"Vulturii";
