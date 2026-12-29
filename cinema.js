@@ -177,12 +177,22 @@ function cinemaTopics(round){
     aria-pressed="${selected===i}" ${groups[i].length?"":"disabled"}>${kind} · ${groups[i].length}</button>`).join("");
   return {tabs:`<div class="cinema-tabs">${tabs}</div>`,available:groups[selected]||[]};
 }
+
+function cinemaBlindAvailable(team){
+  return !Object.values(state.filmGame.rounds).some(round=>
+    round.teamKey===team && round.blindAttemptUsed);
+}
+
 document.addEventListener("click",event=>{
   const bonus=event.target.closest("[data-cinema-bonus]");
   if(bonus && state.progress.currentGame===CINEMA_ID && getLiveRoundStep()==="card-reveal"){
     const round=getOrCreateFilmRoundState();
     const mode=bonus.dataset.cinemaBonus;
     if(round.payoutApplied || round.funFactMode || !["question","blind"].includes(mode))return;
+    if(mode==="blind"){
+      if(!cinemaBlindAvailable(round.teamKey))return;
+      round.blindAttemptUsed=true;
+    }
     round.funFactMode=mode;
     saveState("Modul pentru curiozitate a fost ales.");
     renderShowUi();
@@ -196,6 +206,7 @@ document.addEventListener("click",event=>{
 
 function cinemaRound(item,round,team){
   if (!item) return "";
+  const canPlayBlind=cinemaBlindAvailable(team);
   const picture = item.imageUrl && !isPlaceholderImageUrl(item.imageUrl);
   const cards=[
     ["character","Personaj","Cum se numește personajul?",item.characterPrompt],
@@ -210,9 +221,10 @@ function cinemaRound(item,round,team){
       const bonus=key==="funFact";
       if(bonus && !round.funFactMode) return `<article class="cinema-bonus-choice">
         <strong>Curiozitate</strong>
+        <p>${canPlayBlind ? "O încercare pe nevăzute pentru fiecare echipă." : "Echipa a folosit deja încercarea pe nevăzute."}</p>
         <div>
           <button type="button" class="pill-btn" data-cinema-bonus="question">Vezi întrebarea · 1.000 $</button>
-          <button type="button" class="pill-btn" data-cinema-bonus="blind">Răspunde pe nevăzute · 10.000 $</button>
+          <button type="button" class="pill-btn" data-cinema-bonus="blind" ${canPlayBlind?"":"disabled"}>Răspunde pe nevăzute · 10.000 $</button>
         </div>
       </article>`;
       const blind=bonus && round.funFactMode==="blind";

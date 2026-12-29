@@ -39,7 +39,7 @@ const covers = {
     "tile": 3,
     "title": "Film sau joc?",
     "color": "#ba075d",
-    "rules": "Ghiciți personajul și titlul producției. Fiecare răspuns corect valorează 1.000 $. La curiozitate puteți vedea întrebarea pentru 1.000 $ sau puteți răspunde pe nevăzute pentru 10.000 $. Gazda dezvăluie răspunsurile și marchează ce ați ghicit."
+    "rules": "Ghiciți personajul și titlul producției. Fiecare răspuns corect valorează 1.000 $. La curiozitate puteți vedea întrebarea pentru 1.000 $. Fiecare echipă are o singură încercare pe nevăzute pentru 10.000 $, în toată proba."
   },
   "beer-pong": {
     "tile": 5,

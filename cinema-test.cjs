@@ -49,14 +49,21 @@ const assert=require("node:assert/strict");
             if(document.documentElement.scrollWidth>innerWidth)throw Error("Bonus choices overflow "+i);
             const question=cinemaItem(state.filmGame.items.find(item=>item.id===round.selectedItemId)).imageSearchHint;
             if(q(".cinema-answers").innerText.includes(question))throw Error("Question visible before choice");
-            choose('[data-cinema-bonus="'+(i%2?"blind":"question")+'"]');
-            if(q(".cinema-answers").innerText.includes(question)!==(i%2===0))throw Error("Question visibility after choice "+i);
+            const blind=q('[data-cinema-bonus="blind"]');
+            if(blind.disabled!==(i>2))throw Error("Blind bonus availability "+i);
+            if(i===3) {
+              blind.disabled=false; // A stale control still cannot claim another attempt.
+              blind.click();
+              if(getOrCreateFilmRoundState().funFactMode)throw Error("Second blind attempt accepted");
+            }
+            choose('[data-cinema-bonus="'+(i<=2?"blind":"question")+'"]');
+            if(q(".cinema-answers").innerText.includes(question)!==(i>2))throw Error("Question visibility after choice "+i);
           }
           const reveal='[data-show-film-reveal="'+key+'"]';
           q(reveal).focus();
           choose(reveal);
           if(!document.activeElement.matches(reveal))throw Error("Lost keyboard focus "+key);
-          choose('[data-show-film-outcome="'+key+':'+(i===3&&key==="funFact"?"wrong":"correct")+'"]');
+          choose('[data-show-film-outcome="'+key+':'+(i===1&&key==="funFact"?"wrong":"correct")+'"]');
         }
         if(!q(".cinema-round a")?.href.startsWith("https://"))throw Error("Missing bonus source "+i);
         advance();
@@ -64,9 +71,10 @@ const assert=require("node:assert/strict");
       },i);
       assert(!seen.has(card),card);
       seen.add(card);
-      if(i===1) assert.deepEqual(await budget(),[22000,10000]);
-      if(i===2) assert.deepEqual(await budget(),[22000,13000]);
-      if(i===3) assert.deepEqual(await budget(),[24000,13000]);
+      if(i===1) assert.deepEqual(await budget(),[12000,10000]);
+      if(i===2) assert.deepEqual(await budget(),[12000,22000]);
+      if(i===3) assert.deepEqual(await budget(),[15000,22000]);
+      if(i===4) assert.deepEqual(await budget(),[15000,25000]);
       if(i===2){
         assert.equal(await next.getAttribute("data-show-action"),"finish-game-return");
         await snap("end");

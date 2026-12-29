@@ -1939,6 +1939,7 @@ function sanitizeFilmRoundState(rawRoundState) {
     betTeamA: DEFAULT_BET,
     betTeamB: DEFAULT_BET,
     flatRewards: rawRoundState?.flatRewards !== false && (!rawRoundState?.payoutApplied || rawRoundState?.flatRewards === true),
+    blindAttemptUsed: rawRoundState?.blindAttemptUsed === true || rawRoundState?.funFactMode === "blind",
     funFactMode: ["question", "blind"].includes(rawRoundState?.funFactMode) ? rawRoundState.funFactMode :
       rawRoundState?.revealed?.funFact || rawRoundState?.outcomes?.funFact ? "question" : "",
     revealed: {
@@ -8783,6 +8784,7 @@ function resetFilmUsedItems() {
   const roundState = getOrCreateFilmRoundState();
   roundState.usedItemIds = [];
   roundState.selectedItemId = state.filmGame.items[0]?.id || "";
+  roundState.funFactMode = "";
   roundState.betTeamA = DEFAULT_BET;
   roundState.betTeamB = DEFAULT_BET;
   roundState.betAmount = roundState.teamKey === "teamA" ? roundState.betTeamA : roundState.betTeamB;
