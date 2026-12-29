@@ -82,6 +82,7 @@ const assert = require("node:assert/strict");
           }
           if (q(".cinema-round")) {
             for (const k of ["character", "franchise", "funFact"]) {
+              if(k==="funFact" && q('[data-cinema-bonus="question"]')) choose('[data-cinema-bonus="question"]');
               choose('[data-show-film-reveal="' + k + '"]');
               choose('[data-show-film-outcome="' + k + ':correct"]');
             }

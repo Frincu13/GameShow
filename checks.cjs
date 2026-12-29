@@ -55,10 +55,16 @@ const assert=require("node:assert/strict");
     });
     await check("film-joc-franciza-fun-fact",async(p,click,next,cash)=>{
       await click("[data-show-film-topic]");await next();
-      await p.fill("#showFilmBetFlow","1500");await next();
+      assert.equal(await p.locator("#showFilmBetFlow").count(),0);
+      await next();
       assert.equal(await p.locator("[data-show-film-outcome]").count(),0);
       assert(await p.isDisabled("footer .primary-btn"));
       for(const key of ["character","franchise","funFact"]){
+        if(key==="funFact") {
+          await click('[data-cinema-bonus="blind"]');
+          await p.reload();
+          assert.equal(await p.locator("[data-cinema-bonus]").count(),0);
+        }
         const show='[data-show-film-reveal="'+key+'"]';
         const mark='[data-show-film-outcome="'+key+':wrong"]';
         assert.equal(await p.locator(mark).count(),0);
@@ -75,8 +81,8 @@ const assert=require("node:assert/strict");
       }
       assert.deepEqual(await cash(),[10000,10000]);
       await next();await p.reload();
-      assert.deepEqual(await cash(),[8500,10000]);
-      assert((await p.innerText(".show-stage-result-card")).includes("-$1,500"));
+      assert.deepEqual(await cash(),[10000,10000]);
+      assert.match(await p.innerText(".show-stage-result-card"),/Corecte · 0\/3/);
     });
     await check("curse-de-cai",async(p,click,next,cash)=>{
       await next();

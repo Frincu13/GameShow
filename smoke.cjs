@@ -98,6 +98,7 @@ const path = require("node:path");
         if (action==="pretul-first" || action==="pretul-evaluate") await input("[data-price-entry]",action==="pretul-first"?"100":"250");
         if (action === "film-apply") {
           await page.waitForSelector(".cinema-round");
+          await click('[data-cinema-bonus="question"]');
           for (let k = 0; k < 3; k++) {
             await page.locator("[data-show-film-reveal]").nth(k).click();
             await page

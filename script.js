@@ -50,7 +50,7 @@ const GAME_CONFIG = [
     id: "film-joc-franciza-fun-fact",
     label: "Film sau joc?",
     section: "film-joc-franciza",
-    maxBetPercent: 15
+    maxBetPercent: 0
   },
   { id: "beer-pong", label: "Beer Pong", section: "manual-match", maxBetPercent: 20 }
 ];
@@ -420,7 +420,7 @@ const SECTION_NOTES_DEFAULTS = {
   pretulRules:
     "- Reprezentantul echipei care a ales categoria estimează primul, fără ajutor. Cealaltă echipă se consultă și estimează a doua.\n- Ambele echipe dau raspuns si pariu (max 15%, rotunjit la 100).\n- Pretul real vine din itemul selectat si ramane ascuns pana la reveal.\n- Castigatorul este detectat automat dupa distanta fata de pretul real.\n- Distanta egala = tie, pariurile se returneaza.",
   filmJocRules:
-    "- O singura echipa joaca pe runda (alternare automata Team 1 / Team 2).\n- Echipa activa alege o categorie/card nefolosit(a).\n- Componente: Character/Title x1, Franchise x1, Fun Fact x3.\n- Payout partial pe componente, nu all-or-nothing.\n- Bet-ul echipei active se activeaza la minim 2/3 corecte.",
+    "- Echipele alternează. Jack Sparrow deschide proba.\n- Fiecare răspuns corect valorează 1.000 $.\n- Curiozitatea valorează 10.000 $ dacă echipa răspunde corect pe nevăzute.",
   samsarRules:
     "- Fiecare rundă are un client și cerințe proprii.\n- Fiecare echipa trimite un jucator activ.\n- Scor mai mare castiga, scor egal = draw.\n- Payout standard Samsar cu limita de bet a jocului.",
   manualMatchups:
@@ -1938,6 +1938,9 @@ function sanitizeFilmRoundState(rawRoundState) {
     betAmount: DEFAULT_BET,
     betTeamA: DEFAULT_BET,
     betTeamB: DEFAULT_BET,
+    flatRewards: rawRoundState?.flatRewards !== false && (!rawRoundState?.payoutApplied || rawRoundState?.flatRewards === true),
+    funFactMode: ["question", "blind"].includes(rawRoundState?.funFactMode) ? rawRoundState.funFactMode :
+      rawRoundState?.revealed?.funFact || rawRoundState?.outcomes?.funFact ? "question" : "",
     revealed: {
       character: false,
       franchise: false,
@@ -5483,6 +5486,8 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
     const roundState = getOrCreateFilmRoundState();
     const itemIdSet = new Set(state.filmGame.items.map((entry) => entry.id));
     roundState.usedItemIds = Array.from(getFilmUsedItemIdSet()).filter((id) => itemIdSet.has(id));
+    const opening = liveStep === "topic-select" ? cinemaOpeningCard(roundState) : null;
+    if (opening) roundState.selectedItemId = opening.id;
     if (!itemIdSet.has(roundState.selectedItemId) || (!roundState.payoutApplied && roundState.usedItemIds.includes(roundState.selectedItemId))) {
       const nextAvailable = state.filmGame.items.find((entry) => !roundState.usedItemIds.includes(entry.id));
       roundState.selectedItemId = nextAvailable?.id || "";
@@ -5501,13 +5506,6 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
     roundState.outcomes = { ...roundState.outcomesByTeam[playingTeamKey] };
     const item = cinemaItem(state.filmGame.items.find((entry) => entry.id === roundState.selectedItemId));
     const breakdown = getFilmRoundBreakdown(roundState, roundState.betAmount, playingTeamKey);
-    const betPresets = Array.from(
-      new Set(
-        [BET_ROUNDING_STEP, Math.round(maxBet * 0.25), Math.round(maxBet * 0.5), Math.round(maxBet * 0.75), maxBet]
-          .map((amount) => normalizeBetAmount(amount))
-          .filter((amount) => amount > 0 && amount <= maxBet)
-      )
-    ).sort((left, right) => left - right);
 
     if (liveStep === "topic-select") {
       const {tabs,available} = cinemaTopics(roundState);
@@ -5528,7 +5526,7 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
         <div class="show-round-card show-trivia-turn-card">
           <p class="show-info-label">La rând</p>
           <p class="show-round-title show-trivia-turn-team">${escapeHtml(playingTeam.name)}</p>
-          <p class="show-round-copy">Runda ${state.progress.currentRound} din ${state.filmGame.limit} · Alege un card</p>
+          <p class="show-round-copy">Runda ${state.progress.currentRound} din ${state.filmGame.limit} · ${opening ? "Cardul de deschidere" : "Alege un card"}</p>
         </div>
         ${tabs}
         <div class="show-trivia-topic-grid">${topicTiles}</div>
@@ -5543,24 +5541,9 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
     if (liveStep === "bet-screen") {
       return `
         <section class="show-stage-stack show-trivia-bet-stage">
-          <p class="show-info-label">Miza</p>
-          <p class="show-round-title show-trivia-topic-focus">${escapeHtml(item?.title || "Select category first")}</p>
+          <p class="show-round-title show-trivia-topic-focus">${escapeHtml(item?.title || "Alege un card")}</p>
           <p class="show-round-copy show-trivia-bet-team">La rând · ${escapeHtml(playingTeam.name)}</p>
-          <div class="show-trivia-bet-core">
-            <label class="show-info-label show-trivia-bet-label" for="showFilmBetFlow">Miza echipei</label>
-            <input id="showFilmBetFlow" class="text-input show-trivia-bet-input" type="number" min="0" step="${BET_ROUNDING_STEP}" value="${roundState.betAmount}" data-show-film-bet>
-            <p class="show-control-note show-trivia-bet-max">Miză maximă · ${formatMoney(maxBet)}</p>
-          </div>
-          <div class="show-trivia-bet-presets">
-            ${betPresets
-              .map(
-                (preset) =>
-                  `<button class="pill-btn show-trivia-bet-chip" type="button" data-show-film-bet="${preset}">${formatMoney(
-                    preset
-                  )}</button>`
-              )
-              .join("")}
-          </div>
+          <p class="show-round-copy">1.000 $ pentru fiecare răspuns corect. Curiozitatea pe nevăzute valorează 10.000 $ dacă răspunzi corect.</p>
         </section>
       `;
     }
@@ -5573,16 +5556,18 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
         <div class="show-film-breakdown-grid">
           <article class="show-stage-mini-card">
             <p class="show-info-label">${escapeHtml(playingTeam.name)}</p>
-            <p class="show-info-value">${breakdown.totalPoints}/${breakdown.maxPoints}</p>
+            <p class="show-info-value">${roundState.flatRewards ? formatSignedMoney(breakdown.totalDelta) : breakdown.totalPoints+"/"+breakdown.maxPoints}</p>
+            ${roundState.flatRewards ? `<p class="show-info-sub">Corecte · ${breakdown.correctCount}/3</p>
+            <p class="show-info-sub">Personaj · ${formatMoney(breakdown.rewards.character)} · Titlu · ${formatMoney(breakdown.rewards.franchise)} · Curiozitate · ${formatMoney(breakdown.rewards.funFact)}</p>` : `
             <p class="show-info-sub">Corecte · ${breakdown.correctCount}/3 | Pariu · ${breakdown.betEligible ? "câștigat" : "pierdut"}</p>
             <p class="show-info-sub">Puncte convertite · +${formatMoney(breakdown.componentPayout)}</p>
             <p class="show-info-sub">Pariu · ${formatSignedMoney(breakdown.betDelta)}</p>
             <p class="show-info-sub">Total · ${formatSignedMoney(breakdown.totalDelta)}</p>
+            `}
           </article>
         </div>
         ${cinemaPlan(true)}
-        <p class="show-round-copy">Personaj · ${breakdown.points.character}/1 &nbsp; Franciză · ${breakdown.points.franchise}/1 &nbsp; Curiozitate · ${breakdown.points.funFact}/3</p>
-        <p class="show-round-copy">${escapeHtml(roundState.lastResult || "Confirmă rezultatul pentru a calcula punctajul.")}</p>
+        ${roundState.flatRewards ? "" : `<p class="show-round-copy">${escapeHtml(roundState.lastResult)}</p>`}
       </section>
     `;
   }
@@ -7830,7 +7815,7 @@ function renderSettingsRulesSnapshot() {
   elements.settingsPretulRuleLine.textContent =
     "Pretul corect: both teams submit answer + bet, and winner is auto-detected by closest value to real price; equal distance is tie.";
   elements.settingsFilmRuleLine.textContent =
-    "Film/Joc/Franciza/Fun Fact: one-team-per-round with automatic team turn switch, category pick each round, component weights 1/1/3, and active-team bet applies at minimum 2/3 correct.";
+    "Film sau joc: echipele alternează. Un răspuns corect aduce 1.000 $, iar curiozitatea ghicită pe nevăzute aduce 10.000 $.";
   elements.settingsSamsarRuleLine.textContent =
     "Cel mai bun samsar: un reprezentant pe echipă, un client pe rundă. Câștigă media mai mare dintre ofertele acceptate. Premiul este profitul din vânzare.";
   elements.settingsShotFakeRuleLine.textContent =
@@ -8401,6 +8386,15 @@ function getFilmRoundBreakdown(roundState, betAmount, teamKey = roundState?.team
   const correctCount = FILM_COMPONENT_KEYS.reduce((count, key) => {
     return count + (sourceOutcomes[key] === "correct" ? 1 : 0);
   }, 0);
+  if (roundState.flatRewards) {
+    const rewards = Object.fromEntries(FILM_COMPONENT_KEYS.map(key => [
+      key,
+      sourceOutcomes[key] !== "correct" ? 0 :
+        key === "funFact" && roundState.funFactMode === "blind" ? CINEMA_BLIND_REWARD : CINEMA_CORRECT_REWARD
+    ]));
+    const totalDelta = rewards.character + rewards.franchise + rewards.funFact;
+    return { points, totalPoints, maxPoints, correctCount, rewards, totalDelta, componentPayout: totalDelta, betDelta: 0 };
+  }
   const betEligible = correctCount >= 2;
   const componentPayout = Math.max(0, Math.round((betAmount * totalPoints) / maxPoints));
   const betDelta = betEligible ? betAmount : -betAmount;
@@ -8534,8 +8528,10 @@ function renderFilmControls() {
   elements.filmScoreFunFact.textContent = `${breakdown.points.funFact} / ${FILM_COMPONENT_WEIGHTS.funFact}`;
   elements.filmScoreTotal.textContent = `${breakdown.totalPoints} / ${breakdown.maxPoints}`;
   elements.filmCorrectCount.textContent = `${breakdown.correctCount} / 3`;
-  elements.filmBetEligibility.textContent = breakdown.betEligible ? "Bet active" : "Bet inactive";
-  elements.filmRuleInfo.textContent =
+  elements.filmBetEligibility.textContent = roundState.flatRewards ? "Recompense pe răspuns" : breakdown.betEligible ? "Bet active" : "Bet inactive";
+  elements.filmRuleInfo.textContent = roundState.flatRewards
+    ? `Echipa ${playingTeam.name} · Câștig curent ${totalDeltaLabel}.`
+    :
     `One-team round (${playingTeam.name}). Weights: Character/Title x1, Franchise x1, Fun Fact x3. Component payout preview: +${formatMoney(
       breakdown.componentPayout
     )}. Bet preview: ${betDeltaLabel}. Estimare · ${totalDeltaLabel}. ` +
@@ -8615,6 +8611,8 @@ function setFilmPlayingTeam(teamKey) {
 
 function setFilmSelectedItem(itemId) {
   const roundState = getOrCreateFilmRoundState();
+  const opening = cinemaOpeningCard(roundState);
+  if (opening && getLiveRoundStep() === "topic-select" && itemId !== opening.id) return;
   if (!state.filmGame.items.some((item) => item.id === itemId)) {
     return;
   }
@@ -8623,6 +8621,8 @@ function setFilmSelectedItem(itemId) {
   }
 
   roundState.selectedItemId = itemId;
+  roundState.funFactMode = "";
+  roundState.flatRewards = true;
   roundState.revealed = {
     character: false,
     franchise: false,
@@ -8734,6 +8734,7 @@ function toggleFilmReveal(componentKey) {
     return;
   }
   const roundState = getOrCreateFilmRoundState();
+  if (roundState.payoutApplied || (componentKey === "funFact" && !roundState.funFactMode)) return;
   roundState.revealed[componentKey] = !roundState.revealed[componentKey];
   roundState.payoutApplied = false;
   roundState.lastResult = "";
@@ -8749,6 +8750,7 @@ function setFilmComponentOutcome(componentKey, nextOutcome, teamKey = null) {
     return;
   }
   const roundState = getOrCreateFilmRoundState();
+  if (roundState.payoutApplied || (componentKey === "funFact" && !roundState.funFactMode)) return;
   const targetTeam = ["teamA", "teamB"].includes(teamKey) ? teamKey : roundState.teamKey;
   roundState.outcomesByTeam[targetTeam][componentKey] = nextOutcome;
   if (targetTeam === roundState.teamKey) {
@@ -8883,7 +8885,8 @@ function applyFilmRoundResult() {
   state.teams[playingTeamKey].money = Math.max(0, state.teams[playingTeamKey].money + breakdown.totalDelta);
   const appliedDelta = state.teams[playingTeamKey].money - moneyBefore;
   const roundOutcome = appliedDelta > 0 ? "win" : appliedDelta < 0 ? "loss" : "draw";
-  const betOutcome = roundState.betAmount > 0 ? (breakdown.betEligible ? "win" : "loss") : "draw";
+  const wager = roundState.flatRewards ? 0 : roundState.betAmount;
+  const betOutcome = wager > 0 ? (breakdown.betEligible ? "win" : "loss") : "draw";
   const selectedParticipants = getActiveParticipantsForTeam(playingTeamKey);
   const fallbackParticipants = getAvailablePlayersForTeam(playingTeamKey).map((player) => ({
     id: player.id,
@@ -8898,7 +8901,7 @@ function applyFilmRoundResult() {
     participants: participantsForStats,
     roundOutcome,
     teamNetDelta: appliedDelta,
-    teamBetAmount: roundState.betAmount,
+    teamBetAmount: wager,
     betOutcome
   };
   applyRoundPlayerStats(statsPayload);
@@ -8907,9 +8910,10 @@ function applyFilmRoundResult() {
     roundState.usedItemIds.push(selectedItem.id);
   }
 
-  roundState.lastResult =
-    `${cinemaItem(selectedItem).title} · ${playingTeam.name} a obținut ${breakdown.totalPoints}/${breakdown.maxPoints} ` +
-    `(pariu ${breakdown.betEligible ? "câștigat" : "pierdut"}) · ${formatSignedMoney(appliedDelta)}.`;
+  roundState.lastResult = roundState.flatRewards
+    ? `${cinemaItem(selectedItem).title} · ${playingTeam.name} · ${breakdown.correctCount}/3 corecte · ${formatSignedMoney(appliedDelta)}.`
+    : `${cinemaItem(selectedItem).title} · ${playingTeam.name} a obținut ${breakdown.totalPoints}/${breakdown.maxPoints} ` +
+      `(pariu ${breakdown.betEligible ? "câștigat" : "pierdut"}) · ${formatSignedMoney(appliedDelta)}.`;
   roundState.payoutApplied = true;
 
   saveCurrentRoundSnapshot();

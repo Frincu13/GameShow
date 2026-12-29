@@ -23,6 +23,8 @@ const assert=require("node:assert/strict");
     await snap("grid");
     const seen=new Set();
     for(let i=1;i<=36;i++){
+      if(i===2) await p.setViewportSize({width:390,height:844});
+      if(i===4) await p.setViewportSize({width:1366,height:768});
       const card=await p.evaluate(async i=>{
         const q=s=>document.querySelector(s);
         const choose=s=>{
@@ -31,7 +33,7 @@ const assert=require("node:assert/strict");
           button.click();
         };
         const advance=()=>choose("footer .primary-btn");
-        if(i===1)choose('.cinema-tabs button:nth-child(3)');
+        if(i===1 && q("[data-show-film-topic]:enabled")?.dataset.showFilmTopic!=="film-item-16")throw Error("Jack Sparrow must open");
         if(i===2)choose('.cinema-tabs button:nth-child(2)');
         choose("[data-show-film-topic]:enabled");
         const round=getOrCreateFilmRoundState();
@@ -43,11 +45,18 @@ const assert=require("node:assert/strict");
         await picture.decode();
         if(!q(".cinema-round figcaption")?.innerText)throw Error("Missing clue "+number);
         for(const key of FILM_COMPONENT_KEYS){
+          if(key==="funFact"){
+            if(document.documentElement.scrollWidth>innerWidth)throw Error("Bonus choices overflow "+i);
+            const question=cinemaItem(state.filmGame.items.find(item=>item.id===round.selectedItemId)).imageSearchHint;
+            if(q(".cinema-answers").innerText.includes(question))throw Error("Question visible before choice");
+            choose('[data-cinema-bonus="'+(i%2?"blind":"question")+'"]');
+            if(q(".cinema-answers").innerText.includes(question)!==(i%2===0))throw Error("Question visibility after choice "+i);
+          }
           const reveal='[data-show-film-reveal="'+key+'"]';
           q(reveal).focus();
           choose(reveal);
           if(!document.activeElement.matches(reveal))throw Error("Lost keyboard focus "+key);
-          choose('[data-show-film-outcome="'+key+':correct"]');
+          choose('[data-show-film-outcome="'+key+':'+(i===3&&key==="funFact"?"wrong":"correct")+'"]');
         }
         if(!q(".cinema-round a")?.href.startsWith("https://"))throw Error("Missing bonus source "+i);
         advance();
@@ -55,6 +64,9 @@ const assert=require("node:assert/strict");
       },i);
       assert(!seen.has(card),card);
       seen.add(card);
+      if(i===1) assert.deepEqual(await budget(),[22000,10000]);
+      if(i===2) assert.deepEqual(await budget(),[22000,13000]);
+      if(i===3) assert.deepEqual(await budget(),[24000,13000]);
       if(i===2){
         assert.equal(await next.getAttribute("data-show-action"),"finish-game-return");
         await snap("end");

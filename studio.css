@@ -1654,3 +1654,6 @@ details[open] > summary {
   .cinema-face span,.cinema-face small {font-size:14px}
   .cinema-answers .pill-btn {font-size:14px;padding:4px 10px}
 }
+.cinema-bonus-choice {display:grid;gap:8px;padding:12px}
+.cinema-bonus-choice>div {display:flex;flex-wrap:wrap;gap:8px}
+.cinema-revealed-question {margin:4px 12px 8px;color:#cad3ff}
