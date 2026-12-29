@@ -19,48 +19,49 @@ function canSkipRaces(){
 
 function readRoundPlans(clean,source){
   for(const id of GAME_ORDER){
-    const max=roundCapacity(id);
     const total=Math.round(sanitizeNumber(source.roundLimits?.[id],GAME_ROUND_LIMITS[id]));
-    clean.roundLimits[id]=clampNumber(total,1,max);
+    clean.roundLimits[id]=clampNumber(total,1,Number.MAX_SAFE_INTEGER);
     if(clean.showUi.completedGameIds.includes(id)){
       const done=Math.round(sanitizeNumber(source.finishedRounds?.[id],clean.roundLimits[id]));
-      clean.finishedRounds[id]=clampNumber(done,id==="curse-de-cai"?0:1,id===CINEMA_ID?Number.MAX_SAFE_INTEGER:max);
+      clean.finishedRounds[id]=clampNumber(done,id==="curse-de-cai"?0:1,Number.MAX_SAFE_INTEGER);
     }
   }
 }
 
 function roundPlan(id,result=false){
   const total=getGameRoundLimit(id);
-  const max=roundCapacity(id);
   const done=state.progress.currentRound-(result?0:1);
-  if(done>=max)return '<strong>Toate rundele au fost jucate</strong>';
-  const options=[];
-  for(let n=done+(result?0:1);n<=max;n++){
-    const count=result?n-done:n;
-    const label=count===0?"Încheiem aici":(result?"Încă ":"")+(count===1?"1 rundă":count+" runde");
-    options.push(`<option value="${n}" ${n===total?"selected":""}>${label}</option>`);
-  }
-  const alternate=["trivia",PRICE_GAME,"shot-fake"].includes(id);
-  const split=alternate ? `${Math.ceil(total/2)} / ${Math.floor(total/2)} pe echipe · `:"";
-  return `<label class="round-plan">
-    <span>${result?"Câte mai jucăm?":"Runde în total"}<small>${split}${max-total} în rezervă</small></span>
-    <select class="text-input" data-round-limit="${id}">${options.join("")}</select>
-  </label>`;
+  const min=result?0:1;
+  const remaining=Math.max(min,total-done);
+  const hasDeck=id!==BOTTLES && id!=="curse-de-cai";
+  const reserves=Math.max(0,roundCapacity(id)-done);
+  const replay=hasDeck && remaining>reserves ? " · Conținutul se reia după epuizare" : "";
+  return `<form class="round-plan" data-round-plan="${id}">
+    <label>${result||done?"Câte runde mai jucăm?":"Câte runde jucăm?"}
+      <input class="text-input" data-round-limit="${id}" type="number" inputmode="numeric" min="${min}" step="1" value="${remaining}" required>
+    </label>
+    <button class="secondary-btn" data-apply-round-plan type="submit">Aplică</button>
+    <small>${done} jucate · ${remaining} de jucat${replay}</small>
+  </form>`;
 }
 
-document.addEventListener("change",event=>{
-  const id=event.target.dataset.roundLimit;
+document.addEventListener("submit",event=>{
+  const id=event.target.dataset.roundPlan;
   if(!id || id!==state.progress.currentGame)return;
-  const n=Number(event.target.value);
-  if(!Number.isInteger(n)||n<state.progress.currentRound||n>roundCapacity(id))return;
-  state.roundLimits[id]=n;
+  event.preventDefault();
+  const field=event.target.querySelector("[data-round-limit]");
+  const min=Number(field.min);
+  const remaining=field.valueAsNumber;
+  const total=state.progress.currentRound-(min===0?0:1)+remaining;
+  if(!Number.isSafeInteger(total) || remaining<min)return studioNotice("Introdu un număr întreg de runde.");
+  state.roundLimits[id]=total;
   saveState();
   renderShowUi();
 });
 
 function resumeRounds(id,done){
-  const limit=Math.min(done+2,roundCapacity(id));
-  if(id===CINEMA_ID)state.filmGame.limit=Math.min(done+2,Number.MAX_SAFE_INTEGER);
+  const limit=Math.min(done+2,Number.MAX_SAFE_INTEGER);
+  if(id===CINEMA_ID)state.filmGame.limit=limit;
   else state.roundLimits[id]=limit;
   if(id==="trivia")state.trivia.turnTeamKey=done%2?"teamB":"teamA";
   switchRoundContext(id,done+1);

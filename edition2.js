@@ -903,9 +903,9 @@ const bluffRounds = [
 
 
 function partyChallenge(gameId, round, roles) {
-  const i = round - 1;
   const bluff = gameId === "shot-fake";
-  const [title, description] = (bluff ? bluffRounds : cupRounds)[i].split(
+  const challenges = bluff ? bluffRounds : cupRounds;
+  const [title, description] = challenges[(round - 1) % challenges.length].split(
     " · ",
   );
   return `<div class="challenge">

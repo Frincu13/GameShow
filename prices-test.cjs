@@ -85,9 +85,10 @@ const assert=require("node:assert/strict");
       assert.equal(await p.getAttribute(".source","href"),item.productUrl);
       seen.add(item.productUrl);
       if(i===11){
-        await p.selectOption("[data-round-limit]","36");
+        await p.fill("[data-round-limit]","24");
+        await p.click("[data-apply-round-plan]");
         await p.reload();
-        assert.equal(await p.inputValue("[data-round-limit]"),"36");
+        assert.equal(await p.inputValue("[data-round-limit]"),"24");
       }
       assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       await next();

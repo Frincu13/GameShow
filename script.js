@@ -1595,7 +1595,8 @@ function getOrCreateTriviaRoundState(roundNumber = state.progress.currentRound) 
         : previousRound.teamKey === "teamA"
           ? "teamB"
           : "teamA";
-    const carryUsed = Array.isArray(previousRound.usedCategoryIds) ? [...previousRound.usedCategoryIds] : [];
+    const carryUsed = previousRound.usedCategoryIds.length >= state.trivia.categories.length
+      ? [] : [...previousRound.usedCategoryIds];
     const nextAvailable = state.trivia.categories.find((category) => !carryUsed.includes(category.id));
     state.trivia.rounds[roundKey] = sanitizeTriviaRoundState({
       teamKey: inferredTurn,
@@ -1782,16 +1783,16 @@ function sanitizePretulRoundState(rawRoundState) {
   return safeState;
 }
 
-function getPretulUsedItemIdSet() {
+function getPretulUsedItemIdSet(roundNumber = state.progress.currentRound) {
   const itemIdSet = new Set(state.pretul.items.map((item) => item.id));
   const used = new Set();
-  for (const rawRoundState of Object.values(state.pretul.rounds || {})) {
-    const safeRoundState = sanitizePretulRoundState(rawRoundState);
-    if (!safeRoundState.payoutApplied) continue;
-    for (const itemId of safeRoundState.usedItemIds) {
-      if (itemIdSet.has(itemId)) {
-        used.add(itemId);
-      }
+  const deckSize = itemIdSet.size;
+  if (!deckSize) return used;
+  const start = roundNumber - (roundNumber - 1) % deckSize;
+  for (let offset = 0; offset < deckSize; offset++) {
+    const round = state.pretul.rounds[getPretulRoundKey(start + offset)];
+    if (round?.payoutApplied && itemIdSet.has(round.selectedItemId)) {
+      used.add(round.selectedItemId);
     }
   }
   return used;
@@ -1806,7 +1807,7 @@ function getOrCreatePretulRoundState(roundNumber = state.progress.currentRound) 
   if (!state.pretul.rounds[roundKey]) {
     const previousRoundKey = getPretulRoundKey(Math.max(1, roundNumber - 1));
     const previousRound = sanitizePretulRoundState(state.pretul.rounds[previousRoundKey]);
-    const globalUsed = Array.from(getPretulUsedItemIdSet());
+    const globalUsed = Array.from(getPretulUsedItemIdSet(roundNumber));
     const nextAvailable = state.pretul.items.find((item) => !globalUsed.includes(item.id));
     const defaultParticipantsA = getAvailablePlayersForTeam("teamA").map((player) => player.id);
     const defaultParticipantsB = getAvailablePlayersForTeam("teamB").map((player) => player.id);
@@ -1826,7 +1827,7 @@ function getOrCreatePretulRoundState(roundNumber = state.progress.currentRound) 
     });
   }
   const roundState = sanitizePretulRoundState(state.pretul.rounds[roundKey]);
-  const globalUsed = getPretulUsedItemIdSet();
+  const globalUsed = getPretulUsedItemIdSet(roundNumber);
   roundState.usedItemIds = Array.from(globalUsed);
   state.pretul.rounds[roundKey] = roundState;
   return roundState;
@@ -2178,8 +2179,7 @@ function sanitizeSamsarRoundState(rawRoundState) {
 }
 
 function getSamsarRoundNumber(roundNumber = state.progress.currentRound) {
-  const maxRounds = Math.max(1, state.samsarGame?.roundsData?.length || 6);
-  return clampNumber(Math.round(sanitizeNumber(roundNumber, 1)), 1, maxRounds);
+  return Math.max(1, Math.round(sanitizeNumber(roundNumber, 1)));
 }
 
 function getSamsarRoundKey(roundNumber = state.progress.currentRound) {
@@ -2638,10 +2638,8 @@ function sanitizeState(rawState) {
     const saved=trivia.archives?.[id] || (id===trivia.variant?trivia.rounds:null);
     if(!saved)continue;
     const rounds={};
-    for(let n=1;n<=roundCapacity("trivia");n++){
-      const key=getTriviaRoundKey(n);
-      if(!saved[key]?.resultChecked)break;
-      rounds[key]=sanitizeTriviaRoundState(saved[key]);
+    for(const [key, round] of Object.entries(saved)){
+      if(round?.resultChecked)rounds[key]=sanitizeTriviaRoundState(round);
     }
     if(Object.keys(rounds).length)clean.trivia.archives[id]=rounds;
   }
@@ -3931,13 +3929,10 @@ function getFlowGameEndRule(gameId) {
 function isGameFlowComplete(gameId) {
   if (gameId === "trivia") {
     ensureTriviaCategoryBankExpanded();
-    const roundState = getOrCreateTriviaRoundState();
-    const total = Math.min(getGameRoundLimit("trivia"), Math.max(0, state.trivia.categories.length));
-    return total > 0 && roundState.usedCategoryIds.length >= total;
+    return state.progress.currentRound >= getGameRoundLimit(gameId) && getOrCreateTriviaRoundState().resultChecked;
   }
   if (gameId === "pretul-corect") {
-    const total = Math.min(getGameRoundLimit("pretul-corect"), Math.max(0, state.pretul.items.length));
-    return total > 0 && getPretulUsedItemIdSet().size >= total;
+    return state.progress.currentRound >= getGameRoundLimit(gameId) && getOrCreatePretulRoundState().payoutApplied;
   }
   if (gameId === "film-joc-franciza-fun-fact") {
     return getFilmPlayedRoundCount() >= getGameRoundLimit(CINEMA_ID);
@@ -4772,7 +4767,7 @@ function buildLegacyLiveRoundContent(gameId, options = {}) {
   if (gameId === "cel-mai-bun-samsar") {
     const roundNumber = getSamsarRoundNumber();
     const roundState = getOrCreateSamsarRoundState(roundNumber);
-    const template = state.samsarGame.roundsData[roundNumber - 1] || {
+    const template = state.samsarGame.roundsData[(roundNumber - 1) % customers.length] || {
       personaTitle: "Persona demo",
       personaRequirements: "Cerintele pentru aceasta persona apar aici."
     };
@@ -5580,7 +5575,7 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
   if (gameId === "cel-mai-bun-samsar") {
     const roundNumber = getSamsarRoundNumber();
     const roundState = getOrCreateSamsarRoundState(roundNumber);
-    const client = customers[roundNumber - 1];
+    const client = samsarClient(roundNumber);
     const selectableTeamA = getSelectableGameLineupPlayers("teamA");
     const selectableTeamB = getSelectableGameLineupPlayers("teamB");
     const teamAOptions = selectableTeamA
@@ -7432,7 +7427,6 @@ function handleShowOverlayClick(event) {
       ensureShowUiState();
       const done=gameId===CINEMA_ID?getFilmPlayedRoundCount():state.finishedRounds[gameId];
       const resume=gameId!=="trivia" && state.showUi.completedGameIds.includes(gameId);
-      if(resume && gameId!==CINEMA_ID && done>=roundCapacity(gameId))return studioNotice("Toate rundele au fost jucate.");
       selectStudioGame(gameId);
       if(resume && done!==0)resumeRounds(gameId,done);
       state.showUi.gameNightStarted = true;
@@ -8952,7 +8946,7 @@ function renderSamsarControls() {
   }
 
   const roundNumber = getSamsarRoundNumber();
-  const roundTemplate = state.samsarGame.roundsData[roundNumber - 1] || {
+  const roundTemplate = state.samsarGame.roundsData[(roundNumber - 1) % customers.length] || {
     personaTitle: "Persona curenta",
     personaRequirements: "Cerintele curente vor fi afisate aici."
   };
@@ -9123,7 +9117,7 @@ function applySamsarRoundResult() {
   roundState.scoreTeamA = carScore(sanitizeNumber(elements.samsarScoreTeamAInput.value, roundState.scoreTeamA));
   roundState.scoreTeamB = carScore(sanitizeNumber(elements.samsarScoreTeamBInput.value, roundState.scoreTeamB));
 
-  const result = samsarWinner(roundState, customers[roundNumber - 1]);
+  const result = samsarWinner(roundState, samsarClient(roundNumber));
   const winnerTeam = result === "refused" ? "draw" : result;
   const profitAInGame = winnerTeam === "teamA" ? Math.max(0, Math.round(profitA)) : 0;
   const profitBInGame = winnerTeam === "teamB" ? Math.max(0, Math.round(profitB)) : 0;

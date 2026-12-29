@@ -32,14 +32,14 @@ const assert = require("node:assert/strict");
       };
       const set = (el, v) => {
         el.value = v;
-        const form=el.closest("[data-cinema-plan]");
+        const form=el.closest("[data-cinema-plan],[data-round-plan]");
         if(form)form.requestSubmit();
         else el.dispatchEvent(new Event("change", { bubbles: true }));
       };
       const count = [];
       for (const game of GAME_ORDER) {
         choose('[data-show-select-game="' + game + '"]');
-        const target=extended?({"guess-right-order":5,"curse-de-cai":4}[game]||roundCapacity(game)):getGameRoundLimit(game);
+        const target=extended?({"guess-right-order":5,"curse-de-cai":4}[game]||roundCapacity(game)+2):getGameRoundLimit(game);
         const selector=game===CINEMA_ID?"[data-cinema-limit]":"[data-round-limit]";
         if(extended)set(q(selector),1);
         choose(".ready .primary-btn");
@@ -47,7 +47,7 @@ const assert = require("node:assert/strict");
           sources = new Set();
         for (
           let n = 0;
-          n < 210 && state.showUi.activeScreen === "live-round";
+          n < 300 && state.showUi.activeScreen === "live-round";
           n++
         ) {
           seen.add(state.progress.currentRound);
@@ -118,20 +118,25 @@ const assert = require("node:assert/strict");
           if(extended && q(selector) && state.progress.currentRound===1){
             const before=JSON.stringify(state.teams);
             if(q(selector).disabled)throw Error(game+" disabled");
-            set(q(selector),game===CINEMA_ID?target-1:target);
-            if(getGameRoundLimit(game)!==target || before!==JSON.stringify(state.teams))throw Error(game+" extension");
-            if(sanitizeState(JSON.parse(JSON.stringify(state))).roundLimits[game]!==target && game!==CINEMA_ID)throw Error(game+" lost limit");
+            set(q(selector),target-2);
+            if(getGameRoundLimit(game)!==target-1 || before!==JSON.stringify(state.teams))throw Error(game+" extension");
+            if(sanitizeState(JSON.parse(JSON.stringify(state))).roundLimits[game]!==target-1 && game!==CINEMA_ID)throw Error(game+" lost limit");
             if(!["trivia",CINEMA_ID,"beer-pong"].includes(game)){
-              set(q(selector),1);
+              set(q(selector),0);
               choose("footer .primary-btn");
               const balance=[state.teams.teamA.money,state.teams.teamB.money].join();
               choose('[data-show-select-game="'+game+'"]');
               if(state.progress.currentRound!==2)throw Error("resume "+game);
-              set(q(selector),target);
+              set(q(selector),target-2);
               choose(".ready .primary-btn");
               if(balance!==[state.teams.teamA.money,state.teams.teamB.money].join())throw Error("payout "+game);
               continue;
             }
+          }
+          if(extended && q(selector) && state.progress.currentRound===target-1){
+            const before=JSON.stringify(state.teams);
+            set(q(selector),1);
+            if(getGameRoundLimit(game)!==target || before!==JSON.stringify(state.teams))throw Error(game+" second extension");
           }
           choose("footer .primary-btn");
           while (isCurseRaceRunning())
@@ -158,7 +163,7 @@ const assert = require("node:assert/strict");
     assert.equal(results[0][2][2], extended?36:12);
     assert.deepEqual(
       results[0].map((a) => a[1]),
-      extended?[30,5,36,18,4,18,36,12]:[20, 3, 12, 6, 3, 6, 12, 3],
+      extended?[32,5,38,20,4,20,38,14]:[20, 3, 12, 6, 3, 6, 12, 3],
     );
   } finally {
     await browser.close();

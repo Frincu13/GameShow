@@ -46,8 +46,9 @@ const assert=require("node:assert/strict");
       await page.reload();
       await page.click("[data-show-select-game=trivia]");
       await page.click('[data-trivia-variant="'+id+'"]');
-      assert.equal(await page.inputValue("[data-round-limit]"),"22");
-      await page.selectOption("[data-round-limit]","30");
+      assert.equal(await page.inputValue("[data-round-limit]"),"2");
+      await page.fill("[data-round-limit]","10");
+      await page.click("[data-apply-round-plan]");
       await page.click(".ready .primary-btn");
       await page.reload();
       const extra=await page.evaluate(()=>{
@@ -69,6 +70,12 @@ const assert=require("node:assert/strict");
       extra.forEach(q=>all.add(q));
     }
     assert.equal(all.size,90);
+    await page.reload();
+    await page.click("[data-show-select-game=trivia]");
+    await page.click('[data-trivia-variant="1"]');
+    await page.click(".ready .primary-btn");
+    assert.equal(await page.evaluate(()=>state.progress.currentRound),31);
+    assert.equal(await page.locator("[data-show-trivia-topic]:enabled").count(),20);
     assert.deepEqual(errors,[]);
   }finally{await browser.close()}
 })();

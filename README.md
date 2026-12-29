@@ -9,7 +9,7 @@
 
 ## Câte runde jucăm?
 
-Toate cele opt jocuri au un selector înainte de start. După o rundă, alege câte mai vrei sau „Încheiem aici”. La sticle, fă asta înainte să confirmi manșa. Dacă ai revenit la meniu, selectează din nou jocul pentru a continua cu rundele nefolosite. La Milionar alege și varianta de continuat.
+Toate cele opt jocuri au un plan înainte de start. După o rundă, introdu câte mai vreți și apasă „Aplică”. Introdu 0 când vreți să încheiați proba. La sticle, fă asta înainte să confirmi manșa. Poți prelungi din nou după orice rundă sau poți reveni la probă din meniu. La Milionar alege tabla pe care vrei să o continui. După epuizarea rezervelor, întrebările, produsele, clienții și provocările se reiau. Bugetele și rezultatele deja înregistrate se păstrează.
 
 [Fișa gazdei cu întrebările, sursele, produsele, scenariile și provocările de rezervă](rezerve.md)
 
@@ -43,7 +43,7 @@ Fotografiile Altex, Dedeman, IKEA și Dacia sunt disponibile offline. Linkurile 
 
 Alege câte runde vrei. Implicit sunt 12. Pentru un număr egal de tururi alege un total par. Jack Sparrow deschide proba. Din runda a doua, filele Filme, Seriale, Jocuri și Animație arată câte carduri mai sunt disponibile. După ce se joacă toate cele 36 de carduri, tabla se reia pentru rundele suplimentare, iar bugetele se păstrează.
 
-După fiecare rezultat, introdu câte runde mai vreți și apasă „Aplică”. Zero înseamnă că încheiați proba. Poți prelungi din nou după orice rundă și poți reveni și din meniu după ce ai încheiat. Încercarea pe nevăzute se poate folosi o singură dată de fiecare echipă în toată proba. Se consumă când o alegi, indiferent de rezultat, inclusiv dacă mai adaugi runde sau se reia tabla.
+Încercarea pe nevăzute se poate folosi o singură dată de fiecare echipă în toată proba. Se consumă când o alegi, indiferent de rezultat, inclusiv dacă mai adaugi runde sau se reia tabla.
 
 Rundele pornesc cu fotografia personajului și un indiciu scris. Gazda afișează pe rând răspunsurile și marchează rezultatul. Personajul și titlul aduc câte 1.000 $ virtuali dacă sunt ghicite. La curiozitate, echipa alege să vadă întrebarea pentru 1.000 $ sau să răspundă pe nevăzute pentru 10.000 $. În modul pe nevăzute, gazda dezvăluie întrebarea și răspunsul după ce echipa își spune varianta. Orice răspuns greșit valorează 0 $. În [fișa gazdei](intrebari-film.md) găsești numărul fiecărui card, indiciile și răspunsurile. Din ecranul de prezentare poți înlocui fotografiile. Personalizările rămân în browser, separat de exportul scorurilor. Vezi și [sursele fotografiilor](assets/personaje/surse.txt).
 

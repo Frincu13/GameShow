@@ -128,6 +128,10 @@ const customers = [
     extras:["ușă culisantă pe dreapta","încălzire staționară independentă"]
   }
 ];
+function samsarClient(roundNumber = getSamsarRoundNumber()) {
+  return customers[(roundNumber - 1) % customers.length];
+}
+
 function carBudget(c) {
   const [lo,hi,max]=c.budget.map(n=>n.toLocaleString("ro-RO"));
   return lo+"–"+hi+" € · maxim absolut "+max+" €";
@@ -358,7 +362,7 @@ function importSamsarJury() {
   }
   const report=response.status==="evaluat" ? readJuryReport(response) : null;
   if (!report) return samsarJuryFeedback("Aștept 9 note între 0 și 10 pentru fiecare echipă, cu motive și un rezumat.");
-  const client=customers[getSamsarRoundNumber()-1];
+  const client=samsarClient();
   for (const key of ["A","B"]) {
     if (report[key][0].nota!==samsarPriceFit(client,samsarPrice(round["sell"+key]))) {
       return samsarJuryFeedback("Nota de preț pentru oferta "+key+" nu respectă bugetul clientului. Cere-i lui ChatGPT să o verifice.");
@@ -387,7 +391,7 @@ async function copyCase() {
     round.juryCaseId=`samsar-${i}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}`;
     saveState("Caz pregătit pentru ChatGPT.");
   }
-  const text=judgeText(customers[i-1],round);
+  const text=judgeText(samsarClient(i),round);
   try {
     await navigator.clipboard.writeText(text);
     studioNotice("Caz copiat. Lipește-l în ChatGPT.");

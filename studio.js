@@ -335,7 +335,7 @@ function updateStudioContent(root, html) {
     )
   ) {
     root
-      .querySelectorAll(".show-stage-result-card :is(input,select,button):not([data-cinema-limit],[data-cinema-apply-plan])")
+      .querySelectorAll(".show-stage-result-card :is(input,select,button):not([data-cinema-limit],[data-cinema-apply-plan],[data-round-limit],[data-apply-round-plan])")
       .forEach((el) => (el.disabled = true));
   }
   root.querySelectorAll("input,select").forEach((field) => {
@@ -376,9 +376,8 @@ function triviaSelector() {
     <div>${triviaBoards.map((_,index)=>{
       const id=index+1;
       const done=archivedTriviaCount(id);
-      const used=done>=roundCapacity("trivia");
-      return `<button class="secondary-btn" data-trivia-variant="${id}" aria-pressed="${id===state.trivia.variant && !finished}" ${locked||used?"disabled":""}>
-        ${used?"✓ ":done?"Continuă · ":""}Varianta ${id}${done?" ("+done+"/"+roundCapacity("trivia")+")":""}</button>`;
+      return `<button class="secondary-btn" data-trivia-variant="${id}" aria-pressed="${id===state.trivia.variant && !finished}" ${locked?"disabled":""}>
+        ${done?"Continuă · ":""}Varianta ${id}${done?" ("+done+" jucate)":""}</button>`;
     }).join("")}</div>
   </section>`;
 }
@@ -392,15 +391,13 @@ function archivedTriviaCount(id){
 
 function selectTriviaVariant(id) {
   if (state.progress.currentGame !== "trivia" || ![1,2,3].includes(id) ||
-      triviaInProgress() || archivedTriviaCount(id)>=roundCapacity("trivia")) return;
+      triviaInProgress()) return;
   const done=archivedTriviaCount(id);
   if(!done && state.showUi.completedGameIds.includes("trivia"))state.roundLimits.trivia=GAME_ROUND_LIMITS.trivia;
   state.trivia.variant=id;
   state.trivia.categories=makeTriviaBoard(id);
-  state.trivia.rounds=done?Object.fromEntries(Array.from({length:done},(_,i)=>{
-    const key=getTriviaRoundKey(i+1);
-    return [key,sanitizeTriviaRoundState(state.trivia.archives[id][key])];
-  })):{};
+  state.trivia.rounds=Object.fromEntries(Object.entries(state.trivia.archives[id] || {})
+    .map(([key,round])=>[key,sanitizeTriviaRoundState(round)]));
   state.trivia.completedVariants=state.trivia.completedVariants.filter(v=>v!==id);
   delete state.trivia.archives[id];
   state.trivia.turnTeamKey="teamA";

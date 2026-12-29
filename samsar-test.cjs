@@ -12,7 +12,8 @@ const assert=require("node:assert/strict");
     await p.goto(pathToFileURL(__dirname+"/index.html").href);
     const next=()=>p.click("footer .primary-btn");
     await p.click("[data-show-select-game=cel-mai-bun-samsar]");
-    await p.selectOption("[data-round-limit]","18");
+    await p.fill("[data-round-limit]","18");
+    await p.click("[data-apply-round-plan]");
     await p.click(".ready .primary-btn");
     for(let i=0;i<18;i++) {
       if(i===4) await p.setViewportSize({width:390,height:844});
