@@ -32,7 +32,9 @@ const assert = require("node:assert/strict");
       };
       const set = (el, v) => {
         el.value = v;
-        el.dispatchEvent(new Event("change", { bubbles: true }));
+        const form=el.closest("[data-cinema-plan]");
+        if(form)form.requestSubmit();
+        else el.dispatchEvent(new Event("change", { bubbles: true }));
       };
       const count = [];
       for (const game of GAME_ORDER) {
@@ -116,7 +118,7 @@ const assert = require("node:assert/strict");
           if(extended && q(selector) && state.progress.currentRound===1){
             const before=JSON.stringify(state.teams);
             if(q(selector).disabled)throw Error(game+" disabled");
-            set(q(selector),target);
+            set(q(selector),game===CINEMA_ID?target-1:target);
             if(getGameRoundLimit(game)!==target || before!==JSON.stringify(state.teams))throw Error(game+" extension");
             if(sanitizeState(JSON.parse(JSON.stringify(state))).roundLimits[game]!==target && game!==CINEMA_ID)throw Error(game+" lost limit");
             if(!["trivia",CINEMA_ID,"beer-pong"].includes(game)){

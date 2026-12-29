@@ -335,7 +335,7 @@ function updateStudioContent(root, html) {
     )
   ) {
     root
-      .querySelectorAll(".show-stage-result-card :is(input,select,button):not([data-cinema-limit])")
+      .querySelectorAll(".show-stage-result-card :is(input,select,button):not([data-cinema-limit],[data-cinema-apply-plan])")
       .forEach((el) => (el.disabled = true));
   }
   root.querySelectorAll("input,select").forEach((field) => {

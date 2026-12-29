@@ -130,31 +130,33 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-cinema-editor]"
 
 function cinemaPlan(result){
   const {limit,items}=state.filmGame;
-  const done=getFilmUsedItemIdSet().size;
-  const min=result?done:Math.max(state.progress.currentRound,done+1);
-  if(min>items.length || done===items.length) return '<p>Toate cardurile au fost jucate.</p>';
-  const options=[];
-  for(let n=min;n<=items.length;n++){
-    const remaining=n-done;
-    const label=result?(remaining===0?"Încheiem aici":remaining===1?"Încă o rundă":"Încă "+remaining+" runde"):n===1?"1 rundă":n+" runde";
-    options.push(`<option value="${n}" ${limit===n?"selected":""}>${label}</option>`);
-  }
+  const done=getFilmPlayedRoundCount();
+  const min=result?0:1;
+  const remaining=Math.max(min,limit-done);
+  const uniqueLeft=Math.max(0,items.length-done);
   const a=escapeHtml(state.teams.teamA.name),b=escapeHtml(state.teams.teamB.name);
-  return `<div class="cinema-plan">
-    <label>${result?"Câte mai jucăm?":done?"Total cu cele "+done+" jucate":"Runde în total"}
-      <select class="text-input" data-cinema-limit>${options.join("")}</select>
+  const label=result||done?"Câte runde mai jucăm?":"Câte runde jucăm?";
+  return `<form class="cinema-plan" data-cinema-plan>
+    <label>${label}
+      <input class="text-input" data-cinema-limit type="number" inputmode="numeric" min="${min}" step="1" value="${remaining}" required>
     </label>
-    <span>${a} · ${Math.ceil(limit/2)} &nbsp; / &nbsp; ${b} · ${Math.floor(limit/2)}
-      <small>${items.length-limit} în rezervă · ${result?(limit>done?"Urmează "+(done%2?b:a):"Poți prelungi acum"):"Poți ajusta după fiecare rundă"}</small>
+    <button class="secondary-btn" type="submit" data-cinema-apply-plan>Aplică</button>
+    <span>${done} jucate · ${remaining} programate
+      <small>${uniqueLeft>0?uniqueLeft+" carduri încă nejucate":"Toate cardurile au fost jucate"} · ${remaining>uniqueLeft?"Cardurile se reiau după epuizare":"Urmează "+(done%2?b:a)}</small>
     </span>
-    ${result?"":'<button class="secondary-btn" data-cinema-editor>Personalizează cardurile</button>'}
-  </div>`;
+    ${result?"":'<button class="secondary-btn" type="button" data-cinema-editor>Personalizează cardurile</button>'}
+  </form>`;
 }
-document.addEventListener("change",event=>{
-  if(!event.target.matches("[data-cinema-limit]"))return;
-  const n=Number(event.target.value);
-  if(!Number.isInteger(n) || n<Math.max(state.progress.currentRound,getFilmUsedItemIdSet().size) || n>state.filmGame.items.length)return;
-  state.filmGame.limit=n;
+document.addEventListener("submit",event=>{
+  if(!event.target.matches("[data-cinema-plan]"))return;
+  event.preventDefault();
+  if(state.progress.currentGame!==CINEMA_ID)return;
+  const field=event.target.querySelector("[data-cinema-limit]");
+  const remaining=field.valueAsNumber;
+  const limit=getFilmPlayedRoundCount()+remaining;
+  const min=Number(field.min);
+  if(!Number.isSafeInteger(limit) || remaining<min)return studioNotice("Introdu un număr întreg de runde.");
+  state.filmGame.limit=limit;
   saveState();
   renderShowUi();
 });

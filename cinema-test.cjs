@@ -10,6 +10,10 @@ const assert=require("node:assert/strict");
     p.setDefaultTimeout(4000);
     await p.goto(pathToFileURL(__dirname+"/index.html").href);
     const limit=p.locator("[data-cinema-limit]");
+    const plan=async n=>{
+      await limit.fill(String(n));
+      await p.click("[data-cinema-apply-plan]");
+    };
     const next=p.locator("footer .primary-btn");
     const budget=()=>p.evaluate(()=>[state.teams.teamA.money,state.teams.teamB.money]);
     const snap=async name=>{
@@ -17,12 +21,13 @@ const assert=require("node:assert/strict");
     };
     await p.click('[data-show-select-game="film-joc-franciza-fun-fact"]');
     assert.equal(await limit.inputValue(),"12");
-    await limit.selectOption("2");
+    await plan(2);
     await snap("intro");
     await p.click(".ready .primary-btn");
     await snap("grid");
     const seen=new Set();
-    for(let i=1;i<=36;i++){
+    for(let i=1;i<=39;i++){
+      if(i===37)seen.clear();
       if(i===2) await p.setViewportSize({width:390,height:844});
       if(i===4) await p.setViewportSize({width:1366,height:768});
       const card=await p.evaluate(async i=>{
@@ -79,27 +84,47 @@ const assert=require("node:assert/strict");
         assert.equal(await next.getAttribute("data-show-action"),"finish-game-return");
         await snap("end");
         const before=await budget();
-        await limit.selectOption("5");
+        await plan(3);
         await p.reload();
-        assert.equal(await limit.inputValue(),"5");
+        assert.equal(await limit.inputValue(),"3");
         assert.deepEqual(await budget(),before);
-        await limit.selectOption("2");
+        await plan(0);
         assert.equal(await next.getAttribute("data-show-action"),"finish-game-return");
         await next.click();
         await p.click('[data-show-select-game="film-joc-franciza-fun-fact"]');
-        assert.equal(await limit.inputValue(),"4");
+        assert.equal(await limit.inputValue(),"2");
         assert.deepEqual(await budget(),before);
-        await limit.selectOption("36");
+        await plan(10);
         await p.click(".ready .primary-btn");
         assert.equal(await p.evaluate(()=>state.progress.currentRound),3);
         continue;
       }
       if(i===15)await p.reload();
-      if(i===36)assert.equal(await limit.count(),0);
+      if([12,14,36,38].includes(i)) {
+        assert.equal(await next.getAttribute("data-show-action"),"finish-game-return");
+        assert.equal(await limit.inputValue(),"0");
+      }
+      if(i===12) await plan(2);
+      if(i===14) await plan(22);
+      if(i===36) {
+        assert.equal(seen.size,36);
+        const before=await budget();
+        await next.click();
+        await p.reload();
+        await p.click('[data-show-select-game="film-joc-franciza-fun-fact"]');
+        assert.equal(await limit.inputValue(),"2");
+        assert.match(await p.locator("[data-cinema-plan]").innerText(),/Cardurile se reiau/);
+        await p.reload();
+        assert.deepEqual(await budget(),before);
+        await p.click(".ready .primary-btn");
+        assert.equal(await p.evaluate(()=>state.progress.currentRound),37);
+        continue;
+      }
+      if(i===38) await plan(1);
       await p.evaluate(()=>document.querySelector("footer .primary-btn").click());
     }
     assert(await p.evaluate(()=>state.showUi.completedGameIds.includes(CINEMA_ID)));
     assert.deepEqual(errors,[]);
-    console.log("OK",seen.size,"distinct rounds, extension, reload, scoring and finish");
+    console.log("OK 39 rounds, repeated extensions, clean replay after 36, reload, scoring and finish");
   }finally{await browser.close()}
 })();

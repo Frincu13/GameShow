@@ -10,7 +10,7 @@ Deschide această fișă separat de ecranul echipelor. La fiecare rezultat, „C
 | Shot Fake | 6 | 18 |
 | Curse de cai | 3 | 100 |
 | Cel mai bun samsar | 6 | 18 |
-| Film sau joc? | 12 | 36 |
+| Film sau joc? | 12 | 36 de carduri distincte, apoi tabla se poate relua |
 | Beer Pong | 3 | 12 |
 
 ## Vrei să fii milionar?

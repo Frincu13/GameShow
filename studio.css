@@ -1595,6 +1595,7 @@ details[open] > summary {
 .cinema-plan,.cinema-tabs,.cinema-plan label {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px}
 .cinema-plan,.cinema-tabs {padding:10px 0;color:#e3e7ff;font-size:16px;font-weight:650}
 .cinema-plan .text-input {width:auto;min-height:44px;font:inherit;cursor:pointer}
+.cinema-plan input[data-cinema-limit]{width:7ch;text-align:center;cursor:text}
 .cinema-plan small {display:block;margin-top:3px;color:#bac2dc;font-weight:500;font-size:14px}
 .cinema-tabs .pill-btn {font-size:16px;padding:10px 18px}
 .cinema-tabs .pill-btn[aria-pressed=true] {background:var(--lime);color:#14182a}

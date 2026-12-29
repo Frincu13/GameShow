@@ -24,7 +24,7 @@ function readRoundPlans(clean,source){
     clean.roundLimits[id]=clampNumber(total,1,max);
     if(clean.showUi.completedGameIds.includes(id)){
       const done=Math.round(sanitizeNumber(source.finishedRounds?.[id],clean.roundLimits[id]));
-      clean.finishedRounds[id]=clampNumber(done,id==="curse-de-cai"?0:1,max);
+      clean.finishedRounds[id]=clampNumber(done,id==="curse-de-cai"?0:1,id===CINEMA_ID?Number.MAX_SAFE_INTEGER:max);
     }
   }
 }
@@ -60,7 +60,7 @@ document.addEventListener("change",event=>{
 
 function resumeRounds(id,done){
   const limit=Math.min(done+2,roundCapacity(id));
-  if(id===CINEMA_ID)state.filmGame.limit=limit;
+  if(id===CINEMA_ID)state.filmGame.limit=Math.min(done+2,Number.MAX_SAFE_INTEGER);
   else state.roundLimits[id]=limit;
   if(id==="trivia")state.trivia.turnTeamKey=done%2?"teamB":"teamA";
   switchRoundContext(id,done+1);

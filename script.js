@@ -2016,15 +2016,20 @@ function getFilmTeamForRound(roundNumber = state.progress.currentRound) {
   return safeRound % 2 === 1 ? "teamA" : "teamB";
 }
 
-function getFilmUsedItemIdSet() {
+function getFilmPlayedRoundCount() {
+  return Object.values(state.filmGame.rounds).filter(round => round.payoutApplied).length;
+}
+
+function getFilmUsedItemIdSet(roundNumber = state.progress.currentRound) {
   const itemIdSet = new Set(state.filmGame.items.map((item) => item.id));
+  const deckSize = itemIdSet.size;
   const used = new Set();
-  for (const rawRoundState of Object.values(state.filmGame.rounds || {})) {
-    const safeRoundState = sanitizeFilmRoundState(rawRoundState);
-    for (const itemId of safeRoundState.usedItemIds) {
-      if (itemIdSet.has(itemId)) {
-        used.add(itemId);
-      }
+  if (!deckSize) return used;
+  const start = roundNumber - (roundNumber - 1) % deckSize;
+  for (let offset = 0; offset < deckSize; offset++) {
+    const round = state.filmGame.rounds[getFilmRoundKey(start + offset)];
+    if (round?.payoutApplied && itemIdSet.has(round.selectedItemId)) {
+      used.add(round.selectedItemId);
     }
   }
   return used;
@@ -2041,7 +2046,7 @@ function getOrCreateFilmRoundState(roundNumber = state.progress.currentRound) {
   if (!state.filmGame.rounds[roundKey]) {
     const previousRoundKey = getFilmRoundKey(Math.max(1, safeRound - 1));
     const previousRound = sanitizeFilmRoundState(state.filmGame.rounds[previousRoundKey]);
-    const carryUsed = Array.from(getFilmUsedItemIdSet());
+    const carryUsed = Array.from(getFilmUsedItemIdSet(safeRound));
     const nextAvailable = state.filmGame.items.find((item) => !carryUsed.includes(item.id));
     const defaultParticipantsA = getAvailablePlayersForTeam("teamA").map((player) => player.id);
     const defaultParticipantsB = getAvailablePlayersForTeam("teamB").map((player) => player.id);
@@ -2083,7 +2088,7 @@ function getOrCreateFilmRoundState(roundNumber = state.progress.currentRound) {
   roundState.teamKey = teamForRound;
   roundState.betAmount = roundState.teamKey === "teamA" ? roundState.betTeamA : roundState.betTeamB;
   roundState.outcomes = { ...roundState.outcomesByTeam[roundState.teamKey] };
-  roundState.usedItemIds = Array.from(getFilmUsedItemIdSet());
+  roundState.usedItemIds = Array.from(getFilmUsedItemIdSet(safeRound));
   if (roundState.participantsTeamA.length === 0) {
     roundState.participantsTeamA = getAvailablePlayersForTeam("teamA").map((player) => player.id);
   }
@@ -2550,7 +2555,8 @@ function migrateEconomy(saved) {
 function sanitizeState(rawState) {
   const clean = cloneDefaultState();
   const source = migrateEconomy(rawState) || {};
-  clean.filmGame.limit = clampNumber(Math.round(sanitizeNumber(source.filmGame?.limit, GAME_ROUND_LIMITS[CINEMA_ID])),1,DEFAULT_FILM_ITEMS.length);
+  const filmLimit = Number(source.filmGame?.limit);
+  clean.filmGame.limit = Number.isSafeInteger(filmLimit) && filmLimit > 0 ? filmLimit : GAME_ROUND_LIMITS[CINEMA_ID];
 
   if (SECTION_IDS.includes(source.activeSection)) {
     clean.activeSection = source.activeSection;
@@ -3934,8 +3940,7 @@ function isGameFlowComplete(gameId) {
     return total > 0 && getPretulUsedItemIdSet().size >= total;
   }
   if (gameId === "film-joc-franciza-fun-fact") {
-    const total = Math.min(getGameRoundLimit("film-joc-franciza-fun-fact"), Math.max(0, state.filmGame.items.length));
-    return total > 0 && getFilmUsedItemIdSet().size >= total;
+    return getFilmPlayedRoundCount() >= getGameRoundLimit(CINEMA_ID);
   }
   if (gameId === "cel-mai-bun-samsar") {
     return state.progress.currentRound >= getGameRoundLimit("cel-mai-bun-samsar");
@@ -7425,9 +7430,9 @@ function handleShowOverlayClick(event) {
     const gameId = selectGameButton.getAttribute("data-show-select-game");
     if (GAME_ORDER.includes(gameId)) {
       ensureShowUiState();
-      const done=gameId===CINEMA_ID?getFilmUsedItemIdSet().size:state.finishedRounds[gameId];
+      const done=gameId===CINEMA_ID?getFilmPlayedRoundCount():state.finishedRounds[gameId];
       const resume=gameId!=="trivia" && state.showUi.completedGameIds.includes(gameId);
-      if(resume && done>=roundCapacity(gameId))return studioNotice("Toate rundele au fost jucate.");
+      if(resume && gameId!==CINEMA_ID && done>=roundCapacity(gameId))return studioNotice("Toate rundele au fost jucate.");
       selectStudioGame(gameId);
       if(resume && done!==0)resumeRounds(gameId,done);
       state.showUi.gameNightStarted = true;
