@@ -199,11 +199,11 @@ Fiecare cursă folosește o nouă serie de extrageri. Câștigurile și pierderi
 
 ## Cel mai bun samsar
 
-Clientul refuză un preț de vânzare de peste 110% din limita superioară a țintei sau de peste plafonul absolut din profil, dacă acesta e mai mic.
+Nota de preț scade ușor în intervalul afișat și mai repede peste el. Aplicația aplică limita internă de refuz.
 
 ### 7 · Anca Neagu · 36 de ani · medic veterinar mobil
 
-24.000 km/an · sate și drumuri de câmp · 1–2 persoane · 13000–16500 € · plafon 18500 €
+24.000 km/an · sate și drumuri de câmp · 1–2 persoane · 13000–16500 €
 
 „Iau două lăzi cu instrumente și o cușcă de 90 × 60 cm. Mă cheamă la ferme inclusiv după ploaie. Seara spăl noroiul de pe tot ce a fost în spate. N-am timp să aștept trei săptămâni o piesă.”
 
@@ -215,7 +215,7 @@ Uneori trebuie să țină o ladă frigorifică în funcțiune pe drum. Iarna, la
 
 ### 8 · Matei Soare · 29 de ani · fotograf de nunți
 
-30.000 km/an · drumuri naționale · 2 persoane · 18000–23000 € · plafon 25000 €
+30.000 km/an · drumuri naționale · 2 persoane · 18000–23000 €
 
 „Ne întoarcem noaptea cu aparatură scumpă, două trolere și trepiede de 110 cm. Nu vreau să se vadă nimic prin geam când oprim să mâncăm. Luni folosesc aceeași mașină pentru întâlniri cu mirii.”
 
@@ -227,7 +227,7 @@ Ajunge la mașină cu gențile în ambele mâini. El are 1,94 m, colega lui 1,58
 
 ### 9 · Lia Ionescu · 41 de ani · antrenoare de înot
 
-19.000 km/an · navetă și concursuri · 6 persoane · 24000–30000 € · plafon 33500 €
+19.000 km/an · navetă și concursuri · 6 persoane · 24000–30000 €
 
 „La concurs mergem doi adulți și patru adolescenți cu rucsacuri. Am nevoie de șase locuri reale, cu centuri, și de spațiu pentru bagaje fără să renunț la vreun pasager. În timpul săptămânii intru în parcarea de 1,95 m a bazinului.”
 
@@ -239,7 +239,7 @@ Ultimul rând se plânge vara că nu simte deloc aerul din față. Pe drum, patr
 
 ### 10 · Vlad Rusu · 34 de ani · arhitect
 
-14.000 km/an · 90% oraș · 1–2 persoane · 21000–27000 € · plafon 29500 €
+14.000 km/an · 90% oraș · 1–2 persoane · 21000–27000 €
 
 „Am loc propriu cu stație de încărcare și vreau prima mea electrică. Fac 65 km zilnic. O dată pe lună merg 220 km până la ai mei, fără oprire dacă se poate. Locul de parcare are doar 4,30 m lungime.”
 
@@ -251,7 +251,7 @@ Iarna ar vrea să găsească habitaclul cald înainte să iasă din bloc. La bir
 
 ### 11 · Dora Stan · 58 de ani · restauratoare de mobilier
 
-11.000 km/an · oraș și sate · 2 persoane · 7000–9200 € · plafon 10500 €
+11.000 km/an · oraș și sate · 2 persoane · 7000–9200 €
 
 „Am un atelier mic. În weekend caut mobilă la târguri. Când rabatez bancheta trebuie să intre un blat de 1,65 m și să rămână ambele locuri din față. Vreau o mașină pe care să o pot întreține la mecanicul din cartier.”
 
@@ -263,7 +263,7 @@ Pentru piesele mari împrumută remorca vecinului. La frânare, cutiile cu scule
 
 ### 12 · Radu Petrescu · 46 de ani · ghid de natură
 
-28.000 km/an · drumuri montane · 2 adulți și 2 copii · 36000–45000 € · plafon 49000 €
+28.000 km/an · drumuri montane · 2 adulți și 2 copii · 36000–45000 €
 
 „Vara plecăm cu o rulotă de 1.500 kg cu frână proprie. Iarna mergem la munte cu toată familia și un câine mare. Pe coborâri lungi vreau control, iar la urcare să nu simt că motorul se chinuie.”
 
@@ -275,7 +275,7 @@ Pentru piesele mari împrumută remorca vecinului. La frânare, cutiile cu scule
 
 ### 13 · Miruna Pop · 23 de ani · studentă la arhitectură
 
-8.000 km/an · 85% oraș · 1–2 persoane · 3200–4500 € · plafon 5100 €
+8.000 km/an · 85% oraș · 1–2 persoane · 3200–4500 €
 
 „E prima mea mașină. Trebuie să intre o machetă de 80 × 60 cm fără s-o înclin. Parchez pe străduțe lângă facultate și vineri fac 90 km până acasă. Dacă se strică ceva, plătesc din bursă.”
 
@@ -287,7 +287,7 @@ Locuiește pe o stradă în pantă și încă îi moare motorul la plecare. Iarn
 
 ### 14 · Dan Pavel · 44 de ani · apicultor
 
-21.000 km/an · drumuri agricole și județene · 2 persoane · 15500–20500 € · plafon 22500 €
+21.000 km/an · drumuri agricole și județene · 2 persoane · 15500–20500 €
 
 „Transport 450 kg de echipamente pe lângă cei doi pasageri. Ultimul kilometru până la stupină e un drum cu șleauri adânci. Vreau marfa separată de cabină, iar duminica iau și copiii în oraș.”
 
@@ -299,7 +299,7 @@ La întoarcere mirosul de fum intră în haine, iar lada cu scule rămâne uneor
 
 ### 15 · Nadia Luca · 38 de ani · șofer pentru transferuri private
 
-65.000 km/an · aeroport și autostradă · 3–4 persoane · 29000–37000 € · plafon 41000 €
+65.000 km/an · aeroport și autostradă · 3–4 persoane · 29000–37000 €
 
 „Clienții mei vin de pe zboruri lungi. În spate vor liniște și loc de întins picioarele, în portbagaj intră trei valize mari. Fiecare zi de service mă costă o zi de încasări.”
 
@@ -311,7 +311,7 @@ Pe drum, un client răspunde la e-mailuri și altul încearcă să doarmă cu so
 
 ### 16 · Sergiu Nistor · 31 de ani · instructor de schi
 
-18.000 km/an · munte și navetă · 3 persoane · 11000–15000 € · plafon 17000 €
+18.000 km/an · munte și navetă · 3 persoane · 11000–15000 €
 
 „Plec din Brașov înainte de răsărit. În zilele bune iau doi colegi și trei perechi de schiuri de 175 cm. Parcarea de la bloc e prea joasă pentru o cutie pe plafon. Vara car și o bicicletă în mașină.”
 
@@ -323,7 +323,7 @@ Ar vrea să strecoare schiurile între pasagerii din spate, fără să rabateze 
 
 ### 17 · Elena Mureșan · 62 de ani · profesoară pensionară
 
-10.000 km/an · oraș și vizite la familie · 2 persoane · 17500–22000 € · plafon 24500 €
+10.000 km/an · oraș și vizite la familie · 2 persoane · 17500–22000 €
 
 „În fiecare marți o duc pe mama la clubul de lectură. Nu poate coborî într-o mașină joasă, dar nici urca într-una foarte înaltă. Cadrul ei pliabil are 85 × 60 cm. Vreau cutie automată și butoane pe care să le găsesc fără ochelari.”
 
@@ -335,7 +335,7 @@ Aleea de acasă e atât de îngustă încât ar vrea să vadă bordurile din toa
 
 ### 18 · Alex Roman · 35 de ani · proprietar de cafenea mobilă
 
-26.000 km/an · festivaluri în toată țara · 2 persoane · 22500–29000 € · plafon 32000 €
+26.000 km/an · festivaluri în toată țara · 2 persoane · 22500–29000 €
 
 „Caut o utilitară neamenajată pentru o cafenea pe roți. Am nevoie de minimum 1,90 m înălțime utilă și 3,20 m lungime în zona de marfă. Mobilierul, aparatele și apa cântăresc 900 kg. Bugetul e doar pentru vehicul.”
 

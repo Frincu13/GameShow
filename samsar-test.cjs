@@ -10,6 +10,11 @@ const assert=require("node:assert/strict");
     p.on("pageerror",e=>errors.push(e.message));
     await p.addInitScript(()=>Object.defineProperty(navigator,"clipboard",{value:{writeText:async text=>window.testCase=text}}));
     await p.goto(pathToFileURL(__dirname+"/index.html").href);
+    const priceScores = await p.evaluate(() => {
+      const client = customers[0];
+      return [9500, 11000, 12500, 13000, 13750, 13750.01].map(price => samsarPriceFit(client,price));
+    });
+    assert.deepEqual(priceScores,[10,9.75,9.5,6.1,1,0]);
     const next=()=>p.click("footer .primary-btn");
     await p.click("[data-show-select-game=cel-mai-bun-samsar]");
     await p.fill("[data-round-limit]","18");
@@ -28,7 +33,8 @@ const assert=require("node:assert/strict");
       assert.equal(await p.locator(".car-profile-heading h2").innerText(),c.name);
       assert.equal(await p.locator(".car-usage dd").innerText(),c.trip);
       assert.equal(await p.locator(".car-profile-codes code").count(),2);
-      assert.match(await p.locator(".car-budget").innerText(),/Buget țintă[\s\S]*Plafon acceptat/);
+      assert.equal(await p.locator(".car-budget dd").innerText(),await p.evaluate(i=>carBudget(customers[i]),i));
+      assert.doesNotMatch(brief,/plafon acceptat|maxim absolut/i);
       await next();
       if(i===0 || i===4) {
         const profile = p.locator(".car-profile-review");
@@ -58,9 +64,10 @@ const assert=require("node:assert/strict");
       }
       await p.click("[data-copy-case]");
       const text=await p.evaluate(()=>window.testCase);
-      for(const key of [c.name,...c.criteria,...c.extras,i+"A",i+"B","vanzare_eur",String(sellB),String(cap),"gameshow-samsar-v1","examinează fotografiile","specificațiile pentru versiunea","dovadă pentru vehiculul concret","comparatii"]) {
+      for(const key of [c.name,...c.criteria,...c.extras,i+"A",i+"B","vanzare_eur",String(sellB),"nota_pret","verdict_pret","gameshow-samsar-v1","examinează fotografiile","specificațiile pentru versiunea","dovadă pentru vehiculul concret","comparatii"]) {
         assert(text.includes(key),key);
       }
+      assert.doesNotMatch(text,/plafon efectiv|maxim absolut/i);
       assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       const before = await p.evaluate(() => [state.teams.teamA.money, state.teams.teamB.money]);
       if(i===0 || i===4 || i===6) {
@@ -105,7 +112,7 @@ const assert=require("node:assert/strict");
         await breakdown.locator(":scope > summary").click();
         const rows=breakdown.locator(".car-jury-criterion");
         assert.equal(await rows.count(),9);
-        assert.match(await rows.first().locator("summary").innerText(),/Lupii · 10\/10/);
+        assert.match(await rows.first().locator("summary").innerText(),/Lupii · 9[.,]5\/10/);
         assert.equal(await rows.first().locator(".car-jury-reasons").isVisible(),false);
         await rows.first().locator("summary").click();
         assert.match(await rows.first().locator(".car-jury-reasons").innerText(),i===4?/Datele din ofertă au fost analizate/:/Explicația comparativă pentru criteriul 1/);
@@ -121,7 +128,7 @@ const assert=require("node:assert/strict");
         if(i===0) {
           await p.reload();
           await p.locator("[data-jury-preview]").waitFor();
-          assert.equal(await p.inputValue("[data-show-samsar-score-teamb]"),"8.78");
+          assert.equal(await p.inputValue("[data-show-samsar-score-teamb]"),"8.11");
           await breakdown.locator(":scope > summary").click();
           await rows.first().locator("summary").click();
           assert.match(await rows.first().locator(".car-jury-reasons").innerText(),/Explicația comparativă pentru criteriul 1/);

@@ -9,6 +9,19 @@ const assert=require("node:assert/strict");
     page.setDefaultTimeout(4000);
     page.on("pageerror",e=>errors.push(e.message));
     await page.goto(pathToFileURL(__dirname+"/index.html").href);
+    const updatedSave = await page.evaluate(() => {
+      const saved = structuredClone(state);
+      saved.trivia.variant = 2;
+      saved.trivia.categories = makeTriviaBoard(2);
+      saved.trivia.categories[0].question = "Întrebare veche deja jucată";
+      saved.trivia.categories[5].question = "Întrebare veche încă nejucată";
+      saved.trivia.rounds = {
+        [getTriviaRoundKey(1)]: {resultChecked:true, resultCategoryId:"0", usedCategoryIds:["0"]},
+      };
+      return sanitizeState(saved).trivia.categories;
+    });
+    assert.equal(updatedSave[0].question,"Întrebare veche deja jucată");
+    assert.match(updatedSave[5].question,/față a Lunii/);
     const all=new Set();
     for(let id=1;id<=3;id++){
       await page.locator('[data-show-select-game=trivia]').click({timeout:2000});

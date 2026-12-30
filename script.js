@@ -2678,7 +2678,7 @@ function sanitizeState(rawState) {
   }
 
   // Keep the result history and any question already open when updating a saved board.
-  if (clean.trivia.variant === 1) {
+  if ([1, 2].includes(clean.trivia.variant)) {
     const pinned = new Set(Object.values(clean.trivia.rounds).flatMap(round =>
       [...round.usedCategoryIds, round.resultCategoryId]));
     const active = clean.progress.currentGame === "trivia"
@@ -2687,8 +2687,9 @@ function sanitizeState(rawState) {
     if (active && active.step !== "topic-select") {
       pinned.add(clean.trivia.rounds[getTriviaRoundKey(active.round)]?.selectedCategoryId);
     }
+    const updatedBoard = clean.trivia.variant === 1 ? DEFAULT_TRIVIA_CATEGORIES : makeTriviaBoard(2);
     clean.trivia.categories = clean.trivia.categories.map((card, index) => {
-      const updated = DEFAULT_TRIVIA_CATEGORIES[index];
+      const updated = updatedBoard[index];
       if (!updated || pinned.has(card.id) || card.question === updated.question) return card;
       return { ...updated, options: [...updated.options], correctOptionIndex: updated.correctAnswerIndex };
     });

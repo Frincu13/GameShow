@@ -1497,10 +1497,9 @@ details[open] > summary {
   color:#c1cce8;font-size:clamp(14px,1.14vw,17px);
 }
 .car-budget dt,.car-usage dt {font-weight:700}
-.car-budget {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;margin:0}
+.car-budget {margin:0}
 .car-budget dt,.car-budget dd {margin:0}
-.car-budget dd {font-size:clamp(16px,1.7vw,23px);font-weight:770;font-variant-numeric:tabular-nums}
-.car-budget div:last-child dd {color:var(--lime)}
+.car-budget dd {color:var(--lime);font-size:clamp(16px,1.7vw,23px);font-weight:770;font-variant-numeric:tabular-nums}
 .car-profile-body {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(16px,3vw,36px)}
 .car-profile-body h3 {margin:0 0 4px;font-size:clamp(16px,1.4vw,20px)}
 .car-profile-needs blockquote {margin:0;font-size:clamp(17px,1.43vw,22px);font-weight:650}
