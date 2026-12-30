@@ -879,38 +879,13 @@ const cupRounds = [
   "Fără panou · Se punctează numai aruncările directe. Dacă mingea atinge masa înainte să intre, paharul rămâne.",
   "Ștafeta · După ce nimerești un pahar, următoarea ta aruncare îi revine unui coechipier ales de adversari. Dacă joci singur, schimbi mâna.",
 ];
-const bluffRounds = [
-  "Degustare de lux · Descrie apa ca la un concurs culinar.",
-  "Interviu în direct · Răspunde serios la o întrebare absurdă.",
-  "Poker face · Privește un adversar cinci secunde fără să râzi.",
-  "Reclamă TV · Convinge publicul că ai descoperit băutura anului.",
-  "Film mut · Folosește doar expresia feței și gesturi.",
-  "Conferință de presă · Adversarii pot pune două întrebări înainte de vot.",
-  "Telejurnal · Anunță ce tocmai ai gustat ca pe o știre de ultimă oră. Ai zece secunde.",
-  "Recenzie de o stea · Spune un singur motiv pentru care ai cere banii înapoi.",
-  "În reluare · După ce toți au pus paharele jos, repetați reacția la jumătate de viteză.",
-  "Metoda actorului · Adversarii aleg aceeași emoție pentru toți. Reacționați pe rând, fără cuvinte.",
-  "Prognoza · Descrie senzația folosind doar cuvinte dintr-un buletin meteo.",
-  "Un cuvânt · Spune un singur adjectiv. N-ai voie să repeți ce a spus altcineva.",
-  "Traducere simultană · Mimează reacția unui coleg ales de adversari după ce toți au gustat.",
-  "Juriul · Acordă o notă de la 1 la 10 și justific-o în exact trei cuvinte.",
-  "Fără cuvinte · Arată printr-un singur gest cui i-ai recomanda băutura. Ceilalți nu comentează până la vot.",
-  "Telefonul · Prefă-te că îi povestești unui prieten ce ai gustat. Nu poți folosi cuvintele apă, pahar sau gust.",
-  "Replica la indigo · Spune «Exact ce îmi trebuia» cât mai convingător. Adversarii pot cere o singură reluare.",
-  "Poveste în lanț · Primul începe o poveste despre băutură. Fiecare coleg adaugă câte o propoziție înainte de vot.",
-];
-
-
-
-function partyChallenge(gameId, round, roles) {
-  const bluff = gameId === "shot-fake";
-  const challenges = bluff ? bluffRounds : cupRounds;
-  const [title, description] = challenges[(round - 1) % challenges.length].split(
+function cupChallenge(round) {
+  const [title, description] = cupRounds[(round - 1) % cupRounds.length].split(
     " · ",
   );
   return `<div class="challenge">
-    <p class="kicker">${bluff ? "Shot Fake" : "Beer Pong"} · Runda ${round}</p>
+    <p class="kicker">Beer Pong · Runda ${round}</p>
     <h2>${title}</h2><p>${description}</p>
-    <strong>${bluff ? escapeHtml(state.teams[roles.shooterTeamKey].name) + " mimează · " + escapeHtml(state.teams[roles.detectorTeamKey].name) + " ghicesc" : "Alternați aruncările până când o echipă elimină toate paharele adverse."}</strong>
+    <strong>Alternați aruncările până când o echipă elimină toate paharele adverse.</strong>
  </div>`;
 }

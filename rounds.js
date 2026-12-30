@@ -5,7 +5,7 @@ function roundCapacity(id){
     case PRICE_GAME: return DEFAULT_PRETUL_ITEMS.length;
     case CINEMA_ID: return DEFAULT_FILM_ITEMS.length;
     case "cel-mai-bun-samsar": return customers.length;
-    case "shot-fake": return bluffRounds.length;
+    case "shot-fake": return Infinity;
     case "beer-pong": return cupRounds.length;
     case BOTTLES: return 120;
     case "curse-de-cai": return 100;
@@ -35,13 +35,13 @@ function roundPlan(id,result=false){
   const remaining=Math.max(min,total-done);
   const hasDeck=id!==BOTTLES && id!=="curse-de-cai";
   const reserves=Math.max(0,roundCapacity(id)-done);
-  const replay=hasDeck && remaining>reserves ? " · Conținutul se reia după epuizare" : "";
+  const replay=hasDeck && remaining>reserves;
   return `<form class="round-plan" data-round-plan="${id}">
-    <label>${result||done?"Câte runde mai jucăm?":"Câte runde jucăm?"}
+    <label>${result||done?"Runde rămase":"Număr de runde"}
       <input class="text-input" data-round-limit="${id}" data-plan-saved="${remaining}" type="number" inputmode="numeric" min="${min}" step="1" value="${remaining}" required>
     </label>
     <button class="secondary-btn" data-apply-round-plan type="submit">Aplică</button>
-    <small>${done} jucate · ${remaining} de jucat${replay}</small>
+    ${replay ? "<small>Conținutul se reia după epuizare.</small>" : ""}
     ${roundPlanFeedback(min)}
   </form>`;
 }

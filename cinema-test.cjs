@@ -25,10 +25,27 @@ const assert=require("node:assert/strict");
     await snap("intro");
     await p.click(".ready .primary-btn");
     await snap("grid");
+    const board = p.locator("[data-show-film-topic]");
+    const ids = () => board.evaluateAll(cards => cards.map(card => card.dataset.showFilmTopic));
+    assert.deepEqual(await ids(), ["film-item-16", "film-item-1"]);
+    assert.equal(await p.locator("[data-cinema-kind]").count(), 0);
+    await p.evaluate(()=>setFilmSelectedItem("film-item-36"));
+    assert.equal(await p.locator('[data-show-film-topic][aria-pressed="true"]').getAttribute("data-show-film-topic"),"film-item-16");
     const seen=new Set();
     for(let i=1;i<=39;i++){
       if(i===37)seen.clear();
-      if(i===2) await p.setViewportSize({width:390,height:844});
+      if(i===2) {
+        await p.setViewportSize({width:390,height:844});
+        assert.deepEqual(await ids(), ["film-item-16", "film-item-1"]);
+        assert(await board.first().isDisabled());
+      }
+      if(i===3) {
+        const cards = await ids();
+        assert.equal(cards.length,12);
+        assert.equal(await p.locator("[data-show-film-topic]:enabled").count(),10);
+        await p.reload();
+        assert.deepEqual(await ids(),cards);
+      }
       if(i===4) await p.setViewportSize({width:1366,height:768});
       const card=await p.evaluate(async i=>{
         const q=s=>document.querySelector(s);
@@ -39,7 +56,6 @@ const assert=require("node:assert/strict");
         };
         const advance=()=>choose("footer .primary-btn");
         if(i===1 && q("[data-show-film-topic]:enabled")?.dataset.showFilmTopic!=="film-item-16")throw Error("Jack Sparrow must open");
-        if(i===2)choose('.cinema-tabs button:nth-child(2)');
         choose("[data-show-film-topic]:enabled");
         const round=getOrCreateFilmRoundState();
         if(round.teamKey!==(i%2?"teamA":"teamB"))throw Error("turn "+i);

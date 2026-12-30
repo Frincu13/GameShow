@@ -21,25 +21,23 @@ function priceSetup(round, category) {
     const budget = getMaxBetAmount(state.teams[key].money, PRICE_GAME);
     return `<label class="price-stake">Miză · maxim ${formatMoney(budget)}
       <input class="text-input" type="number" step="${BET_ROUNDING_STEP}" min="0" max="${budget}"
-        value="${key==="teamA"?round.betTeamA:round.betTeamB}" data-show-pretul-bet-${key.toLowerCase()}>
+        placeholder="Miză" value="${editableAmount(key === "teamA" ? round.betTeamA : round.betTeamB)}" data-show-pretul-bet-${key.toLowerCase()}>
     </label>`;
   };
   return `<div class="price-setup">
-    <p class="kicker">Înainte de dezvăluire</p>
     <h2>${escapeHtml(category)}</h2>
     <div class="price-pair">
       <section>
-        <span>01 · Răspunde un singur jucător</span>
+        <span>${round.chooserGuessesSolo || round.soloGuessesFirst ? "Prima" : "A doua"} estimare · Individual</span>
         <h3>${escapeHtml(state.teams[solo].name)}</h3>
-        <p>Ați ales categoria. Desemnați cine dă prima estimare, fără ajutorul echipei.</p>
+        <p>Alegeți reprezentantul.</p>
         <div class="price-names">${players.map(p=>`<button class="pill-btn ${p.id===round.speakerId?"is-active":""}" aria-pressed="${p.id===round.speakerId}" data-price-speaker="${escapeHtml(p.id)}">${escapeHtml(p.displayName)}</button>`).join("") || "Adaugă un jucător activ."}</div>
         ${stakes(solo)}
       </section>
       <section>
-        <span>02 · Răspunde echipa</span>
+        <span>${round.chooserGuessesSolo || round.soloGuessesFirst ? "A doua" : "Prima"} estimare · În echipă</span>
         <h3>${escapeHtml(state.teams[group].name)}</h3>
-        <p>Vă consultați și dați a doua estimare.</p>
-        <div class="price-names">${getActiveParticipantsForTeam(group).map(p=>`<span>${escapeHtml(p.displayName)}</span>`).join("") || "Adaugă un jucător activ."}</div>
+        <p>${getActiveParticipantsForTeam(group).length ? "Vă puteți consulta." : "Adaugă un jucător activ."}</p>
         ${stakes(group)}
       </section>
     </div>
@@ -69,12 +67,11 @@ function priceGuess(round, item, isSecond) {
         <p class="kicker">${isSecond ? "02" : "01"} · ${groupTurn ? "Consultați-vă" : "Fără ajutor"}</p>
         <h3>${groupTurn ? teamName : person}</h3>
         ${isSecond ? `<p>Prima estimare · ${firstName} · ${productMoney(item, firstPrice)}</p>` : ""}
-        ${groupTurn ? "" : `<p>Răspunzi pentru ${escapeHtml(state.teams[solo].name)}.</p>`}
       </div>
       <label>Estimare în ${priceUnit(item)}
         <input type="text" inputmode="decimal" autocomplete="off" class="text-input" data-price-entry
-          placeholder="0,00" maxlength="24" aria-describedby="price-entry-error"
-          value="${escapeHtml(round.estimateDraft ?? (current>0?current:""))}">
+          placeholder="Estimare" maxlength="24" aria-describedby="price-entry-error"
+          value="${escapeHtml(editableAmount(round.estimateDraft ?? current))}">
         <small id="price-entry-error" class="field-error" aria-live="polite"></small>
       </label>
     </div>
@@ -175,4 +172,65 @@ document.addEventListener("keydown", (event) => {
 
 function priceDistance(a,b) {
   return Math.abs(Math.round(a*100)-Math.round(b*100))/100;
+}
+
+function comparePriceEstimates(answerA, answerB, realPrice) {
+  const diffA = priceDistance(answerA, realPrice);
+  const diffB = priceDistance(answerB, realPrice);
+  return { diffA, diffB, winner: diffA < diffB ? "teamA" : diffB < diffA ? "teamB" : "draw" };
+}
+
+function renderPriceResult(round, item) {
+  const real = round.realPrice;
+  const { diffA, diffB, winner } = comparePriceEstimates(round.answerTeamA, round.answerTeamB, real);
+  const isDraw = winner === "draw";
+  const teams = [
+    { key: "teamA", name: state.teams.teamA.name, estimate: round.answerTeamA, diff: diffA, bet: round.betTeamA },
+    { key: "teamB", name: state.teams.teamB.name, estimate: round.answerTeamB, diff: diffB, bet: round.betTeamB }
+  ];
+  const amounts = [real, ...teams.map(team => team.estimate)].map(amount => Math.round(amount * 100));
+  const min = Math.min(...amounts), max = Math.max(...amounts);
+  const position = cents => max === min ? 50 : 5 + 90 * (cents - min) / (max - min);
+  const realPos = position(amounts[0]);
+  function marker(estimatePos, teamClass) {
+    const start = Math.min(realPos, estimatePos);
+    const span = Math.abs(realPos - estimatePos);
+    return `<div class="price-track ${teamClass}" aria-hidden="true"
+      style="--reference:${realPos.toFixed(5)}%;--point:${estimatePos.toFixed(5)}%;--range-start:${start.toFixed(5)}%;--range-width:${span.toFixed(5)}%">
+      <span class="price-track-range"></span><span class="price-track-guide"></span><span class="price-track-marker"></span>
+    </div>`;
+  }
+  const shop = shopName(item);
+  const source = shop !== "Magazin" && item.productUrl
+    ? `<a class="source" href="${escapeHtml(item.productUrl)}" target="_blank" rel="noopener noreferrer">${shop} ↗</a>`
+    : "";
+  const winnerTone = isDraw ? "" : `price-${winner}`;
+  const fixedBonus = getStandardFixedBonus(PRICE_GAME);
+  return `<section class="show-stage-stack show-stage-result-card price-result">
+    <header class="price-result-verdict ${winnerTone}">
+      ${isDraw ? "" : '<p class="price-result-label">Câștigă</p>'}
+      <h2 class="show-stage-result-headline">${escapeHtml(isDraw ? "Egalitate" : state.teams[winner].name)}</h2>
+    </header>
+    <div class="price-scale" role="group" aria-label="Comparația estimărilor">
+      <div class="price-scale-row price-reference">
+        <div class="price-reading"><span>Preț corect</span><strong>${productMoney(item, real)}</strong></div>
+        ${marker(realPos, "price-real")}
+        <span class="price-gap price-gap-heading">Diferență</span>
+      </div>
+      ${teams.map((team, index) => `<div class="price-scale-row price-${team.key}${winner === team.key ? " is-closest" : ""}">
+        <div class="price-reading"><span>${escapeHtml(team.name)}</span><strong>${productMoney(item, team.estimate)}</strong></div>
+        ${marker(position(amounts[index + 1]), "")}
+        <strong class="price-gap" aria-label="Diferență ${productMoney(item, team.diff)}">${productMoney(item, team.diff)}</strong>
+      </div>`).join("")}
+    </div>
+    <div class="price-result-meta">
+      <span class="price-result-product">${escapeHtml(getPretulItemTitle(item))}</span>
+      ${source}
+      <details class="price-payout">
+        <summary>Mize și plăți</summary>
+        ${isDraw ? "<p>Mize restituite.</p>" : teams.map(team =>
+          `<p>${escapeHtml(team.name)} <strong>${formatSignedMoney(winner === team.key ? fixedBonus + team.bet : -team.bet)}</strong></p>`).join("")}
+      </details>
+    </div>
+  </section>`;
 }

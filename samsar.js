@@ -3,126 +3,126 @@ const customers = [
   {
     name:"Oana Matei", bio:"32 de ani · floristă de evenimente", budget:[9500,12500,14000],
     trip:"16.000 km/an · 80% oraș · 1–2 persoane",
-    story:"„La cinci dimineața plec din piața de flori cu 12 găleți de 60 cm. Le încarc singură și trebuie să ajungă în picioare. În weekend vine și colega mea. Nu vreau să scot scaunul ei ca să încapă marfa.”",
+    story:"„Plec de la piața de flori la 5 dimineața cu 12 găleți de 60 cm. Le încarc singură și trebuie să stea în picioare. În weekend vine și colega mea, deci am nevoie de două locuri.”",
     clue:"La restaurante intră cu spatele pe alei înguste. Gălețile îi acoperă luneta, iar în garaj poate lăsa doar 40 cm între mașină și zid când descarcă lateral.",
     criteria:["Volum util cu două locuri","Prag jos de încărcare","Manevrabilitate pe alei","Consum urban","Întreținere accesibilă","Climatizare pentru marfă"],
     extras:["cameră de marșarier","ușă laterală culisantă"]
   },{
     name:"Tudor Bucur", bio:"39 de ani · inginer de sunet", budget:[27000,35000,38500],
     trip:"34.000 km/an · 70% autostradă · 3 adulți",
-    story:"„Terminăm concertul după miezul nopții și dimineața avem probe în alt oraș. În spate doarme mereu cineva. Cele două lăzi de mixer de 85 × 55 × 45 cm trebuie să încapă cu un loc liber pe banchetă.”",
+    story:"„Terminăm concertele după miezul nopții și dimineața avem probe în alt oraș. Am nevoie de loc pentru două lăzi de mixer de 85 × 55 × 45 cm și de o banchetă pe care un coleg să poată dormi.”",
     clue:"Pe drumurile lungi îl obosește să țină ritmul coloanei. Ascultă înregistrările de la concert și vrea să distingă basul de toba mare chiar și la volum mic.",
     criteria:["Confort pe banchetă","Spațiu pentru ambele lăzi","Antifonare la viteză","Faruri pentru noapte","Autonomie la drum lung","Risc redus la cumpărare SH"],
     extras:["pilot automat adaptiv","sistem audio premium"]
   },{
     name:"Ilinca Dobre", bio:"45 de ani · proprietară de pensiune", budget:[51000,64000,70000],
     trip:"22.000 km/an · 60% drumuri montane · 4–5 persoane",
-    story:"„Iarna iau turiștii de la gară cu schiuri și bagaje. Ultimii doi kilometri sunt în pantă, pe pietriș. Vara duc biciclete la trasee. Vreau ca oamenii să se simtă în vacanță de când urcă.”",
+    story:"„Iarna iau turiștii de la gară cu schiuri și bagaje. Ultimii doi kilometri sunt în pantă, pe pietriș. Vara duc biciclete la trasee și vreau ca pasagerii să călătorească în confort.”",
     clue:"După o zi la schi, oaspeții de pe banchetă se plâng de frig. Pentru vară are deja un suport de patru biciclete care se fixează pe bila din spate.",
     criteria:["Tracțiune pe zăpadă","Gardă la sol","Spațiu pentru cinci","Portbagaj cu bancheta ridicată","Finisaje primitoare","Confort pe drum denivelat"],
     extras:["banchetă încălzită","cârlig de remorcare"]
   },{
     name:"Rareș Marin", bio:"27 de ani · instructor de dans", budget:[16000,22000,24500],
     trip:"12.000 km/an · 90% oraș · 1–2 persoane",
-    story:"„Am ore la patru studiouri și uneori doar 20 de minute între ele. Parchez pe stradă, de obicei în locuri de 4,40 m. Vinerea mai iau un coleg, două genți și o boxă de 65 cm. Vreau ceva cu personalitate.”",
+    story:"„Am ore la patru studiouri, uneori la doar 20 de minute distanță. Găsesc de obicei locuri de parcare de 4,40 m. Vinerea iau un coleg, două genți și o boxă de 65 cm. Aș vrea o mașină cu personalitate.”",
     clue:"Pe telefonul lui Android ține muzica și navigația. Seara pleacă adesea cu boxa în brațe și cheia uitată pe fundul rucsacului.",
     criteria:["Parcare în spații scurte","Agilitate în trafic","Consum în oraș","Design expresiv","Acces la portbagaj","Costuri de service"],
     extras:["Android Auto","acces fără cheie"]
   },{
     name:"Carmen Ene", bio:"52 de ani · consultantă în artă", budget:[85000,110000,120000],
     trip:"26.000 km/an · 75% autostradă · 1–3 persoane",
-    story:"„Fac București–Viena pentru licitații. Uneori conduc eu, alteori lucrez în spate lângă un colecționar. La galerie vreau să arate impecabil, dar să nu fie prima mașină pe care o fotografiază lumea.”",
+    story:"„Fac București–Viena pentru licitații. Uneori sunt la volan, alteori lucrez pe banchetă lângă un colecționar. La galerie vreau o mașină impecabilă, dar discretă.”",
     clue:"Transportă două trolere și o mapă de 80 cm. Vara lucrează pe laptop cu soarele din lateral. Când conduce patru ore la rând, se oprește ca să-și relaxeze spatele.",
     criteria:["Eleganță discretă","Calitatea interiorului","Liniște la autostradă","Spațiu de lucru în spate","Confort la drum lung","Loc pentru bagaje și mapă"],
     extras:["perdeluțe laterale spate","masaj în scaunul șoferului"]
   },{
     name:"Sebastian Luca", bio:"36 de ani · producător de film", budget:[135000,175000,190000],
     trip:"7.500 km/an · weekenduri pe serpentine · 2 persoane",
-    story:"„Pentru oraș am deja mașină. Pe asta o scot la premiere și duminica pe drumuri cu viraje. Vreau să se întoarcă lumea după ea și să simt fiecare schimbare de treaptă. Plecăm doi, cu două genți moi.”",
+    story:"„Am deja o mașină de oraș. Pe asta o vreau pentru premiere și drumuri cu viraje. Îmi place să atrag priviri și să simt fiecare schimbare de treaptă. Pentru weekend suntem doi, cu două genți moi.”",
     clue:"La ieșirea din garajul subteran a zgâriat deja două spoilere. În satul în care locuiește pleacă la șase dimineața și ar prefera să păstreze spectacolul sonor pentru munte.",
     criteria:["Impact vizual","Precizia direcției","Accelerație și reprize","Reacția cutiei de viteze","Caracterul motorului","Utilitate pentru un weekend"],
     extras:["ridicarea punții față","evacuare cu clapete"]
   },{
     name:"Anca Neagu", bio:"36 de ani · medic veterinar mobil", budget:[13000,16500,18500],
     trip:"24.000 km/an · sate și drumuri de câmp · 1–2 persoane",
-    story:"„Iau două lăzi cu instrumente și o cușcă de 90 × 60 cm. Mă cheamă la ferme inclusiv după ploaie. Seara spăl noroiul de pe tot ce a fost în spate. N-am timp să aștept trei săptămâni o piesă.”",
+    story:"„Car două lăzi de instrumente și o cușcă de 90 × 60 cm. Ajung la ferme și după ploaie, apoi spăl noroiul din spate. Am nevoie de piese pe care le găsesc repede.”",
     clue:"Uneori trebuie să țină o ladă frigorifică în funcțiune pe drum. Iarna, la prima vizită, își încălzește spatele cu o pernă electrică adusă de acasă.",
     criteria:["Gardă la sol","Aderență pe noroi","Portbagaj pentru cușcă și lăzi","Suprafețe ușor de curățat","Disponibilitatea pieselor","Cost la kilometru"],
     extras:["priză de 12 V în portbagaj","scaun încălzit pentru șofer"]
   },{
     name:"Matei Soare", bio:"29 de ani · fotograf de nunți", budget:[18000,23000,25000],
     trip:"30.000 km/an · drumuri naționale · 2 persoane",
-    story:"„Ne întoarcem noaptea cu aparatură scumpă, două trolere și trepiede de 110 cm. Nu vreau să se vadă nimic prin geam când oprim să mâncăm. Luni folosesc aceeași mașină pentru întâlniri cu mirii.”",
+    story:"„Ne întoarcem noaptea cu aparatură scumpă, două trolere și trepiede de 110 cm. La opriri vreau ca bagajele să nu se vadă. Luni folosesc aceeași mașină la întâlniri cu mirii.”",
     clue:"Ajunge la mașină cu gențile în ambele mâini. El are 1,94 m, colega lui 1,58 m și fac schimb la volan la fiecare două ore.",
     criteria:["Lungime utilă pentru trepiede","Bagaje ascunse privirii","Confort la drum lung","Vizibilitate noaptea","Consum extraurban","Aspect îngrijit"],
     extras:["hayon cu deschidere fără mâini","memorie pentru poziția scaunului"]
   },{
     name:"Lia Ionescu", bio:"41 de ani · antrenoare de înot", budget:[24000,30000,33500],
     trip:"19.000 km/an · navetă și concursuri · 6 persoane",
-    story:"„La concurs mergem doi adulți și patru adolescenți cu rucsacuri. Am nevoie de șase locuri reale, cu centuri, și de spațiu pentru bagaje fără să renunț la vreun pasager. În timpul săptămânii intru în parcarea de 1,95 m a bazinului.”",
+    story:"„La concurs mergem doi adulți și patru adolescenți cu rucsacuri. Îmi trebuie șase locuri cu centuri și loc pentru toate bagajele. În timpul săptămânii intru în parcarea de 1,95 m a bazinului.”",
     clue:"Ultimul rând se plânge vara că nu simte deloc aerul din față. Pe drum, patru telefoane se bat pe un singur cablu.",
     criteria:["Șase locuri omologate","Spațiu pe ultimul rând","Bagaje cu șase locuri ocupate","Înălțime sub 1,95 m","Acces la locurile din spate","Consum cu pasageri"],
     extras:["guri de climatizare pe rândul trei","porturi USB în spate"]
   },{
     name:"Vlad Rusu", bio:"34 de ani · arhitect", budget:[21000,27000,29500],
     trip:"14.000 km/an · 90% oraș · 1–2 persoane",
-    story:"„Am loc propriu cu stație de încărcare și vreau prima mea electrică. Fac 65 km zilnic. O dată pe lună merg 220 km până la ai mei, fără oprire dacă se poate. Locul de parcare are doar 4,30 m lungime.”",
+    story:"„Vreau prima mea electrică și am stație acasă. Fac 65 km zilnic și, o dată pe lună, 220 km până la ai mei, ideal fără oprire. Locul meu de parcare are 4,30 m.”",
     clue:"Iarna ar vrea să găsească habitaclul cald înainte să iasă din bloc. La birou mașina stă pe o stradă unde i-au atins deja de două ori oglinzile.",
     criteria:["Propulsie integral electrică","Autonomie realistă iarna","Lungime sub 4,30 m","Starea bateriei documentată","Viteză de încărcare rapidă","Manevrabilitate urbană"],
     extras:["preclimatizare de la distanță","oglinzi rabatabile electric"]
   },{
     name:"Dora Stan", bio:"58 de ani · restauratoare de mobilier", budget:[7000,9200,10500],
     trip:"11.000 km/an · oraș și sate · 2 persoane",
-    story:"„Am un atelier mic. În weekend caut mobilă la târguri. Când rabatez bancheta trebuie să intre un blat de 1,65 m și să rămână ambele locuri din față. Vreau o mașină pe care să o pot întreține la mecanicul din cartier.”",
+    story:"„În weekend caut mobilier la târguri. Cu bancheta rabatată trebuie să intre un blat de 1,65 m, cu ambele locuri din față libere. Vreau s-o pot întreține la mecanicul din cartier.”",
     clue:"Pentru piesele mari împrumută remorca vecinului. La frânare, cutiile cu scule îi alunecă dintr-o parte în alta și lovesc mobila.",
     criteria:["Lungime de încărcare","Podea plană","Deschidere largă în spate","Costul reparațiilor","Starea caroseriei","Istoric de service"],
     extras:["cârlig de remorcare omologat","inele de ancorare pentru marfă"]
   },{
     name:"Radu Petrescu", bio:"46 de ani · ghid de natură", budget:[36000,45000,49000],
     trip:"28.000 km/an · drumuri montane · 2 adulți și 2 copii",
-    story:"„Vara plecăm cu o rulotă de 1.500 kg cu frână proprie. Iarna mergem la munte cu toată familia și un câine mare. Pe coborâri lungi vreau control, iar la urcare să nu simt că motorul se chinuie.”",
+    story:"„Vara tractez o rulotă de 1.500 kg cu frână proprie. Iarna mergem la munte cu familia și un câine mare. Vreau control la coborâre și suficientă putere la urcare.”",
     clue:"Îl stresează când nu vede capătul rulotei în oglinzi. În camping caută mereu o sursă de curent pentru a încărca laptopul de lucru.",
     criteria:["Masă remorcabilă documentată de minimum 1.500 kg cu frână","Cuplu la turații joase","Control la coborâre","Tracțiune iarna","Loc pentru câine și bagaje","Confort pentru familie"],
     extras:["monitorizare unghi mort cu remorcă","priză de 230 V"]
   },{
     name:"Miruna Pop", bio:"23 de ani · studentă la arhitectură", budget:[3200,4500,5100],
     trip:"8.000 km/an · 85% oraș · 1–2 persoane",
-    story:"„E prima mea mașină. Trebuie să intre o machetă de 80 × 60 cm fără s-o înclin. Parchez pe străduțe lângă facultate și vineri fac 90 km până acasă. Dacă se strică ceva, plătesc din bursă.”",
+    story:"„E prima mea mașină. Trebuie să încapă orizontal o machetă de 80 × 60 cm. Parchez lângă facultate, vineri fac 90 km până acasă, iar eventualele reparații le plătesc din bursă.”",
     clue:"Locuiește pe o stradă în pantă și încă îi moare motorul la plecare. Iarna așteaptă mult până vede prin geamul din spate, pe care l-ar curăța mai repede apăsând un buton.",
     criteria:["Machetă transportată orizontal","Vizibilitate la parcare","Costul pieselor","Consum urban","Caroserie fără rugină gravă","Istoric verificabil"],
     extras:["asistență la pornirea în rampă","lunetă încălzită"]
   },{
     name:"Dan Pavel", bio:"44 de ani · apicultor", budget:[15500,20500,22500],
     trip:"21.000 km/an · drumuri agricole și județene · 2 persoane",
-    story:"„Transport 450 kg de echipamente pe lângă cei doi pasageri. Ultimul kilometru până la stupină e un drum cu șleauri adânci. Vreau marfa separată de cabină, iar duminica iau și copiii în oraș.”",
+    story:"„Car 450 kg de echipamente pe lângă cei doi pasageri. Ultimul kilometru până la stupină are șleauri adânci. Vreau marfa separată de cabină și loc pentru copii când mergem duminica în oraș.”",
     clue:"La întoarcere mirosul de fum intră în haine, iar lada cu scule rămâne uneori afară în ploaie. Când o roată pierde aderența în noroi, ar vrea ca cealaltă de pe aceeași punte să tragă în continuare.",
     criteria:["Sarcină utilă suficientă","Compartiment separat de cabină","Cel puțin patru locuri","Gardă la sol","Rezistența șasiului la coroziune","Cost de exploatare"],
     extras:["benă acoperită cu capac etanș sau hardtop","diferențial blocabil"]
   },{
     name:"Nadia Luca", bio:"38 de ani · șofer pentru transferuri private", budget:[29000,37000,41000],
     trip:"65.000 km/an · aeroport și autostradă · 3–4 persoane",
-    story:"„Clienții mei vin de pe zboruri lungi. În spate vor liniște și loc de întins picioarele, în portbagaj intră trei valize mari. Fiecare zi de service mă costă o zi de încasări.”",
+    story:"„Preiau clienți după zboruri lungi. Au nevoie de liniște, loc la picioare și spațiu pentru trei valize mari. Fiecare zi petrecută în service înseamnă o zi fără încasări.”",
     clue:"Pe drum, un client răspunde la e-mailuri și altul încearcă să doarmă cu soarele în ochi. Se plâng des că în spate e prea cald, chiar dacă ei îi e frig la volan.",
     criteria:["Spațiu la genunchi în spate","Portbagaj pentru trei valize","Antifonare la viteză","Consum la drum lung","Intervale și costuri de service","Aspect profesional"],
     extras:["perdele parasolare spate","climatizare cu reglaj separat în spate"]
   },{
     name:"Sergiu Nistor", bio:"31 de ani · instructor de schi", budget:[11000,15000,17000],
     trip:"18.000 km/an · munte și navetă · 3 persoane",
-    story:"„Plec din Brașov înainte de răsărit. În zilele bune iau doi colegi și trei perechi de schiuri de 175 cm. Parcarea de la bloc e prea joasă pentru o cutie pe plafon. Vara car și o bicicletă în mașină.”",
+    story:"„Plec din Brașov înainte de răsărit, cu doi colegi și trei perechi de schiuri de 175 cm. Parcarea de la bloc e prea joasă pentru o cutie pe plafon. Vara car și o bicicletă.”",
     clue:"Ar vrea să strecoare schiurile între pasagerii din spate, fără să rabateze vreunul dintre locurile laterale. Dimineața pierde zece minute răzuind gheața de pe parbriz.",
     criteria:["Tracțiune pe zăpadă","Lungime utilă pentru schiuri","Trei locuri disponibile cu echipament","Banchetă rabatabilă pentru bicicletă","Faruri eficiente","Costul întreținerii"],
     extras:["trapă de schi sau spătar central rabatabil separat","parbriz încălzit electric"]
   },{
     name:"Elena Mureșan", bio:"62 de ani · profesoară pensionară", budget:[17500,22000,24500],
     trip:"10.000 km/an · oraș și vizite la familie · 2 persoane",
-    story:"„În fiecare marți o duc pe mama la clubul de lectură. Nu poate coborî într-o mașină joasă, dar nici urca într-una foarte înaltă. Cadrul ei pliabil are 85 × 60 cm. Vreau cutie automată și butoane pe care să le găsesc fără ochelari.”",
+    story:"„O duc pe mama la clubul de lectură. Are nevoie de un scaun la o înălțime comodă și loc pentru cadrul pliabil de 85 × 60 cm. Eu vreau cutie automată și butoane ușor de găsit fără ochelari.”",
     clue:"Aleea de acasă e atât de îngustă încât ar vrea să vadă bordurile din toate părțile. La semafoarele lungi o obosește să țină piciorul pe frână.",
     criteria:["Acces ușor pentru pasager","Portbagaj pentru cadru","Cutie automată","Comenzi fizice lizibile","Suspensie confortabilă","Dimensiuni potrivite orașului"],
     extras:["cameră cu vedere la 360 de grade","funcție Auto Hold"]
   },{
     name:"Alex Roman", bio:"35 de ani · proprietar de cafenea mobilă", budget:[22500,29000,32000],
     trip:"26.000 km/an · festivaluri în toată țara · 2 persoane",
-    story:"„Caut o utilitară neamenajată pentru o cafenea pe roți. Am nevoie de minimum 1,90 m înălțime utilă și 3,20 m lungime în zona de marfă. Mobilierul, aparatele și apa cântăresc 900 kg. Bugetul e doar pentru vehicul.”",
+    story:"„Caut o utilitară neamenajată pentru o cafenea mobilă. Zona de marfă trebuie să aibă cel puțin 1,90 m înălțime și 3,20 m lungime și să ducă 900 kg de mobilier, aparate și apă. Bugetul e doar pentru vehicul.”",
     clue:"La festival servește clienții pe partea trotuarului, în dreapta. Iarna vrea să poată încălzi spațiul de lucru cu motorul oprit, chiar și când organizatorul întârzie cu racordul electric.",
     criteria:["Înălțime interioară documentată","Lungime utilă documentată","Sarcină utilă cu echipamente și echipaj","Podea potrivită conversiei","Starea mecanică","Consum extraurban"],
     extras:["ușă culisantă pe dreapta","încălzire staționară independentă"]
@@ -169,19 +169,57 @@ function samsarOfferVerdicts(round, client) {
     </div>`;
   }).join("")}</div>`;
 }
-function carBrief(c,compact=false) {
+function carBrief(c) {
+  const [low, target, maximum] = c.budget.map(amount => amount.toLocaleString("ro-RO"));
+  const cap = samsarRefusalLimit(c).toLocaleString("ro-RO");
   return `<article class="car-brief">
-    <div><p class="kicker">${c.bio}</p><h2>${c.name}</h2><strong>${carBudget(c)}</strong><p>Plafon client · ${samsarRefusalLimit(c).toLocaleString("ro-RO")} €</p></div>
-    <div><b>${c.trip}</b><p>${c.story}</p></div>
-    ${compact?"":`<p class="car-detail">${c.clue}</p>`}
+    <header class="car-profile-heading">
+      <div>
+        <h2>${escapeHtml(c.name)}</h2>
+        <p class="car-profile-bio">${escapeHtml(c.bio)}</p>
+      </div>
+      <dl class="car-budget">
+        <div><dt>Buget țintă</dt><dd>${low}–${target} €</dd></div>
+        <div><dt>Plafon acceptat</dt><dd>${cap} €</dd></div>
+      </dl>
+    </header>
+    <div class="car-profile-body">
+      <div class="car-profile-needs">
+        <h3>Ce caută</h3>
+        <blockquote>${escapeHtml(c.story)}</blockquote>
+        <dl class="car-usage"><dt>Utilizare</dt><dd>${escapeHtml(c.trip)}</dd></dl>
+        <div class="car-profile-clue">
+          <h3>Indiciu pentru surprize</h3>
+          <p>${escapeHtml(c.clue)}</p>
+        </div>
+      </div>
+      <div class="car-profile-criteria">
+        <h3>Top 6 criterii</h3>
+        <ol class="car-list">${c.criteria.map(text => `<li>${escapeHtml(text)}</li>`).join("")}</ol>
+        <div class="car-profile-codes">
+          <h3>2 surprize codate</h3>
+          <ol aria-label="Surprize ROT+3">${c.extras.map(text => `<li><code>${escapeHtml(puzzleLabel(text))}</code></li>`).join("")}</ol>
+        </div>
+      </div>
+    </div>
+    <details class="car-budget-details">
+      <summary>Cum se notează prețul</summary>
+      <p>10 puncte până la ${target} €. 7 până la ${cap} €. Peste plafon, clientul refuză.</p>
+      ${maximum === cap ? "" : `<p>Maximul absolut al clientului este ${maximum} €.</p>`}
+    </details>
   </article>`;
 }
 function puzzleLabel(text) {
   return text.toLowerCase().normalize("NFD").replace(/[^a-z ]/g,"")
     .replace(/[a-z]/g,ch=>String.fromCharCode(97+(ch.charCodeAt(0)-97+3)%26));
 }
-function carCriteria(c) {
-  return `<div class="car-rules"><b>Top 6 criterii</b><details><summary>Două surprize · ROT+3</summary><code>${c.extras.map(puzzleLabel).join(" / ")}</code></details></div><ol class="car-list">${c.criteria.map(t=>`<li>${t}</li>`).join("")}</ol><p class="car-price">Prețul intră în medie · 10 în buget sau sub el · 7 între țintă și plafon · 0 peste plafon</p>`;
+function carBriefDetails(c) {
+  const target = c.budget[1].toLocaleString("ro-RO");
+  const cap = samsarRefusalLimit(c).toLocaleString("ro-RO");
+  return `<details class="car-profile-review" ${document.querySelector(".car-profile-review[open]") ? "open" : ""}>
+    <summary><strong>${escapeHtml(c.name)}</strong> <span>Țintă ${target} € · Plafon ${cap} €</span></summary>
+    ${carBrief(c)}
+  </details>`;
 }
 function carLinks(round) {
   return `<div class="car-links">${["A","B"].map(k=>`<label>${escapeHtml(state.teams["team"+k].name)} · Anunț ${k} (opțional)
@@ -202,7 +240,7 @@ function samsarPriceFields(round, team) {
   if (round.payoutApplied) return "";
   return `<div class="car-links car-offer-prices">${[["buy","Cumpărare (€)"],["sell","Vânzare (€)"]].map(([key,label]) => {
     const field = key + team;
-    return `<label>${label}<input class="text-input" inputmode="decimal" maxlength="16" data-samsar-price="${field}" value="${escapeHtml(round[field])}"></label>`;
+    return `<label>${label}<input class="text-input" inputmode="decimal" maxlength="16" placeholder="Sumă" data-samsar-price="${field}" value="${escapeHtml(editableAmount(round[field]))}"></label>`;
   }).join("")}</div>`;
 }
 

@@ -82,6 +82,15 @@ const assert=require("node:assert/strict");
       const winner=await p.innerText(".show-stage-result-headline");
       const expected=await p.evaluate(k=>k?state.teams[k].name:"Egalitate",second===.01?null:second===0?opponent:chooser);
       assert.equal(winner,expected);
+      assert.equal(await p.locator(".price-scale-row").count(),3);
+      const closest=p.locator(".price-scale-row.is-closest");
+      assert.equal(await closest.count(),second===.01?0:1);
+      if(second!==.01) assert.equal(await closest.locator(".price-reading span").textContent(),expected);
+      const positions=await p.locator(".price-track").evaluateAll(tracks=>
+        tracks.map(track=>parseFloat(track.style.getPropertyValue("--point")))
+      );
+      if(second===0) assert.equal(positions[i%2?1:2],positions[0]);
+      assert.equal(await p.locator(".price-payout").getAttribute("open"),null);
       if(i===1) {
         await p.fill("[data-round-limit]","9");
         await next();
@@ -130,6 +139,16 @@ const assert=require("node:assert/strict");
     await saved.click('[data-show-action="pretul-fix-first"]');
     assert.equal(await saved.locator(".price-entry h3").innerText(),"Lupii");
     assert.equal(await saved.inputValue("[data-price-entry]"),"130");
+    await saved.click("[data-pause]");
+    await saved.click('[data-show-screen-target="roster-management"]');
+    const settledNotice = await saved.evaluate(()=>state.progress.lastResultSummary);
+    const nameField=saved.locator('[data-show-team-name][data-team="teamA"]');
+    await nameField.fill("Lupii de munte");
+    await nameField.press("Enter");
+    assert.equal(await saved.evaluate(()=>state.teams.teamA.name),"Lupii de munte");
+    assert.equal(await saved.evaluate(()=>state.progress.lastResultSummary),settledNotice);
+    await saved.reload();
+    assert.equal(await nameField.inputValue(),"Lupii de munte");
     assert.deepEqual(errors,[]);
     console.log("OK 36 rounds, alternating teams, draws, reload, currencies, sources");
   } finally {await browser.close()}

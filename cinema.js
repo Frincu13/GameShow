@@ -4,7 +4,6 @@ const CINEMA_OPENING_CARD = "film-item-16";
 const CINEMA_CORRECT_REWARD = 1000;
 const CINEMA_BLIND_REWARD = 10000;
 const CINEMA_DECK_VERSION = "popular-bts-v2";
-const cinemaKinds = ["Filme", "Seriale", "Jocuri", "Animație"];
 const cinemaDeck = [
   ["0","Armura","Un inventator miliardar își construiește o armură și, după ce lucrează singur, se alătură echipei care apără New Yorkul de o invazie.","Tony Stark / Iron Man","The Avengers / Răzbunătorii (2012)","Cu ani înainte să joace Tony Stark, Robert Downey Jr. discutase deja cu Marvel despre un alt rol. Ce antagonist era în discuție?","Doctor Doom. Jon Favreau a povestit că Marvel se întâlnise cu Downey Jr. pentru acel rol înainte de Iron Man.","https://www.gamesradar.com/robert-downey-jr-doctor-doom-marvel-kevin-feige/"],
   ["1","Ziarul de scandal","Tânăra pe care societatea londoneză o subestimează publică pe ascuns un buletin de scandal, sub un pseudonim.","Penelope Featherington / Penelope Bridgerton","Bridgerton","Nicola Coughlan și Luke Newton au rupt din greșeală o piesă de mobilier în timpul unei scene intime. Ce era?","Un șezlong de interior. Cei doi s-au și fotografiat lângă piesa ruptă.","https://www.digitalspy.com/tv/ustv/a61124473/bridgerton-nicola-coughlan-luke-newton-broken-furniture/"],
@@ -43,7 +42,6 @@ const cinemaDeck = [
   ["1","Mâna de ajutor","O elevă cu umor macabru intră la Academia Nevermore și anchetează o serie de atacuri. Căutăm serialul cu Jenna Ortega.","Wednesday Addams","Wednesday","Ce meserie are Victor Dorobanțu, românul care joacă mâna vie din serial?","Este magician. Echipa a folosit jocul mâinii lui în scenele cu Thing.","https://www.netflix.com/tudum/articles/wednesday-season-2-character-cast-guide"],
   ["0","Coiful","Moștenitorul tronului Gondorului pornește cu Legolas și Gimli pe urmele a doi hobbiți răpiți. Căutăm al doilea film al trilogiei lui Peter Jackson.","Aragorn","Stăpânul Inelelor: Cele două turnuri / The Lord of the Rings: The Two Towers","Peter Jackson a crezut că țipătul lui Viggo Mortensen după ce lovește un coif era pur actoricesc. Ce i se întâmplase de fapt?","Își rupsese două degete de la picior. Dubla în care a țipat de durere a rămas în film.","https://secondtrack.org/commentary/the-lord-of-the-rings-the-two-towers-2002"],
 ];
-const cinemaCategories = cinemaDeck.map(([kind]) => kind);
 const cinemaSources = cinemaDeck.map(row => row[7]).filter(Boolean);
 const DEFAULT_FILM_ITEMS = cinemaDeck.map(([, title, imageAlt, characterPrompt, franchisePrompt, imageSearchHint, funFactPrompt, source], i) => ({
   id: "film-item-" + (i + 1),
@@ -163,23 +161,21 @@ document.addEventListener("submit",event=>{
   studioNotice("Plan de runde salvat.");
 });
 
-function cinemaOpeningCard(round){
-  return state.progress.currentRound<=2 && !round.usedItemIds.includes(CINEMA_OPENING_CARD)
-    ? state.filmGame.items.find(card=>card.id===CINEMA_OPENING_CARD)
-    : null;
-}
+function cinemaBoard(usedItemIds, roundNumber = state.progress.currentRound) {
+  const { items, limit } = state.filmGame;
+  if (!items.length) return [];
+  const cycleStart = roundNumber - (roundNumber - 1) % items.length;
+  const size = Math.min(items.length, Math.max(0, limit - cycleStart + 1));
+  const opening = items.find(card => card.id === CINEMA_OPENING_CARD);
+  const ordered = opening ? [opening, ...items.filter(card => card !== opening)] : items;
+  const visible = new Set(usedItemIds);
 
-function cinemaTopics(round){
-  const opening=cinemaOpeningCard(round);
-  if(opening) return {tabs:"",available:[opening]};
-  const groups=cinemaKinds.map(()=>[]);
-  state.filmGame.items.forEach((card,i)=>{
-    if(!round.usedItemIds.includes(card.id))groups[cinemaCategories[i]].push(card);
-  });
-  const selected=groups.findIndex(group=>group.some(card=>card.id===round.selectedItemId));
-  const tabs=cinemaKinds.map((kind,i)=>`<button class="pill-btn" data-cinema-kind="${groups[i][0]?.id||""}"
-    aria-pressed="${selected===i}" ${groups[i].length?"":"disabled"}>${kind} · ${groups[i].length}</button>`).join("");
-  return {tabs:`<div class="cinema-tabs">${tabs}</div>`,available:groups[selected]||[]};
+  // Keep cards from older saves visible even if they were picked outside today's board.
+  for (const card of ordered) {
+    if (visible.size >= size) break;
+    visible.add(card.id);
+  }
+  return ordered.filter(card => visible.has(card.id));
 }
 
 function cinemaBlindAvailable(team){
@@ -201,11 +197,7 @@ document.addEventListener("click",event=>{
     saveState("Modul pentru curiozitate a fost ales.");
     renderShowUi();
     document.querySelector('[data-show-film-reveal="funFact"]')?.focus();
-    return;
   }
-  const tab=event.target.closest("[data-cinema-kind]");
-  if(!tab || tab.getAttribute("aria-pressed")==="true")return;
-  setFilmSelectedItem(tab.dataset.cinemaKind);
 });
 
 function cinemaRound(item,round,team){

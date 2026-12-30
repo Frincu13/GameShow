@@ -21,7 +21,7 @@ const covers = {
     "tile": 6,
     "title": "Shot Fake",
     "color": "#007147",
-    "rules": "Ascundeți un pahar cu apă printre pahare goale, opace. Toți mimează că beau. Adversarii pariază și ghicesc cine a avut apă. Dacă ghicește, miza se multiplică după numărul adversarilor activi. Rolurile se inversează în fiecare rundă."
+    "rules": "Gazda pregătește câte un pahar pentru fiecare jucător. Unul conține vodcă, restul apă. Cine are vodca încearcă să pară că are apă. Adversarii aleg o singură persoană, apoi gazda spune dacă au ghicit. Rolurile se inversează la fiecare rundă."
   },
   "curse-de-cai": {
     "tile": 7,
@@ -91,7 +91,11 @@ function gameBrief(id) {
   return `<section class="brief">
     <div class="poster">${gameCover(id)}</div>
     <div><p class="kicker">${getGameRoundLimit(id)===1?"1 rundă":getGameRoundLimit(id)+" runde"} &nbsp; / &nbsp; ${gameStakeLabel(id)}</p>
-    <h1>${title}</h1><p>${rules}</p></div>
+    <h1>${title}</h1>
+    <details class="brief-rules">
+      <summary>Reguli</summary>
+      <p>${rules}</p>
+    </details></div>
     </section>
     ${id === "trivia" ? triviaSelector() : ""}
     ${id===CINEMA_ID?cinemaPlan(false):id==="trivia" && state.showUi.completedGameIds.includes(id)?"":roundPlan(id)}
@@ -102,7 +106,7 @@ function gameBrief(id) {
       <button class="primary-btn" data-show-action="confirm-lineup-start" ${hasAnyCurrentGameLineupMembers() && !(id === "trivia" && state.showUi.completedGameIds.includes(id)) ? "" : "disabled"}>${icon("play")} ${startLabel} ${state.progress.currentRound}</button>
     </div>
     <details class="lineup" ${count.includes(0) || document.querySelector(".lineup[open]") ? "open" : ""}>
-    <summary>${count.includes(0)?"Alege cel puțin un jucător în fiecare echipă · ":""}Jucători activi · ${count.join(" vs ")} &nbsp; · &nbsp; Modifică selecția</summary>
+    <summary>${count.includes(0)?"Alege jucători pentru ambele echipe":"Jucători activi · "+count.join(" vs ")}</summary>
     ${renderShowPlayerAssignmentBoard()}</details>`;
 }
 let soundEnabled = false;

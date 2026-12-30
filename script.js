@@ -821,6 +821,10 @@ function clampNumber(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
 
+function editableAmount(value) {
+  return value == null || Number(value) === 0 ? "" : String(value);
+}
+
 function sanitizeString(value, fallback) {
   if (typeof value !== "string") {
     return fallback;
@@ -2048,7 +2052,7 @@ function getOrCreateFilmRoundState(roundNumber = state.progress.currentRound) {
     const previousRoundKey = getFilmRoundKey(Math.max(1, safeRound - 1));
     const previousRound = sanitizeFilmRoundState(state.filmGame.rounds[previousRoundKey]);
     const carryUsed = Array.from(getFilmUsedItemIdSet(safeRound));
-    const nextAvailable = state.filmGame.items.find((item) => !carryUsed.includes(item.id));
+    const nextAvailable = cinemaBoard(carryUsed, safeRound).find((item) => !carryUsed.includes(item.id));
     const defaultParticipantsA = getAvailablePlayersForTeam("teamA").map((player) => player.id);
     const defaultParticipantsB = getAvailablePlayersForTeam("teamB").map((player) => player.id);
     state.filmGame.rounds[roundKey] = sanitizeFilmRoundState({
@@ -4472,7 +4476,10 @@ function renderShowRosterManagementTeam(teamKey) {
 
   return `
     <article class="show-control-card show-roster-team-card" data-team="${teamKey}">
-      <h3>${escapeHtml(team.name)} · Jucători</h3>
+      <label class="show-team-rename">Numele echipei ${teamKey === "teamA" ? "1" : "2"}
+        <input class="text-input" type="text" maxlength="40" value="${escapeHtml(team.name)}"
+          data-show-team-name data-team="${teamKey}">
+      </label>
       <div class="show-roster-add-row">
         <input class="text-input" type="text" placeholder="Nume jucător" data-show-roster-add-name data-team="${teamKey}">
         <button class="primary-btn" type="button" data-show-roster-add data-team="${teamKey}">Adaugă</button>
@@ -4608,17 +4615,17 @@ function buildLegacyLiveRoundContent(gameId, options = {}) {
           <select id="showTriviaCategorySelect" class="text-input" data-show-trivia-category>${categoryOptions}</select>
 
           <label class="show-info-label spaced" for="showTriviaBetInput">Bet (max ${formatMoney(maxBet)})</label>
-          <input id="showTriviaBetInput" class="text-input compact-input" type="number" min="0" step="${BET_ROUNDING_STEP}" value="${roundState.betAmount}" data-show-trivia-bet>
+          <input id="showTriviaBetInput" class="text-input compact-input" type="number" min="0" step="${BET_ROUNDING_STEP}" placeholder="Miză" value="${editableAmount(roundState.betAmount)}" data-show-trivia-bet>
 
           ${
             minimal
               ? ""
               : `
             <label class="show-info-label spaced" for="showTriviaBonusInput">Fixed bonus</label>
-            <input id="showTriviaBonusInput" class="text-input compact-input" type="number" min="0" step="${BET_ROUNDING_STEP}" value="${Math.max(
+            <input id="showTriviaBonusInput" class="text-input compact-input" type="number" min="0" step="${BET_ROUNDING_STEP}" placeholder="Bonus" value="${editableAmount(Math.max(
               0,
               Math.round(sanitizeNumber(state.trivia.fixedBonus, getStandardFixedBonus("trivia")))
-            )}" data-show-trivia-bonus>
+            ))}" data-show-trivia-bonus>
 
             <div class="show-action-footer">
               <button class="primary-btn" type="button" data-show-action="trivia-correct">Correct</button>
@@ -4673,23 +4680,23 @@ function buildLegacyLiveRoundContent(gameId, options = {}) {
           <div class="show-mini-grid">
             <div>
               <label class="show-info-label" for="showPretulAnswerA">${escapeHtml(state.teams.teamA.name)} answer</label>
-              <input id="showPretulAnswerA" class="text-input compact-input" type="number" min="0" step="1" value="${roundState.answerTeamA}" data-show-pretul-answer-teama>
+              <input id="showPretulAnswerA" class="text-input compact-input" type="number" min="0" step="1" placeholder="Estimare" value="${editableAmount(roundState.answerTeamA)}" data-show-pretul-answer-teama>
             </div>
             <div>
               <label class="show-info-label" for="showPretulBetA">${escapeHtml(state.teams.teamA.name)} bet (max ${formatMoney(
                 maxBetA
               )})</label>
-              <input id="showPretulBetA" class="text-input compact-input" type="number" min="0" step="${BET_ROUNDING_STEP}" value="${roundState.betTeamA}" data-show-pretul-bet-teama>
+              <input id="showPretulBetA" class="text-input compact-input" type="number" min="0" step="${BET_ROUNDING_STEP}" placeholder="Miză" value="${editableAmount(roundState.betTeamA)}" data-show-pretul-bet-teama>
             </div>
             <div>
               <label class="show-info-label" for="showPretulAnswerB">${escapeHtml(state.teams.teamB.name)} answer</label>
-              <input id="showPretulAnswerB" class="text-input compact-input" type="number" min="0" step="1" value="${roundState.answerTeamB}" data-show-pretul-answer-teamb>
+              <input id="showPretulAnswerB" class="text-input compact-input" type="number" min="0" step="1" placeholder="Estimare" value="${editableAmount(roundState.answerTeamB)}" data-show-pretul-answer-teamb>
             </div>
             <div>
               <label class="show-info-label" for="showPretulBetB">${escapeHtml(state.teams.teamB.name)} bet (max ${formatMoney(
                 maxBetB
               )})</label>
-              <input id="showPretulBetB" class="text-input compact-input" type="number" min="0" step="${BET_ROUNDING_STEP}" value="${roundState.betTeamB}" data-show-pretul-bet-teamb>
+              <input id="showPretulBetB" class="text-input compact-input" type="number" min="0" step="${BET_ROUNDING_STEP}" placeholder="Miză" value="${editableAmount(roundState.betTeamB)}" data-show-pretul-bet-teamb>
             </div>
           </div>
           <p class="show-round-copy">Real price stays hidden and is sourced from the selected product.</p>
@@ -4756,7 +4763,7 @@ function buildLegacyLiveRoundContent(gameId, options = {}) {
           <select id="showFilmItem" class="text-input" data-show-film-item>${itemOptions}</select>
 
           <label class="show-info-label spaced" for="showFilmBet">Bet (max ${formatMoney(maxBet)})</label>
-          <input id="showFilmBet" class="text-input compact-input" type="number" min="0" step="${BET_ROUNDING_STEP}" value="${roundState.betAmount}" data-show-film-bet>
+          <input id="showFilmBet" class="text-input compact-input" type="number" min="0" step="${BET_ROUNDING_STEP}" placeholder="Miză" value="${editableAmount(roundState.betAmount)}" data-show-film-bet>
 
           <div class="show-mini-grid">
             <button class="pill-btn" type="button" data-show-film-reveal="character">Reveal Character/Title</button>
@@ -4906,7 +4913,7 @@ function buildLegacyLiveRoundContent(gameId, options = {}) {
                 return `
                   <div class="show-sidebet-row" data-show-shot-sidebet-id="${escapeHtml(sideBet.id)}">
                     <input class="text-input" data-show-shot-sidebet-label value="${escapeHtml(sideBet.label)}">
-                    <input class="text-input compact-input" data-show-shot-sidebet-amount type="number" min="0" step="${BET_ROUNDING_STEP}" value="${sideBet.amount}">
+                    <input class="text-input compact-input" data-show-shot-sidebet-amount type="number" min="0" step="${BET_ROUNDING_STEP}" placeholder="Miză" value="${editableAmount(sideBet.amount)}">
                     <select class="text-input compact-input" data-show-shot-sidebet-winner>
                       <option value="draw" ${sideBet.winner === "draw" ? "selected" : ""}>Draw</option>
                       <option value="teamA" ${sideBet.winner === "teamA" ? "selected" : ""}>Team 1</option>
@@ -4953,7 +4960,7 @@ function buildLegacyLiveRoundContent(gameId, options = {}) {
               <label class="show-info-label" for="showManualBetA">${escapeHtml(state.teams.teamA.name)} bet (max ${formatMoney(
                 maxBetA
               )})</label>
-              <input id="showManualBetA" class="text-input compact-input" type="number" min="0" step="${BET_ROUNDING_STEP}" max="${maxBetA}" value="${roundState.betTeamA}" data-show-manual-bet-teama ${
+              <input id="showManualBetA" class="text-input compact-input" type="number" min="0" step="${BET_ROUNDING_STEP}" max="${maxBetA}" placeholder="Miză" value="${editableAmount(roundState.betTeamA)}" data-show-manual-bet-teama ${
                 shotFakeRoles && shotFakeRoles.detectorTeamKey !== "teamA" ? "disabled" : ""
               }>
             </div>
@@ -4961,7 +4968,7 @@ function buildLegacyLiveRoundContent(gameId, options = {}) {
               <label class="show-info-label" for="showManualBetB">${escapeHtml(state.teams.teamB.name)} bet (max ${formatMoney(
                 maxBetB
               )})</label>
-              <input id="showManualBetB" class="text-input compact-input" type="number" min="0" step="${BET_ROUNDING_STEP}" max="${maxBetB}" value="${roundState.betTeamB}" data-show-manual-bet-teamb ${
+              <input id="showManualBetB" class="text-input compact-input" type="number" min="0" step="${BET_ROUNDING_STEP}" max="${maxBetB}" placeholder="Miză" value="${editableAmount(roundState.betTeamB)}" data-show-manual-bet-teamb ${
                 shotFakeRoles && shotFakeRoles.detectorTeamKey !== "teamB" ? "disabled" : ""
               }>
             </div>
@@ -4980,11 +4987,11 @@ function buildLegacyLiveRoundContent(gameId, options = {}) {
               </div>
               <div>
                 <label class="show-info-label" for="showShotAdjustA">Manual adjust Team 1</label>
-                <input id="showShotAdjustA" class="text-input compact-input" type="number" step="${BET_ROUNDING_STEP}" value="${roundState.shotFake.manualAdjustTeamA}" data-show-shot-adjust-teama>
+                <input id="showShotAdjustA" class="text-input compact-input" type="number" step="${BET_ROUNDING_STEP}" placeholder="Sumă" value="${editableAmount(roundState.shotFake.manualAdjustTeamA)}" data-show-shot-adjust-teama>
               </div>
               <div>
                 <label class="show-info-label" for="showShotAdjustB">Manual adjust Team 2</label>
-                <input id="showShotAdjustB" class="text-input compact-input" type="number" step="${BET_ROUNDING_STEP}" value="${roundState.shotFake.manualAdjustTeamB}" data-show-shot-adjust-teamb>
+                <input id="showShotAdjustB" class="text-input compact-input" type="number" step="${BET_ROUNDING_STEP}" placeholder="Sumă" value="${editableAmount(roundState.shotFake.manualAdjustTeamB)}" data-show-shot-adjust-teamb>
               </div>
             </div>
             ${sideBetsBlock}
@@ -5067,8 +5074,8 @@ function buildLegacyLiveRoundContent(gameId, options = {}) {
                 return `
                   <div class="show-bet-row">
                     <p class="show-info-sub">${escapeHtml(horse.symbol)} ${escapeHtml(horse.name)}</p>
-                    <input class="text-input compact-input" type="number" min="0" step="${BET_ROUNDING_STEP}" max="${maxBetA}" value="${betA}" data-show-curse-bet data-team="teamA" data-horse-id="${horse.id}">
-                    <input class="text-input compact-input" type="number" min="0" step="${BET_ROUNDING_STEP}" max="${maxBetB}" value="${betB}" data-show-curse-bet data-team="teamB" data-horse-id="${horse.id}">
+                    <input class="text-input compact-input" type="number" min="0" step="${BET_ROUNDING_STEP}" max="${maxBetA}" placeholder="Miză" value="${editableAmount(betA)}" data-show-curse-bet data-team="teamA" data-horse-id="${horse.id}">
+                    <input class="text-input compact-input" type="number" min="0" step="${BET_ROUNDING_STEP}" max="${maxBetB}" placeholder="Miză" value="${editableAmount(betB)}" data-show-curse-bet data-team="teamB" data-horse-id="${horse.id}">
                   </div>
                 `;
               })
@@ -5294,7 +5301,7 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
           <p class="show-round-copy show-trivia-bet-team">La rând · ${escapeHtml(playingTeam.name)}</p>
           <div class="show-trivia-bet-core">
             <label class="show-info-label show-trivia-bet-label" for="showTriviaBetFlow">Miza echipei</label>
-            <input id="showTriviaBetFlow" class="text-input show-trivia-bet-input" type="number" min="0" step="${BET_ROUNDING_STEP}" value="${triviaBet}" ${maxBet===0?"disabled":""} data-show-trivia-bet>
+            <input id="showTriviaBetFlow" class="text-input show-trivia-bet-input" type="number" min="0" step="${BET_ROUNDING_STEP}" placeholder="Miză" value="${editableAmount(triviaBet)}" ${maxBet===0?"disabled":""} data-show-trivia-bet>
             <p class="show-control-note show-trivia-bet-max">${maxBet===0?"Fără miză · poți câștiga bonusul":"Miză maximă · "+formatMoney(maxBet)}</p>
           </div>
           <div class="show-trivia-bet-presets">
@@ -5385,12 +5392,7 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
       roundState.selectedItemId = firstAvailable?.id || "";
     }
     const item = state.pretul.items.find((entry) => entry.id === roundState.selectedItemId) || null;
-    const productTitle = getPretulItemTitle(item);
     const categoryTitle = getPretulItemCategory(item);
-    const sourceUrl = item && shopName(item) !== "Magazin" ? item.productUrl : "";
-    const quickSpecs = Array.isArray(item?.quickSpecs)
-      ? item.quickSpecs.map((spec) => sanitizeString(spec, "").trim()).filter((spec) => spec.length > 0).slice(0, 4)
-      : [];
     const maxBetA = getMaxBetAmount(state.teams.teamA.money, "pretul-corect");
     const maxBetB = getMaxBetAmount(state.teams.teamB.money, "pretul-corect");
     if (!roundState.payoutApplied) {
@@ -5405,10 +5407,6 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
     }
     roundState.chooserTeamKey = ["teamA", "teamB"].includes(roundState.chooserTeamKey) ? roundState.chooserTeamKey : "teamA";
     roundState.realPrice = getPretulItemActualPrice(item);
-    const diffA = priceDistance(roundState.answerTeamA, roundState.realPrice);
-    const diffB = priceDistance(roundState.answerTeamB, roundState.realPrice);
-    const winnerLabel =
-      diffA < diffB ? state.teams.teamA.name : diffB < diffA ? state.teams.teamB.name : "Egalitate";
     const chooserTeam = state.teams[roundState.chooserTeamKey];
     if (liveStep === "topic-select") {
       const pageSize=12;
@@ -5423,7 +5421,7 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
             }" ${
               isUsed ? "disabled" : ""
             }>
-              <span class="show-stage-topic-status">${isUsed ? "JUCAT" : "CATEGORIE"}</span>
+              ${isUsed ? '<span class="show-stage-topic-status">Jucat</span>' : ""}
               <span class="show-stage-topic-title">${escapeHtml(getPretulItemCategory(entry))}</span>
             </button>
           `;
@@ -5432,7 +5430,6 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
       const hasAvailable = state.pretul.items.some((entry) => !usedItemIds.has(entry.id));
       return `
         <section class="show-stage-stack">
-          <p class="kicker">Runda ${state.progress.currentRound} din ${getGameRoundLimit(PRICE_GAME)} · Tabla ${1+offset/pageSize} din ${Math.ceil(state.pretul.items.length/pageSize)}</p>
           <p class="show-round-title">${escapeHtml(chooserTeam.name)} · Alegeți categoria</p>
           <div class="show-stage-topic-grid">${cards}</div>
           ${hasAvailable ? "" : '<p class="show-round-copy">Toate categoriile au fost jucate. Încheie jocul pentru a reveni la meniu.</p>'}
@@ -5446,68 +5443,20 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
       return priceGuess(roundState, item, liveStep === "answer-entry");
     }
 
-    const fixedBonus = getStandardFixedBonus("pretul-corect");
-    const winnerTeamKey = diffA < diffB ? "teamA" : diffB < diffA ? "teamB" : "draw";
-    const winnerPayout = winnerTeamKey === "teamA" ? fixedBonus + roundState.betTeamA : winnerTeamKey === "teamB" ? fixedBonus + roundState.betTeamB : 0;
-    const loserPayout = winnerTeamKey === "teamA" ? roundState.betTeamB : winnerTeamKey === "teamB" ? roundState.betTeamA : 0;
-    const deltaA = winnerTeamKey === "teamA" ? winnerPayout : winnerTeamKey === "teamB" ? -roundState.betTeamA : 0;
-    const deltaB = winnerTeamKey === "teamB" ? winnerPayout : winnerTeamKey === "teamA" ? -roundState.betTeamB : 0;
-    return `
-      <section class="show-stage-stack show-stage-result-card">
-        <p class="show-info-label">${winnerTeamKey === "draw" ? "Rezultat" : "Câștigător"}</p>
-        <p class="show-stage-result-headline">${escapeHtml(winnerLabel)}</p>
-        <p class="show-round-copy">${escapeHtml(productTitle || "Selected product")} (${escapeHtml(
-          categoryTitle || "Category"
-        )})</p>
-        <div class="shopping final-price">
-          <img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.imageHint)}">
-          <div>
-            <p class="kicker">${priceUnit(item)==="EUR"?"Preț de listă":"Preț de referință"}</p>
-            <h2>${productMoney(item, roundState.realPrice)}</h2>
-            <a class="source" href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">Vezi produsul pe ${shopName(item)} ↗</a>
-            <p class="show-info-sub">Prețul din magazin se poate schimba.</p>
-          </div>
-        </div>
-        <div class="show-vs-input-grid price-result-estimates">
-          <article class="show-stage-mini-card">
-            <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} · Estimare în ${priceUnit(item)}</p>
-            <p class="show-info-value">${productMoney(item, roundState.answerTeamA)}</p>
-            <p class="show-info-sub">Diferență · ${productMoney(item, diffA)}</p>
-          </article>
-          <article class="show-stage-mini-card">
-            <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} · Estimare în ${priceUnit(item)}</p>
-            <p class="show-info-value">${productMoney(item, roundState.answerTeamB)}</p>
-            <p class="show-info-sub">Diferență · ${productMoney(item, diffB)}</p>
-          </article>
-        </div>
-        <div class="show-stage-mini-card">
-          <p class="show-info-label">Câștiguri</p>
-          ${
-            winnerTeamKey === "draw"
-              ? `<p class="show-round-copy">Egalitate. Ambele echipe își recuperează mizele.</p>`
-              : `<p class="show-round-copy"><strong>${escapeHtml(state.teams[winnerTeamKey].name)}</strong> câștigă <strong>+${formatMoney(
-                  winnerPayout
-                )}</strong> (bonus și pariu), iar <strong>${
-                  winnerTeamKey === "teamA" ? escapeHtml(state.teams.teamB.name) : escapeHtml(state.teams.teamA.name)
-                }</strong> pierde <strong>-${formatMoney(loserPayout)}</strong>.</p>`
-          }
-          <p class="show-info-sub">${escapeHtml(state.teams.teamA.name)}: ${formatSignedMoney(deltaA)} | ${escapeHtml(
-            state.teams.teamB.name
-          )}: ${formatSignedMoney(deltaB)}</p>
-        </div>
-
-      </section>
-    `;
+    return renderPriceResult(roundState, item);
   }
   if (gameId === "film-joc-franciza-fun-fact") {
     const roundState = getOrCreateFilmRoundState();
     const itemIdSet = new Set(state.filmGame.items.map((entry) => entry.id));
     roundState.usedItemIds = Array.from(getFilmUsedItemIdSet()).filter((id) => itemIdSet.has(id));
-    const opening = liveStep === "topic-select" ? cinemaOpeningCard(roundState) : null;
-    if (opening) roundState.selectedItemId = opening.id;
-    if (!itemIdSet.has(roundState.selectedItemId) || (!roundState.payoutApplied && roundState.usedItemIds.includes(roundState.selectedItemId))) {
-      const nextAvailable = state.filmGame.items.find((entry) => !roundState.usedItemIds.includes(entry.id));
-      roundState.selectedItemId = nextAvailable?.id || "";
+    if (liveStep === "topic-select") {
+      const board = cinemaBoard(roundState.usedItemIds);
+      if (roundState.usedItemIds.includes(roundState.selectedItemId) ||
+          !board.some(card => card.id === roundState.selectedItemId)) {
+        roundState.selectedItemId = board.find(card => !roundState.usedItemIds.includes(card.id))?.id || "";
+      }
+    } else if (!itemIdSet.has(roundState.selectedItemId)) {
+      roundState.selectedItemId = state.filmGame.items.find(card => !roundState.usedItemIds.includes(card.id))?.id || "";
     }
     const playingTeamKey = getFilmTeamForRound(state.progress.currentRound);
     const playingTeam = state.teams[playingTeamKey];
@@ -5525,15 +5474,14 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
     const breakdown = getFilmRoundBreakdown(roundState, roundState.betAmount, playingTeamKey);
 
     if (liveStep === "topic-select") {
-      const {tabs,available} = cinemaTopics(roundState);
-      const topicTiles = available
+      const topicTiles = cinemaBoard(roundState.usedItemIds)
         .map((entry) => {
-          const isSelected = entry.id === roundState.selectedItemId;
+          const used = roundState.usedItemIds.includes(entry.id);
+          const isSelected = !used && entry.id === roundState.selectedItemId;
           return `
-            <button class="show-trivia-topic-tile ${isSelected ? "is-selected" : ""}" type="button" data-show-film-topic="${
-              entry.id
-            }" aria-pressed="${isSelected}">
-              <span class="show-trivia-topic-status">${isSelected ? "ALES" : "CARD"}</span>
+            <button class="show-trivia-topic-tile ${isSelected ? "is-selected" : ""} ${used ? "is-used" : ""}" type="button"
+              data-show-film-topic="${escapeHtml(entry.id)}" aria-pressed="${isSelected}" ${used ? "disabled" : ""}>
+              ${used ? '<span class="show-trivia-topic-status">Jucat</span>' : ""}
               <span class="show-trivia-topic-title">${escapeHtml(cinemaItem(entry).title)}</span>
             </button>
           `;
@@ -5543,15 +5491,9 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
         <div class="show-round-card show-trivia-turn-card">
           <p class="show-info-label">La rând</p>
           <p class="show-round-title show-trivia-turn-team">${escapeHtml(playingTeam.name)}</p>
-          <p class="show-round-copy">Runda ${state.progress.currentRound} din ${state.filmGame.limit} · ${opening ? "Cardul de deschidere" : "Alege un card"}</p>
+          <p class="show-round-copy">Alege un indiciu</p>
         </div>
-        ${tabs}
-        <div class="show-trivia-topic-grid">${topicTiles}</div>
-        ${
-          topicTiles.trim()
-            ? ""
-            : `<p class="show-round-copy">Toate categoriile au fost jucate. Apasă <strong>Încheie jocul</strong> pentru a reveni la meniu.</p>`
-        }
+        <div class="show-trivia-topic-grid cinema-board">${topicTiles}</div>
       `;
     }
 
@@ -5607,8 +5549,6 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
       return `
         <section class="show-stage-stack">
           ${carBrief(client)}
-          ${carCriteria(client)}
-          <p class="show-round-copy">Ofertă peste plafon · clientul refuză. Câștigătorul încasează profitul pozitiv din vânzare.</p>
         </section>
       `;
     }
@@ -5616,8 +5556,7 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
     if (liveStep === "live-duel") {
       return `
         <section class="show-stage-stack">
-          ${carBrief(client)}
-          ${carCriteria(client)}
+          ${carBriefDetails(client)}
           <div class="show-vs-input-grid">
             <article class="show-stage-mini-card">
               <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} · Reprezentant</p>
@@ -5657,15 +5596,14 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
         ${roundState.settlementWinner ? samsarOfferVerdicts(roundState, client) : ""}
         ${samsarPayoutDetails(roundState, winner)}
         ${samsarJuryPanel(roundState,client)}
-        <details><summary>Vezi profilul clientului</summary>${carBrief(client)}${carCriteria(client)}</details>
+        ${carBriefDetails(client)}
       </section>`;
     }
     return `
       <section class="show-stage-stack car-judge">
         <p class="kicker">Ce mai contează pentru ${client.name}</p>
         <h2>${client.extras.join(" · ")}</h2>
-        <p class="show-round-copy">${client.clue}</p>
-        <details><summary>Vezi profilul și criteriile</summary>${carBrief(client)}${carCriteria(client)}</details>
+        ${carBriefDetails(client)}
         ${carLinks(roundState)}
         <p class="show-round-copy">Preia mediile din JSON sau introdu-le manual. Oferta câștigătoare primește 1 $ virtual pentru fiecare 1 € de profit pozitiv.</p>
         <div class="show-vs-input-grid">
@@ -5724,12 +5662,12 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
           <div class="show-vs-input-grid">
             <article class="show-stage-mini-card">
               <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} · Miză</p>
-              <input class="text-input show-stage-money-input" type="number" min="0" step="${BET_ROUNDING_STEP}" value="${roundState.betTeamA}" data-show-manual-bet-teama>
+              <input class="text-input show-stage-money-input" type="number" min="0" step="${BET_ROUNDING_STEP}" placeholder="Miză" value="${editableAmount(roundState.betTeamA)}" data-show-manual-bet-teama>
               <p class="show-info-sub">Max: ${formatMoney(maxBetA)}</p>
             </article>
             <article class="show-stage-mini-card">
               <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} · Miză</p>
-              <input class="text-input show-stage-money-input" type="number" min="0" step="${BET_ROUNDING_STEP}" value="${roundState.betTeamB}" data-show-manual-bet-teamb>
+              <input class="text-input show-stage-money-input" type="number" min="0" step="${BET_ROUNDING_STEP}" placeholder="Miză" value="${editableAmount(roundState.betTeamB)}" data-show-manual-bet-teamb>
               <p class="show-info-sub">Max: ${formatMoney(maxBetB)}</p>
             </article>
           </div>
@@ -5742,48 +5680,26 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
     }
 
     if (manualGameId === "shot-fake" && liveStep === "sidebet-setup") {
+      const { shooterTeamKey: shooter, detectorTeamKey: detector } = shotFakeRoles;
+      const shooterName = escapeHtml(state.teams[shooter].name);
+      const detectorName = escapeHtml(state.teams[detector].name);
+      const firstTeamGuesses = detector === "teamA";
+      const bet = firstTeamGuesses ? roundState.betTeamA : roundState.betTeamB;
+      const max = firstTeamGuesses ? maxBetA : maxBetB;
       return `
         <section class="show-stage-stack">
-          <p class="show-info-label">Shot Fake · Pariuri</p>
-          <p class="show-round-copy"><strong>${escapeHtml(state.teams[shotFakeRoles.shooterTeamKey].name)}</strong> mimează fără să parieze. <strong>${escapeHtml(
-            state.teams[shotFakeRoles.detectorTeamKey].name
-          )}</strong> ghicește și pariază.</p>
-          <div class="show-vs-input-grid">
-            <article class="show-stage-mini-card">
-              <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} · Miză de bază</p>
-              <input class="text-input show-stage-money-input" type="number" min="0" step="${BET_ROUNDING_STEP}" value="${roundState.betTeamA}" data-show-manual-bet-teama ${
-                shotFakeRoles.detectorTeamKey !== "teamA" ? "disabled" : ""
-              }>
-              <p class="show-info-sub">${
-                shotFakeRoles.detectorTeamKey === "teamA" ? `Max: ${formatMoney(maxBetA)}` : "Fără pariu"
-              }</p>
-            </article>
-            <article class="show-stage-mini-card">
-              <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} · Miză de bază</p>
-              <input class="text-input show-stage-money-input" type="number" min="0" step="${BET_ROUNDING_STEP}" value="${roundState.betTeamB}" data-show-manual-bet-teamb ${
-                shotFakeRoles.detectorTeamKey !== "teamB" ? "disabled" : ""
-              }>
-              <p class="show-info-sub">${
-                shotFakeRoles.detectorTeamKey === "teamB" ? `Max: ${formatMoney(maxBetB)}` : "Fără pariu"
-              }</p>
-            </article>
-          </div>
+          <p class="show-round-title">${shooterName} gustă · ${detectorName} ghicește</p>
+          <label class="show-stage-mini-card">
+            <span class="show-info-label">Miza ${detectorName} · maxim ${formatMoney(max)}</span>
+            <input class="text-input show-stage-money-input" type="number" min="0" max="${max}"
+              step="${BET_ROUNDING_STEP}" placeholder="Miză" value="${editableAmount(bet)}" data-show-manual-bet-team${firstTeamGuesses ? "a" : "b"}>
+          </label>
           <div class="show-vs-input-grid">
             ${renderSetupParticipantPicker("manual", "teamA", roundState.participantsTeamA)}
             ${renderSetupParticipantPicker("manual", "teamB", roundState.participantsTeamB)}
           </div>
-          <article class="show-stage-mini-card">
-            <p class="show-info-label">Calculul câștigului</p>
-            <p class="show-round-copy">Dacă ghicește (${escapeHtml(state.teams[shotFakeRoles.detectorTeamKey].name)}): +${formatMoney(
-              settlement.fixedBonus
-            )} + miză ×${
-              shotFakeRoles.detectorTeamKey === "teamA" ? settlement.shotFakeBetMultiplierTeamA : settlement.shotFakeBetMultiplierTeamB
-            }.</p>
-            <p class="show-round-copy">Dacă păcălește adversarii (${escapeHtml(state.teams[shotFakeRoles.shooterTeamKey].name)}): +${formatMoney(
-              settlement.fixedBonus
-            )}. Adversarii pierd miza.</p>
-          </article>
-          <p class="show-info-label">Pariuri suplimentare · opțional · alege câștigătorii după rundă</p>
+          <details class="shot-extras" ${document.querySelector(".shot-extras[open]") ? "open" : ""}>
+          <summary>Pariuri suplimentare</summary>
           <div class="show-sidebet-list">
             ${roundState.shotFake.sideBets
               .map((sideBet) => {
@@ -5791,7 +5707,7 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
                   <article class="show-sidebet-card" data-show-shot-sidebet-id="${sideBet.id}">
                     <input class="text-input" type="text" value="${escapeHtml(sideBet.label)}" data-show-shot-sidebet-label>
                     <div class="show-sidebet-controls">
-                      <input class="text-input compact-input" type="number" min="0" step="${BET_ROUNDING_STEP}" value="${sideBet.amount}" data-show-shot-sidebet-amount>
+                      <input class="text-input compact-input" type="number" min="0" step="${BET_ROUNDING_STEP}" placeholder="Miză" value="${editableAmount(sideBet.amount)}" data-show-shot-sidebet-amount>
 
                       <button class="pill-btn" type="button" data-show-action="manual-sidebet-remove" data-sidebet-id="${escapeHtml(sideBet.id)}">Elimină</button>
                     </div>
@@ -5801,16 +5717,45 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
               .join("")}
           </div>
           <button class="secondary-btn" type="button" data-show-action="manual-sidebet-add">Adaugă pariu</button>
+          </details>
         </section>
       `;
     }
 
     if (liveStep === "live-round") {
+      if (shotFakeRoles) {
+        const { shooterTeamKey, detectorTeamKey } = shotFakeRoles;
+        const water = Math.max(0, getShotFakeOpponentCount(roundState, shooterTeamKey) - 1);
+        return `<section class="show-stage-stack show-stage-focus-card">
+          <div class="challenge">
+            <p class="kicker">${escapeHtml(state.teams[shooterTeamKey].name)} gustă</p>
+            <h2>1 cu vodcă · ${water} cu apă</h2>
+            <p>Cine are vodca încearcă să pară că are apă.</p>
+            <strong>${escapeHtml(state.teams[detectorTeamKey].name)} alege o persoană.</strong>
+          </div>
+        </section>`;
+      }
       return `
         <section class="show-stage-stack show-stage-focus-card">
-          ${partyChallenge(manualGameId, state.progress.currentRound,shotFakeRoles)}
+          ${cupChallenge(state.progress.currentRound)}
         </section>
       `;
+    }
+
+    if (shotFakeRoles) {
+      const { shooterTeamKey: shooter, detectorTeamKey: detector } = shotFakeRoles;
+      const paid = roundState.payoutApplied;
+      const choices = [[detector, "Au ghicit", "correct"], [shooter, "Au ratat", "missed"]];
+      return `<section class="show-stage-stack show-stage-result-card">
+        <p class="show-stage-result-headline">${paid ? escapeHtml(resultHeadline) : "Au ghicit cine a avut vodca?"}</p>
+        ${paid ? "" : `<div class="show-result-choice-row">${choices.map(([winner, label, guess]) => {
+          const selected = roundState.winnerChosen && roundState.winner === winner;
+          return `<button class="pill-btn ${selected ? "is-active" : ""}" type="button"
+            data-show-manual-winner="${winner}" data-shot-guess="${guess}" aria-pressed="${selected}">${label}</button>`;
+        }).join("")}</div>${shotVerdicts(roundState)}`}
+        ${paid ? `<p class="show-round-copy">${escapeHtml(state.teams.teamA.name)} ${formatSignedMoney(settlement.deltaA)} ·
+          ${escapeHtml(state.teams.teamB.name)} ${formatSignedMoney(settlement.deltaB)}</p>` : ""}
+      </section>`;
     }
 
     return `
@@ -5841,7 +5786,6 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
             state.teams.teamB.name
           )} câștigă</button>
         </div>
-        ${manualGameId==="shot-fake" && !roundState.payoutApplied ? shotVerdicts(roundState) : ""}
         <p class="show-round-copy">${roundState.payoutApplied?"Bugete actualizate":"Estimare"} · ${escapeHtml(state.teams.teamA.name)} ${formatSignedMoney(settlement.deltaA)} | ${escapeHtml(
           state.teams.teamB.name
         )} ${formatSignedMoney(settlement.deltaB)}.</p>
@@ -5896,10 +5840,10 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
                 return `
                   <article class="show-stage-race-bet-row">
                     <p class="show-stage-race-bet-horse">${racer(i)}<b class="silk-no" style="--silk:${silks[i][0]}">${i+1}</b> ${escapeHtml(horse.name)}</p>
-                    <label>${escapeHtml(state.teams.teamA.name)}<input class="text-input show-stage-money-input" type="number" min="0" step="${BET_ROUNDING_STEP}" max="${maxBetA}" value="${betA}" data-show-curse-bet data-team="teamA" data-horse-id="${
+                    <label>${escapeHtml(state.teams.teamA.name)}<input class="text-input show-stage-money-input" type="number" min="0" step="${BET_ROUNDING_STEP}" max="${maxBetA}" placeholder="Miză" value="${editableAmount(betA)}" data-show-curse-bet data-team="teamA" data-horse-id="${
                       horse.id
                     }" ${raceRunning || roundState.winnerHorseId || roundState.payoutApplied ? "disabled" : ""}></label>
-                    <label>${escapeHtml(state.teams.teamB.name)}<input class="text-input show-stage-money-input" type="number" min="0" step="${BET_ROUNDING_STEP}" max="${maxBetB}" value="${betB}" data-show-curse-bet data-team="teamB" data-horse-id="${
+                    <label>${escapeHtml(state.teams.teamB.name)}<input class="text-input show-stage-money-input" type="number" min="0" step="${BET_ROUNDING_STEP}" max="${maxBetB}" placeholder="Miză" value="${editableAmount(betB)}" data-show-curse-bet data-team="teamB" data-horse-id="${
                       horse.id
                     }" ${raceRunning || roundState.winnerHorseId || roundState.payoutApplied ? "disabled" : ""}></label>
                   </article>
@@ -6014,17 +5958,17 @@ function buildLiveRoundQuickActions(gameId, liveStep) {
   if (gameId === "film-joc-franciza-fun-fact") {
     const roundState = getOrCreateFilmRoundState();
     const flowComplete = isGameFlowComplete(gameId);
-    const hasAvailableCategory = state.filmGame.items.some((entry) => !roundState.usedItemIds.includes(entry.id));
     if (liveStep === "topic-select") {
-      if (flowComplete || !hasAvailableCategory) {
+      const hasCard = cinemaBoard(roundState.usedItemIds).some(card => !roundState.usedItemIds.includes(card.id));
+      if (flowComplete || !hasCard) {
         actions.push({ tone: "primary-btn", action: "finish-game-return", label: "Încheie jocul" });
       } else {
-        actions.push({ tone: "primary-btn", action: "live-step-bet-screen", label: "Confirmă categoria" });
+        actions.push({ tone: "primary-btn", action: "live-step-bet-screen", label: "Confirmă cardul" });
       }
 
     } else if (liveStep === "bet-screen") {
       actions.push({ tone: "primary-btn", action: "live-step-card-reveal", label: "Începe runda" });
-      actions.push({ tone: "secondary-btn", action: "live-step-topic-select", label: "Schimbă categoria" });
+      actions.push({ tone: "secondary-btn", action: "live-step-topic-select", label: "Schimbă cardul" });
     } else if (liveStep === "card-reveal") {
       if (!roundState.payoutApplied) {
         const marked = FILM_COMPONENT_KEYS.filter(key=>roundState.outcomesByTeam[roundState.teamKey][key]).length;
@@ -6105,12 +6049,14 @@ function buildLiveRoundQuickActions(gameId, liveStep) {
     const roundSettled = Boolean(roundState.payoutApplied);
     const flowComplete = isGameFlowComplete(gameId);
     if (liveStep === "sidebet-setup") {
-      actions.push({ tone: "primary-btn", action: "live-step-live-round", label: "Începe runda" });
+      const { shooterTeamKey } = getShotFakeRoundRoles();
+      const ready = getShotFakeOpponentCount(roundState, shooterTeamKey) >= 2;
+      actions.push({ tone: "primary-btn", action: "live-step-live-round", disabled: !ready, label: ready ? "Începe runda" : "Alege cel puțin 2 jucători" });
     } else if (liveStep === "live-round") {
-      actions.push({ tone: "primary-btn", action: "live-step-result-screen", label: "Verifică pariurile" });
+      actions.push({ tone: "primary-btn", action: "live-step-result-screen", label: "Verifică răspunsul" });
     } else if (liveStep === "result-screen") {
       if (!roundSettled) {
-        actions.push({ tone: "primary-btn", action: "manual-apply", disabled: !roundState.winnerChosen, label: roundState.winnerChosen ? "Aplică plata" : "Alege rezultatul" });
+        actions.push({ tone: "primary-btn", action: "manual-apply", disabled: !roundState.winnerChosen, label: "Salvează rezultatul" });
       }
       if (roundSettled) {
         actions.push({
@@ -6241,30 +6187,6 @@ function buildShowScreenContent(screenId) {
   if (screenId === "game-intro") return gameBrief(gameId);
   if (screenId === "roster-management") {
     return `
-      <div class="show-overlay-grid two-col">
-        <article class="show-control-card">
-          <h3>${escapeHtml(state.teams.teamA.name)} · Nume echipă</h3>
-          <input
-            class="text-input"
-            type="text"
-            maxlength="40"
-            value="${escapeHtml(state.teams.teamA.name)}"
-            data-show-team-name
-            data-team="teamA"
-          >
-        </article>
-        <article class="show-control-card">
-          <h3>${escapeHtml(state.teams.teamB.name)} · Nume echipă</h3>
-          <input
-            class="text-input"
-            type="text"
-            maxlength="40"
-            value="${escapeHtml(state.teams.teamB.name)}"
-            data-show-team-name
-            data-team="teamB"
-          >
-        </article>
-      </div>
       <div class="show-overlay-grid two-col">
         ${renderShowRosterManagementTeam("teamA")}
         ${renderShowRosterManagementTeam("teamB")}
@@ -6731,8 +6653,8 @@ function setTeamNameFromOverlay(teamKey, rawName) {
   }
   state.teams[teamKey].name = nextName;
   renderAll();
-  setLastResultSummary(`Team name updated: ${nextName}.`);
-  saveState(`Team name updated for ${teamKey}.`);
+  saveState("Nume salvat.");
+  studioNotice("Nume salvat.");
 }
 
 function clearActiveTeamFromOverlay(teamKey) {
@@ -6777,19 +6699,19 @@ function syncPretulOverlayIntoState() {
     elements.pretulItemSelect.value = roundState.selectedItemId;
   }
   if (elements.pretulAnswerTeamAInput) {
-    elements.pretulAnswerTeamAInput.value = String(roundState.answerTeamA);
+    elements.pretulAnswerTeamAInput.value = editableAmount(roundState.answerTeamA);
   }
   if (elements.pretulAnswerTeamBInput) {
-    elements.pretulAnswerTeamBInput.value = String(roundState.answerTeamB);
+    elements.pretulAnswerTeamBInput.value = editableAmount(roundState.answerTeamB);
   }
   if (elements.pretulRealPriceInput) {
     elements.pretulRealPriceInput.value = String(roundState.realPrice);
   }
   if (elements.pretulBetTeamAInput) {
-    elements.pretulBetTeamAInput.value = String(roundState.betTeamA);
+    elements.pretulBetTeamAInput.value = editableAmount(roundState.betTeamA);
   }
   if (elements.pretulBetTeamBInput) {
-    elements.pretulBetTeamBInput.value = String(roundState.betTeamB);
+    elements.pretulBetTeamBInput.value = editableAmount(roundState.betTeamB);
   }
 }
 
@@ -6818,10 +6740,10 @@ function syncSamsarOverlayIntoHostInputs() {
     elements.samsarScoreTeamBInput.value = String(roundState.scoreTeamB);
   }
   if (elements.samsarBetTeamAInput) {
-    elements.samsarBetTeamAInput.value = String(roundState.betTeamA);
+    elements.samsarBetTeamAInput.value = editableAmount(roundState.betTeamA);
   }
   if (elements.samsarBetTeamBInput) {
-    elements.samsarBetTeamBInput.value = String(roundState.betTeamB);
+    elements.samsarBetTeamBInput.value = editableAmount(roundState.betTeamB);
   }
 }
 
@@ -6843,10 +6765,10 @@ function syncManualOverlayIntoHostInputs() {
     elements.manualScoreTeamBInput.value = String(roundState.scoreTeamB);
   }
   if (elements.manualBetTeamAInput) {
-    elements.manualBetTeamAInput.value = String(roundState.betTeamA);
+    elements.manualBetTeamAInput.value = editableAmount(roundState.betTeamA);
   }
   if (elements.manualBetTeamBInput) {
-    elements.manualBetTeamBInput.value = String(roundState.betTeamB);
+    elements.manualBetTeamBInput.value = editableAmount(roundState.betTeamB);
   }
   if (elements.shotFakeMultiplierInput) {
     const settlement = calculateManualMatchSettlement(gameId, roundState);
@@ -6856,10 +6778,10 @@ function syncManualOverlayIntoHostInputs() {
     elements.shotFakeMultiplierInput.value = String(detectorMultiplier);
   }
   if (elements.shotFakeManualAdjustTeamAInput) {
-    elements.shotFakeManualAdjustTeamAInput.value = String(roundState.shotFake.manualAdjustTeamA);
+    elements.shotFakeManualAdjustTeamAInput.value = editableAmount(roundState.shotFake.manualAdjustTeamA);
   }
   if (elements.shotFakeManualAdjustTeamBInput) {
-    elements.shotFakeManualAdjustTeamBInput.value = String(roundState.shotFake.manualAdjustTeamB);
+    elements.shotFakeManualAdjustTeamBInput.value = editableAmount(roundState.shotFake.manualAdjustTeamB);
   }
 }
 
@@ -7288,7 +7210,7 @@ function handleShowOverlayChange(target) {
   if (target.matches("[data-show-trivia-bonus]")) {
     state.trivia.fixedBonus = getStandardFixedBonus("trivia");
     if (elements.triviaFixedBonusInput) {
-      elements.triviaFixedBonusInput.value = String(state.trivia.fixedBonus);
+      elements.triviaFixedBonusInput.value = editableAmount(state.trivia.fixedBonus);
       elements.triviaFixedBonusInput.disabled = true;
     }
     setLastResultSummary(`Trivia fixed bonus is locked at ${formatMoney(state.trivia.fixedBonus)}.`);
@@ -7806,7 +7728,7 @@ function renderBettingInfo() {
   const maxAllowed = getMaxBetAmount(teamMoney, gameId);
   const roundedInput = normalizeBetAmount(elements.betAmountInput.value);
 
-  elements.betAmountInput.value = String(roundedInput);
+  elements.betAmountInput.value = editableAmount(roundedInput);
   elements.betRuleInfo.textContent =
     `Rule: max ${getBetPercent(gameId)}% for ${getGameLabel(gameId)}. ` +
     `Rounded to ${BET_ROUNDING_STEP}. Max now: ${formatMoney(maxAllowed)}.`;
@@ -7903,9 +7825,9 @@ function renderTriviaControls() {
 
   const bonus = getStandardFixedBonus("trivia");
   state.trivia.fixedBonus = bonus;
-  elements.triviaFixedBonusInput.value = String(bonus);
+  elements.triviaFixedBonusInput.value = editableAmount(bonus);
   elements.triviaFixedBonusInput.disabled = true;
-  elements.triviaBetAmountInput.value = String(normalizedBet);
+  elements.triviaBetAmountInput.value = editableAmount(normalizedBet);
   elements.triviaBetRuleInfo.textContent =
     `Only ${playingTeam.name} can bet this Trivia round (auto turn mode). Max 10% and rounded to 10. ` +
     `Max now: ${formatMoney(maxAllowedBet)}. Correct payout: +${formatMoney(bonus)} bonus și câștigul din pariu.`;
@@ -8061,10 +7983,10 @@ function renderPretulControls() {
     })
     .join("");
 
-  elements.pretulAnswerTeamAInput.value = String(roundState.answerTeamA);
-  elements.pretulAnswerTeamBInput.value = String(roundState.answerTeamB);
-  elements.pretulBetTeamAInput.value = String(roundState.betTeamA);
-  elements.pretulBetTeamBInput.value = String(roundState.betTeamB);
+  elements.pretulAnswerTeamAInput.value = editableAmount(roundState.answerTeamA);
+  elements.pretulAnswerTeamBInput.value = editableAmount(roundState.answerTeamB);
+  elements.pretulBetTeamAInput.value = editableAmount(roundState.betTeamA);
+  elements.pretulBetTeamBInput.value = editableAmount(roundState.betTeamB);
   elements.pretulRealPriceInput.value = "";
   elements.pretulRealPriceInput.disabled = true;
   elements.pretulRoundResult.textContent =
@@ -8305,8 +8227,7 @@ function applyPretulRoundResult(fromDuel = false) {
   const answerB = roundState.answerTeamB;
   const realPrice = getPretulItemActualPrice(item);
   roundState.realPrice = realPrice;
-  const distanceA = priceDistance(answerA, realPrice);
-  const distanceB = priceDistance(answerB, realPrice);
+  const { diffA: distanceA, diffB: distanceB, winner: winnerTeam } = comparePriceEstimates(answerA, answerB, realPrice);
   const maxBetA = getMaxBetAmount(state.teams.teamA.money, "pretul-corect");
   const maxBetB = getMaxBetAmount(state.teams.teamB.money, "pretul-corect");
   const fixedBonus = getStandardFixedBonus("pretul-corect");
@@ -8318,35 +8239,27 @@ function applyPretulRoundResult(fromDuel = false) {
 
   const itemLabel = getPretulItemTitle(item);
   let resultText = "";
-  let winnerTeam = "draw";
   let deltaA = 0;
   let deltaB = 0;
   pushResultUndoSnapshot("Pretul corect round result");
 
-  if (distanceA === distanceB) {
+  if (winnerTeam === "draw") {
     resultText =
-      `Tie on ${itemLabel}: ${state.teams.teamA.name} and ${state.teams.teamB.name} are both ` +
-      `${formatMoney(distanceA)} away from ${formatMoney(realPrice)}. No payout applied.`;
-  } else if (distanceA < distanceB) {
+      `${itemLabel} · Egalitate la ${productMoney(item, distanceA)} de prețul corect.`;
+  } else if (winnerTeam === "teamA") {
     state.teams.teamA.money += fixedBonus + betA;
     state.teams.teamB.money = Math.max(0, state.teams.teamB.money - betB);
-    winnerTeam = "teamA";
     deltaA = fixedBonus + betA;
     deltaB = -betB;
     resultText =
-      `${state.teams.teamA.name} wins ${itemLabel}: distance ${formatMoney(distanceA)} vs ${formatMoney(distanceB)}. ` +
-      `${state.teams.teamA.name} +${formatMoney(fixedBonus)} bonus +${formatMoney(betA)} bet, ` +
-      `${state.teams.teamB.name} -${formatMoney(betB)}.`;
+      `${state.teams.teamA.name} câștigă la ${itemLabel} cu o diferență de ${productMoney(item, distanceA)}.`;
   } else {
     state.teams.teamB.money += fixedBonus + betB;
     state.teams.teamA.money = Math.max(0, state.teams.teamA.money - betA);
-    winnerTeam = "teamB";
     deltaA = -betA;
     deltaB = fixedBonus + betB;
     resultText =
-      `${state.teams.teamB.name} wins ${itemLabel}: distance ${formatMoney(distanceB)} vs ${formatMoney(distanceA)}. ` +
-      `${state.teams.teamB.name} +${formatMoney(fixedBonus)} bonus +${formatMoney(betB)} bet, ` +
-      `${state.teams.teamA.name} -${formatMoney(betA)}.`;
+      `${state.teams.teamB.name} câștigă la ${itemLabel} cu o diferență de ${productMoney(item, distanceB)}.`;
   }
 
   const teamAOutcome = getOutcomeForTeamFromWinner(winnerTeam, "teamA");
@@ -8521,7 +8434,7 @@ function renderFilmControls() {
     })
     .join("");
 
-  elements.filmBetAmountInput.value = String(roundState.betAmount);
+  elements.filmBetAmountInput.value = editableAmount(roundState.betAmount);
 
   const selectedItem = state.filmGame.items.find((item) => item.id === roundState.selectedItemId);
   elements.filmRoundImage.src = selectedItem?.imageUrl || FILM_FALLBACK_IMAGE;
@@ -8639,8 +8552,7 @@ function setFilmPlayingTeam(teamKey) {
 
 function setFilmSelectedItem(itemId) {
   const roundState = getOrCreateFilmRoundState();
-  const opening = cinemaOpeningCard(roundState);
-  if (opening && getLiveRoundStep() === "topic-select" && itemId !== opening.id) return;
+  if (getLiveRoundStep() === "topic-select" && !cinemaBoard(roundState.usedItemIds).some(card => card.id === itemId)) return;
   if (!state.filmGame.items.some((item) => item.id === itemId)) {
     return;
   }
@@ -9017,8 +8929,8 @@ function renderSamsarControls() {
   const maxBetB = getMaxBetAmount(state.teams.teamB.money, "cel-mai-bun-samsar");
   if (!roundState.payoutApplied) roundState.betTeamA = Math.min(normalizeBetAmount(roundState.betTeamA), maxBetA);
   if (!roundState.payoutApplied) roundState.betTeamB = Math.min(normalizeBetAmount(roundState.betTeamB), maxBetB);
-  elements.samsarBetTeamAInput.value = String(roundState.betTeamA);
-  elements.samsarBetTeamBInput.value = String(roundState.betTeamB);
+  elements.samsarBetTeamAInput.value = editableAmount(roundState.betTeamA);
+  elements.samsarBetTeamBInput.value = editableAmount(roundState.betTeamB);
   elements.samsarBetTeamAInput.max = String(maxBetA);
   elements.samsarBetTeamBInput.max = String(maxBetB);
   elements.samsarRuleInfo.textContent =
@@ -9426,7 +9338,7 @@ function renderShotFakeSideBets(roundState) {
       return `
         <div class="shot-sidebet-row" data-shot-sidebet-id="${sideBet.id}">
           <input class="text-input" data-shot-sidebet-label value="${escapeHtml(sideBet.label)}">
-          <input class="text-input compact-input" data-shot-sidebet-amount type="number" min="0" step="${BET_ROUNDING_STEP}" value="${sideBet.amount}">
+          <input class="text-input compact-input" data-shot-sidebet-amount type="number" min="0" step="${BET_ROUNDING_STEP}" placeholder="Miză" value="${editableAmount(sideBet.amount)}">
           <select class="text-input" data-shot-sidebet-winner>
             <option value="draw" ${sideBet.winner === "draw" ? "selected" : ""}>Draw / none</option>
             <option value="teamA" ${sideBet.winner === "teamA" ? "selected" : ""}>Team 1 wins side bet</option>
@@ -9476,8 +9388,8 @@ function renderManualMatchControls() {
   }
   elements.manualScoreTeamAInput.disabled = !scoreInputsVisible;
   elements.manualScoreTeamBInput.disabled = !scoreInputsVisible;
-  elements.manualBetTeamAInput.value = String(settlement.effectiveBetA);
-  elements.manualBetTeamBInput.value = String(settlement.effectiveBetB);
+  elements.manualBetTeamAInput.value = editableAmount(settlement.effectiveBetA);
+  elements.manualBetTeamBInput.value = editableAmount(settlement.effectiveBetB);
   if (gameId === "shot-fake") {
     const fixedBonus = getStandardFixedBonus("shot-fake");
     const shooterLabel = state.teams[shotFakeRoles.shooterTeamKey].name;
@@ -9519,10 +9431,10 @@ function renderManualMatchControls() {
       elements.shotFakeMultiplierInput.title = "Auto = active players from shot team.";
     }
     if (elements.shotFakeManualAdjustTeamAInput) {
-      elements.shotFakeManualAdjustTeamAInput.value = String(roundState.shotFake.manualAdjustTeamA);
+      elements.shotFakeManualAdjustTeamAInput.value = editableAmount(roundState.shotFake.manualAdjustTeamA);
     }
     if (elements.shotFakeManualAdjustTeamBInput) {
-      elements.shotFakeManualAdjustTeamBInput.value = String(roundState.shotFake.manualAdjustTeamB);
+      elements.shotFakeManualAdjustTeamBInput.value = editableAmount(roundState.shotFake.manualAdjustTeamB);
     }
     renderShotFakeSideBets(roundState);
     if (elements.shotFakeRulePreview) {
@@ -10183,7 +10095,8 @@ function renderCurseBetBoard(roundState, options = {}) {
             min="0"
             step="${BET_ROUNDING_STEP}"
             max="${maxForHorseA}"
-            value="${betA}"
+            placeholder="Miză"
+            value="${editableAmount(betA)}"
             data-curse-bet-team="teamA"
             data-horse-id="${horse.id}"
             ${disabledAttr}
@@ -10194,7 +10107,8 @@ function renderCurseBetBoard(roundState, options = {}) {
             min="0"
             step="${BET_ROUNDING_STEP}"
             max="${maxForHorseB}"
-            value="${betB}"
+            placeholder="Miză"
+            value="${editableAmount(betB)}"
             data-curse-bet-team="teamB"
             data-horse-id="${horse.id}"
             ${disabledAttr}
@@ -10896,7 +10810,7 @@ function resetTriviaUsedCategories() {
   triviaRoundState.resultCategoryId = "";
   triviaRoundState.lastResult = "";
   if (elements.triviaBetAmountInput) {
-    elements.triviaBetAmountInput.value = String(DEFAULT_BET);
+    elements.triviaBetAmountInput.value = editableAmount(DEFAULT_BET);
   }
   setLiveRoundStep("topic-select", { persist: false });
   renderTriviaControls();
@@ -11030,7 +10944,7 @@ function setTriviaBetAmount(rawBetAmount, options = {}) {
   const effective = maxAllowedBet > 0 ? Math.min(normalized, maxAllowedBet) : 0;
   triviaRoundState.betAmount = effective;
   if (elements.triviaBetAmountInput) {
-    elements.triviaBetAmountInput.value = String(effective);
+    elements.triviaBetAmountInput.value = editableAmount(effective);
   }
   if (render) {
     renderTriviaControls();
@@ -11175,7 +11089,7 @@ function advanceTriviaToNextTopic() {
 
   setOverlayAnswerLocked(false, { persist: false });
   if (elements.triviaBetAmountInput) {
-    elements.triviaBetAmountInput.value = String(DEFAULT_BET);
+    elements.triviaBetAmountInput.value = editableAmount(DEFAULT_BET);
   }
   setLiveRoundStep("topic-select", { persist: false });
   setShowScreen("live-round", { persist: false });
@@ -11214,7 +11128,7 @@ function applyTriviaRoundResult(isCorrect, options = {}) {
   const sourceBet =
     options.betAmount ??
     triviaRoundState.betAmount ??
-    normalizeBetAmount(elements.triviaBetAmountInput?.value || DEFAULT_BET);
+    normalizeBetAmount(elements.triviaBetAmountInput?.value ?? DEFAULT_BET);
   const normalizedBet = normalizeBetAmount(sourceBet);
   const maxAllowedBet = getMaxBetAmount(playingTeam.money, "trivia");
 
@@ -11222,7 +11136,7 @@ function applyTriviaRoundResult(isCorrect, options = {}) {
   const effectiveBet = Math.min(normalizedBet, maxAllowedBet);
   triviaRoundState.betAmount = effectiveBet;
   if (elements.triviaBetAmountInput) {
-    elements.triviaBetAmountInput.value = String(effectiveBet);
+    elements.triviaBetAmountInput.value = editableAmount(effectiveBet);
   }
   const teamDelta = isCorrect ? effectiveBet + bonus : -effectiveBet;
   const betDelta = isCorrect ? effectiveBet : -effectiveBet;
@@ -11637,7 +11551,7 @@ function resetCurrentGame() {
     state.trivia.rounds = {};
     state.trivia.turnTeamKey = "teamA";
     if (elements.triviaBetAmountInput) {
-      elements.triviaBetAmountInput.value = String(DEFAULT_BET);
+      elements.triviaBetAmountInput.value = editableAmount(DEFAULT_BET);
     }
   }
   for (const key of Object.keys(state.roundSelection.history)) {
@@ -11667,7 +11581,7 @@ function applyBetResult(isWin) {
     setCurrentGame("trivia", { keepRound: true, navigateToSection: false });
     setTriviaPlayingTeam(teamKey);
     if (elements.triviaBetAmountInput) {
-      elements.triviaBetAmountInput.value = String(normalizeBetAmount(elements.betAmountInput.value));
+      elements.triviaBetAmountInput.value = editableAmount(normalizeBetAmount(elements.betAmountInput.value));
     }
     applyTriviaRoundResult(isWin);
     return;
@@ -11683,7 +11597,7 @@ function applyBetResult(isWin) {
   }
 
   const betAmount = Math.min(roundedAmount, maxAllowed);
-  elements.betAmountInput.value = String(betAmount);
+  elements.betAmountInput.value = editableAmount(betAmount);
 
   pushResultUndoSnapshot(`Quick bet ${isWin ? "win" : "loss"} on ${getGameLabel(gameId)}`);
   if (isWin) {
@@ -12311,7 +12225,7 @@ function bindEvents() {
   }
   if (elements.triviaBetAmountInput) {
     elements.triviaBetAmountInput.addEventListener("change", () => {
-      elements.triviaBetAmountInput.value = String(normalizeBetAmount(elements.triviaBetAmountInput.value));
+      elements.triviaBetAmountInput.value = editableAmount(normalizeBetAmount(elements.triviaBetAmountInput.value));
       renderTriviaControls();
       saveState("Trivia bet adjusted.");
     });
@@ -12319,7 +12233,7 @@ function bindEvents() {
   if (elements.triviaFixedBonusInput) {
     elements.triviaFixedBonusInput.addEventListener("change", () => {
       state.trivia.fixedBonus = getStandardFixedBonus("trivia");
-      elements.triviaFixedBonusInput.value = String(state.trivia.fixedBonus);
+      elements.triviaFixedBonusInput.value = editableAmount(state.trivia.fixedBonus);
       elements.triviaFixedBonusInput.disabled = true;
       setLastResultSummary(`Trivia fixed bonus is locked at ${formatMoney(state.trivia.fixedBonus)}.`);
       renderTriviaControls();

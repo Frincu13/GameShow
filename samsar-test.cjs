@@ -25,7 +25,19 @@ const assert=require("node:assert/strict");
       assert.equal(await p.locator(".car-list li").count(),6);
       const brief=await p.innerText(".car-brief");
       assert(brief.includes(c.name) && c.extras.every(e=>!brief.includes(e)));
+      assert.equal(await p.locator(".car-profile-heading h2").innerText(),c.name);
+      assert.equal(await p.locator(".car-usage dd").innerText(),c.trip);
+      assert.equal(await p.locator(".car-profile-codes code").count(),2);
+      assert.match(await p.locator(".car-budget").innerText(),/Buget țintă[\s\S]*Plafon acceptat/);
       await next();
+      if(i===0 || i===4) {
+        const profile = p.locator(".car-profile-review");
+        assert.equal(await profile.getAttribute("open"),null);
+        await profile.locator("summary").first().click();
+        assert.equal(await profile.locator("h2").innerText(),c.name);
+        assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+        await profile.locator("summary").first().click();
+      }
       for(const k of ["A","B"]){
         await p.selectOption("[data-show-samsar-player-team"+k.toLowerCase()+"]",{index:1});
         await p.fill("[data-listing="+k+"]","https://example.com/"+i+k);

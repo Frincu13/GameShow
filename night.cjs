@@ -39,7 +39,7 @@ const assert = require("node:assert/strict");
       const count = [];
       for (const game of GAME_ORDER) {
         choose('[data-show-select-game="' + game + '"]');
-        const target=extended?({"guess-right-order":5,"curse-de-cai":4}[game]||roundCapacity(game)+2):getGameRoundLimit(game);
+        const target=extended?({"guess-right-order":5,"curse-de-cai":4,"shot-fake":20}[game]||roundCapacity(game)+2):getGameRoundLimit(game);
         const selector=game===CINEMA_ID?"[data-cinema-limit]":"[data-round-limit]";
         if(extended)set(q(selector),1);
         choose(".ready .primary-btn");
@@ -72,12 +72,11 @@ const assert = require("node:assert/strict");
           if (q("[data-price-speaker]")) choose("[data-price-speaker]");
           if (q("[data-price-entry]")) {
             if (q(".shopping a")) throw Error("price spoiler");
+            if (step === "product-reveal") await q(".shopping img").decode();
             set(q("[data-price-entry]"), step==="product-reveal"?125:225);
           }
-          if (q(".final-price")) {
-            const img = q(".final-price img");
-            await img.decode();
-            const link = q(".source").href;
+          if (q(".price-result")) {
+            const link = q(".price-result .source").href;
             if (!DEFAULT_PRETUL_ITEMS.some(item=>item.productUrl===link))
               throw Error(link);
             sources.add(link);
@@ -103,6 +102,19 @@ const assert = require("node:assert/strict");
           }
           if (q('[data-show-manual-winner="draw"]'))
             choose('[data-show-manual-winner="draw"]');
+          if (game === "shot-fake" && step === "live-round") {
+            const roles = getShotFakeRoundRoles();
+            const round = getOrCreateManualMatchRoundState(game, state.progress.currentRound);
+            const expected = getShotFakeOpponentCount(round, roles.shooterTeamKey) - 1;
+            if (!q(".challenge h2").textContent.includes(`1 cu vodcă · ${expected} cu apă`)) throw Error("Shot Fake pahare");
+          }
+          if (q("[data-shot-guess]")) {
+            const roles = getShotFakeRoundRoles();
+            const correct = state.progress.currentRound % 4 < 2;
+            choose(`[data-shot-guess="${correct ? "correct" : "missed"}"]`);
+            const round = getOrCreateManualMatchRoundState(game, state.progress.currentRound);
+            if (round.winner !== (correct ? roles.detectorTeamKey : roles.shooterTeamKey)) throw Error("Shot Fake verdict");
+          }
           for (const suffix of ["a", "b"]) {
             const score = q("[data-show-samsar-score-team" + suffix + "]:enabled");
             if (score) set(score, "8");

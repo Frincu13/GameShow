@@ -28,7 +28,11 @@ const assert=require("node:assert/strict");
     }
     await check("trivia",async(p,click,next,cash)=>{
       await p.evaluate(()=>{state.teams.teamA.money=200;renderAll()});
-      await click("[data-show-trivia-topic]");await next();
+      await click("[data-show-trivia-topic]");
+      const bet=p.locator("[data-show-trivia-bet]");
+      assert.equal(await bet.inputValue(),"");
+      assert.equal(await bet.getAttribute("placeholder"),"Miză");
+      await next();
       const key=await p.evaluate(()=>getTriviaCorrectOptionIndex(state.trivia.categories[0]));
       await click('[data-show-trivia-option="'+key+'"]');await next();
       assert.deepEqual(await cash(),[700,10000]);
@@ -36,12 +40,14 @@ const assert=require("node:assert/strict");
     await check("shot-fake",async(p,click,next,cash)=>{
       assert.equal(await p.locator('[data-show-participant-toggle][data-team="teamA"]').count(),4);
       await click('[data-show-participant-toggle][data-team="teamA"]');await p.reload();
+      await click(".shot-extras summary");
+      assert.equal(await p.inputValue("[data-show-shot-sidebet-amount]"),"");
       await p.fill("[data-show-shot-sidebet-amount]","300");
       await next();await next();
       await click("[data-show-manual-winner=teamB]");
       await p.selectOption("[data-show-shot-sidebet-winner]","teamA");await next();
       assert.deepEqual(await cash(),[10300,13700]);
-      assert(await p.isDisabled("[data-show-manual-winner=teamB]"));
+      assert.equal(await p.locator("[data-shot-guess]").count(),0);
     },async(p,click)=>{
       await click(".lineup summary");
       await click('[data-player-id="teamA-p1"][data-target-lane="out"]');
@@ -86,10 +92,22 @@ const assert=require("node:assert/strict");
     });
     await check("curse-de-cai",async(p,click,next,cash)=>{
       await next();
-      await p.locator("[data-show-curse-bet]").first().fill("1000");
+      const bet=p.locator("[data-show-curse-bet]").first();
+      assert.equal(await bet.inputValue(),"");
+      assert.equal(await bet.getAttribute("placeholder"),"Miză");
+      await bet.pressSequentially("1000");
+      assert.equal(await bet.inputValue(),"1000");
+      await bet.press("Tab");
+      await p.reload();
+      assert.equal(await bet.inputValue(),"1000");
+      await bet.fill("");
+      await bet.press("Tab");
+      await p.reload();
+      assert.equal(await bet.inputValue(),"");
+      await bet.pressSequentially("1000");
       await next();await click("[data-show-action=curse-reset]");
-      assert.equal(await p.locator("[data-show-curse-bet]").first().inputValue(),"0");
-      await p.locator("[data-show-curse-bet]").first().fill("1000");await next();
+      assert.equal(await bet.inputValue(),"");
+      await bet.pressSequentially("1000");await next();
       await next();await p.waitForFunction(()=>getOrCreateCurseRoundState().cardHistory.length>0);
       await p.reload();
       assert(await p.evaluate(()=>getOrCreateCurseRoundState().cardHistory.length>0));

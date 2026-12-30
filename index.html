@@ -7,7 +7,7 @@
   <meta name="description" content="Opt jocuri de petrecere pentru două echipe, cu runde flexibile, pariuri virtuale și panou pentru gazdă.">
   <link rel="icon" href="assets/gamepad-2.svg">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="studio.css?v=runde-clare">
+  <link rel="stylesheet" href="studio.css?v=profil-cumparator">
 </head>
 <body>
   <div class="notice" role="status" hidden></div>
@@ -406,7 +406,7 @@
             </div>
             <div>
               <label class="field-label" for="betAmountInput">Bet amount</label>
-              <input id="betAmountInput" class="text-input compact-input" type="number" step="100" min="100" value="1000">
+              <input id="betAmountInput" class="text-input compact-input" type="number" step="100" min="100" value="1000" placeholder="Miză">
             </div>
           </div>
 
@@ -438,10 +438,10 @@
             <select id="triviaCategorySelect" class="text-input"></select>
 
             <label class="field-label spaced" for="triviaBetAmountInput">Team bet</label>
-            <input id="triviaBetAmountInput" class="text-input compact-input" type="number" min="100" step="100" value="1000">
+            <input id="triviaBetAmountInput" class="text-input compact-input" type="number" min="100" step="100" value="1000" placeholder="Miză">
 
             <label class="field-label spaced" for="triviaFixedBonusInput">Fixed bonus on correct</label>
-            <input id="triviaFixedBonusInput" class="text-input compact-input" type="number" min="0" step="100" value="1000">
+            <input id="triviaFixedBonusInput" class="text-input compact-input" type="number" min="0" step="100" value="1000" placeholder="Bonus">
 
             <p id="triviaBetRuleInfo" class="muted spaced">Trivia: raspuns corect = bonus fix + castigul bet-ului; raspuns gresit = pierdere bet.</p>
 
@@ -492,19 +492,19 @@
             <div class="bet-grid">
               <div>
                 <label class="field-label spaced" for="pretulAnswerTeamAInput">Team 1 answer</label>
-                <input id="pretulAnswerTeamAInput" class="text-input compact-input" type="number" step="1" min="0" value="0">
+                <input id="pretulAnswerTeamAInput" class="text-input compact-input" type="number" step="1" min="0" placeholder="Estimare">
               </div>
               <div>
                 <label class="field-label spaced" for="pretulBetTeamAInput">Team 1 bet</label>
-                <input id="pretulBetTeamAInput" class="text-input compact-input" type="number" step="100" min="100" value="1000">
+                <input id="pretulBetTeamAInput" class="text-input compact-input" type="number" step="100" min="100" value="1000" placeholder="Miză">
               </div>
               <div>
                 <label class="field-label spaced" for="pretulAnswerTeamBInput">Team 2 answer</label>
-                <input id="pretulAnswerTeamBInput" class="text-input compact-input" type="number" step="1" min="0" value="0">
+                <input id="pretulAnswerTeamBInput" class="text-input compact-input" type="number" step="1" min="0" placeholder="Estimare">
               </div>
               <div>
                 <label class="field-label spaced" for="pretulBetTeamBInput">Team 2 bet</label>
-                <input id="pretulBetTeamBInput" class="text-input compact-input" type="number" step="100" min="100" value="1000">
+                <input id="pretulBetTeamBInput" class="text-input compact-input" type="number" step="100" min="100" value="1000" placeholder="Miză">
               </div>
             </div>
 
@@ -574,7 +574,7 @@
             <select id="filmRoundSelect" class="text-input"></select>
 
             <label class="field-label spaced" for="filmBetAmountInput">Team bet</label>
-            <input id="filmBetAmountInput" class="text-input compact-input" type="number" min="100" step="100" value="1000">
+            <input id="filmBetAmountInput" class="text-input compact-input" type="number" min="100" step="100" value="1000" placeholder="Miză">
 
           <p id="filmRuleInfo" class="muted spaced">One-team-per-round cu alternare automata. Payout pe componente (1/1/3), iar bet-ul echipei active este activ la minim 2/3 corecte.</p>
 
@@ -737,11 +737,11 @@
             </div>
             <div hidden>
               <label class="field-label" for="samsarBetTeamAInput">Bet Team 1</label>
-              <input id="samsarBetTeamAInput" class="text-input compact-input" type="number" min="0" step="100" value="1000">
+              <input id="samsarBetTeamAInput" class="text-input compact-input" type="number" min="0" step="100" value="1000" placeholder="Miză">
             </div>
             <div hidden>
               <label class="field-label" for="samsarBetTeamBInput">Bet Team 2</label>
-              <input id="samsarBetTeamBInput" class="text-input compact-input" type="number" min="0" step="100" value="1000">
+              <input id="samsarBetTeamBInput" class="text-input compact-input" type="number" min="0" step="100" value="1000" placeholder="Miză">
             </div>
           </div>
 
@@ -818,11 +818,11 @@
             </div>
             <div>
               <label class="field-label" for="manualBetTeamAInput">Team 1 bet</label>
-              <input id="manualBetTeamAInput" class="text-input compact-input" type="number" min="100" step="100" value="1000">
+              <input id="manualBetTeamAInput" class="text-input compact-input" type="number" min="100" step="100" value="1000" placeholder="Miză">
             </div>
             <div>
               <label class="field-label" for="manualBetTeamBInput">Team 2 bet</label>
-              <input id="manualBetTeamBInput" class="text-input compact-input" type="number" min="100" step="100" value="1000">
+              <input id="manualBetTeamBInput" class="text-input compact-input" type="number" min="100" step="100" value="1000" placeholder="Miză">
             </div>
           </div>
         </article>
@@ -838,11 +838,11 @@
             </div>
             <div>
               <label class="field-label" for="shotFakeManualAdjustTeamAInput">Manual adjust Team 1</label>
-              <input id="shotFakeManualAdjustTeamAInput" class="text-input compact-input" type="number" step="100" value="0">
+              <input id="shotFakeManualAdjustTeamAInput" class="text-input compact-input" type="number" step="100" placeholder="Sumă">
             </div>
             <div>
               <label class="field-label" for="shotFakeManualAdjustTeamBInput">Manual adjust Team 2</label>
-              <input id="shotFakeManualAdjustTeamBInput" class="text-input compact-input" type="number" step="100" value="0">
+              <input id="shotFakeManualAdjustTeamBInput" class="text-input compact-input" type="number" step="100" placeholder="Sumă">
             </div>
           </div>
 
@@ -1121,16 +1121,16 @@
     </section>
   </main>
 
-  <script src="samsar.js?v=runde-plus"></script>
-  <script src="cinema.js?v=runde-clare"></script>
-  <script src="edition2.js?v=runde-plus"></script>
-  <script src="prices.js?v=alegere-solo"></script>
+  <script src="samsar.js?v=profil-cumparator"></script>
+  <script src="cinema.js?v=tabla-film"></script>
+  <script src="edition2.js?v=shot-fake-pahare"></script>
+  <script src="prices.js?v=mize-goale"></script>
   <script src="bottles.js?v=runde-clare"></script>
   <script src="lifelines.js?v=skills1"></script>
   <script src="derby.js"></script>
-  <script src="rounds.js?v=runde-clare"></script>
-  <script src="studio.js?v=runde-clare"></script>
-  <script src="script.js?v=runde-clare"></script>
+  <script src="rounds.js?v=shot-fake-pahare"></script>
+  <script src="studio.js?v=shot-fake-pahare"></script>
+  <script src="script.js?v=profil-cumparator"></script>
 </body>
 </html>
 
