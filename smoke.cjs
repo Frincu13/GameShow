@@ -60,6 +60,8 @@ const path = require("node:path");
       "Alb",
     );
     await enter(0);
+    assert.match(await page.locator(".show-control-subnote").innerText(),/Runda 1 din 20/i);
+    assert.equal(await page.locator(".show-live-team-teamA.is-turn").count(),1);
     assert.equal(await page.locator("[data-show-trivia-topic]").count(), 20);
     await click(".show-trivia-topic-tile");
     await page.locator("[data-show-trivia-bet]").fill("40");

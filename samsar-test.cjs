@@ -139,6 +139,7 @@ const assert=require("node:assert/strict");
       await next();
       const expectedWinner=i===8?"Ambele oferte refuzate":i===6?"Lupii":i%2?"Egalitate":"Vulturii";
       assert.equal(await p.innerText(".car-judge .show-stage-result-headline"),expectedWinner);
+      assert.equal(await p.locator(".car-judge .show-stage-score-input").count(),0);
       assert.match(await p.innerText('[data-samsar-offer="A"]'),i===8?/Refuzat/:/Interesat/);
       assert.match(await p.innerText('[data-samsar-offer="B"]'),[6,8].includes(i)?/Refuzat/:/Interesat/);
       if(i===6) {

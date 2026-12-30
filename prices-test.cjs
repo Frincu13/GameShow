@@ -82,6 +82,15 @@ const assert=require("node:assert/strict");
       const winner=await p.innerText(".show-stage-result-headline");
       const expected=await p.evaluate(k=>k?state.teams[k].name:"Egalitate",second===.01?null:second===0?opponent:chooser);
       assert.equal(winner,expected);
+      if(i===1) {
+        await p.fill("[data-round-limit]","9");
+        await next();
+        assert.match(await p.locator("[data-plan-status]").innerText(),/Modificare nesalvată/);
+        assert.equal(await p.evaluate(()=>getLiveRoundStep()),"auto-winner");
+        await p.fill("[data-round-limit]","10");
+        await p.press("[data-round-limit]","Enter");
+        assert.equal(await p.evaluate(()=>getGameRoundLimit(PRICE_GAME)),12);
+      }
       assert.equal(await p.getAttribute(".source","href"),item.productUrl);
       seen.add(item.productUrl);
       if(i===11){

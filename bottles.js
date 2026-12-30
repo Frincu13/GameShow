@@ -83,10 +83,10 @@ function bottlePanel(round) {
 function bottleFooter(round) {
   const finished = Boolean(bottleTurn(round).winner);
   const undo = round.bottleMoves.length > 0;
-  return `<div class="show-action-footer">
+  return { plan: finished ? roundPlan(BOTTLES,true) : "", controls: `<div class="show-action-footer">
     <button class="secondary-btn" data-bottle="${undo?"undo":"first"}">${undo?"Anulează ultima mutare":"Schimbă echipa de start"}</button>
-    ${finished?roundPlan(BOTTLES,true)+`<button class="primary-btn" data-show-action="manual-apply">${isGameFlowComplete(BOTTLES)?"Confirmă și încheie jocul":"Confirmă și continuă"}</button>`:""}
-  </div>`;
+    ${finished?`<button class="primary-btn" data-show-action="manual-apply">${isGameFlowComplete(BOTTLES)?"Confirmă și încheie jocul":"Confirmă și continuă"}</button>`:""}
+  </div>` };
 }
 
 function bottleArt() {

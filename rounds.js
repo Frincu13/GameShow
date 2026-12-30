@@ -38,12 +38,28 @@ function roundPlan(id,result=false){
   const replay=hasDeck && remaining>reserves ? " · Conținutul se reia după epuizare" : "";
   return `<form class="round-plan" data-round-plan="${id}">
     <label>${result||done?"Câte runde mai jucăm?":"Câte runde jucăm?"}
-      <input class="text-input" data-round-limit="${id}" type="number" inputmode="numeric" min="${min}" step="1" value="${remaining}" required>
+      <input class="text-input" data-round-limit="${id}" data-plan-saved="${remaining}" type="number" inputmode="numeric" min="${min}" step="1" value="${remaining}" required>
     </label>
     <button class="secondary-btn" data-apply-round-plan type="submit">Aplică</button>
     <small>${done} jucate · ${remaining} de jucat${replay}</small>
+    ${roundPlanFeedback(min)}
   </form>`;
 }
+
+function roundPlanFeedback(min){
+  return `<small class="round-plan-feedback" data-plan-status aria-live="polite">${min===0?"0 încheie proba.":""}</small>`;
+}
+
+function showRoundPlanStatus(field){
+  const unsaved=field.value==="" || field.valueAsNumber!==Number(field.dataset.planSaved);
+  const status=field.form.querySelector("[data-plan-status]");
+  status.textContent=unsaved ? "Modificare nesalvată. Apasă Aplică." : field.min==="0" ? "0 încheie proba." : "";
+  return unsaved;
+}
+
+document.addEventListener("input",event=>{
+  if(event.target.matches("[data-plan-saved]")) showRoundPlanStatus(event.target);
+});
 
 document.addEventListener("submit",event=>{
   const id=event.target.dataset.roundPlan;
@@ -57,6 +73,7 @@ document.addEventListener("submit",event=>{
   state.roundLimits[id]=total;
   saveState();
   renderShowUi();
+  studioNotice("Plan de runde salvat.");
 });
 
 function resumeRounds(id,done){

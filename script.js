@@ -4185,10 +4185,10 @@ function getTeamLineupHudHtml(teamKey) {
   return `<div class="show-team-chip-list">${chips}</div>`;
 }
 
-function renderLiveRoundTeamSummary(teamKey) {
+function renderLiveRoundTeamSummary(teamKey, activeTeam) {
   const team = state.teams[teamKey];
   return `
-    <article class="show-live-team-compact show-live-team-${teamKey}">
+    <article class="show-live-team-compact show-live-team-${teamKey}${activeTeam === teamKey ? " is-turn" : ""}">
       <p class="show-info-label">${escapeHtml(team.name)}</p>
       <p class="show-live-team-money">${formatMoney(team.money)}</p>
       <div class="show-live-team-lineup">
@@ -4220,34 +4220,54 @@ function getCurrentRoundResultForShow(gameId) {
   return "";
 }
 
-function shouldShowLiveStageControls(gameId, liveStep) {
-  const _gameId = gameId;
-  const _liveStep = liveStep;
-  void _gameId;
-  void _liveStep;
-  return true;
+const LIVE_PHASE_LABELS = {
+  "topic-select": "Alegere categorie",
+  "bet-screen": "Pregătire și mize",
+  "question-screen": "Întrebare",
+  "product-reveal": "Prima estimare",
+  "answer-entry": "A doua estimare",
+  "auto-winner": "Rezultat",
+  "card-reveal": "Răspunsuri",
+  "breakdown-result": "Rezultat",
+  "sidebet-setup": "Pregătire și mize",
+  "live-round": "Rundă în joc",
+  "result-screen": "Rezultat",
+  "live-duel": "Căutarea mașinilor",
+  "race-intro": "Prezentarea cailor",
+  "race-screen": "Cursă",
+  "winner-screen": "Sosire",
+  "payout-screen": "Plată"
+};
+
+function liveRoundActiveTeam(gameId, step) {
+  if (gameId === "trivia" && step !== "result-screen") return getCurrentTriviaTeam();
+  if (gameId === CINEMA_ID && step !== "breakdown-result") return getCurrentFilmTeam();
+  if (gameId === PRICE_GAME) {
+    const round = getOrCreatePretulRoundState();
+    if (step === "topic-select") return round.chooserTeamKey;
+    const {solo, first, second} = priceSides(round);
+    if (step === "bet-screen") return solo;
+    if (step === "product-reveal") return first;
+    if (step === "answer-entry") return second;
+  }
+  if (gameId === BOTTLES && step === "live-round") return bottleTurn(getOrCreateManualMatchRoundState()).active;
+  return "";
 }
 
-function renderShowStageControls(gameId = state.progress.currentGame, liveStep = getLiveRoundStep(gameId)) {
-  if (!shouldShowLiveStageControls(gameId, liveStep)) {
-    return "";
-  }
-
-  const triviaTeam = state.progress.currentGame === "trivia" ? getCurrentTriviaTeam() : "";
-  const filmTeam = state.progress.currentGame === "film-joc-franciza-fun-fact" ? getCurrentFilmTeam() : "";
-  const activeGameTeam = triviaTeam || filmTeam;
-  const infoLabel = gameId === BOTTLES
-    ? `${state.teams.teamA.name}  ${bottleScore("teamA")} – ${bottleScore("teamB")}  ${state.teams.teamB.name}`
-    : activeGameTeam
-    ? `La rând · ${state.teams[activeGameTeam].name}`
-    : `${state.teams.teamA.name} vs ${state.teams.teamB.name}`;
-  const compactStatus = `${covers[gameId].title} · ${state.progress.currentRound} / ${getGameRoundLimit(gameId)}`;
+function renderShowStageControls(gameId, liveStep, activeTeam) {
+  const phase = gameId === CINEMA_ID && liveStep === "bet-screen" ? "Pregătire" :
+    gameId === "cel-mai-bun-samsar" && liveStep === "bet-screen" ? "Profilul clientului" :
+    gameId === "cel-mai-bun-samsar" && liveStep === "result-screen" && !getOrCreateSamsarRoundState().payoutApplied
+      ? "Arbitraj" : LIVE_PHASE_LABELS[liveStep];
+  const info = activeTeam ? `${phase} · La rând ${state.teams[activeTeam].name}` : phase;
+  const unit = gameId === BOTTLES ? "Manșa" : gameId === "curse-de-cai" ? "Cursa" : "Runda";
+  const compactStatus = `${covers[gameId].title} · ${unit} ${state.progress.currentRound} din ${getGameRoundLimit(gameId)}`;
 
   return `
     <div class="show-control-strip">
       <div class="show-control-context">
         <p class="show-control-subnote">${escapeHtml(compactStatus)}</p>
-        <p class="show-control-note">${escapeHtml(infoLabel)}</p>
+        <p class="show-control-note">${escapeHtml(info || "")}</p>
       </div>
     </div>
   `;
@@ -5068,14 +5088,10 @@ function buildLegacyLiveRoundContent(gameId, options = {}) {
 }
 
 function renderFlowActionButtons(buttons) {
-  if (!Array.isArray(buttons) || buttons.length === 0) {
-    return "";
-  }
   const id=state.progress.currentGame;
   const settled=buttons.some(b=>["next-round","finish-game-return","pretul-next-topic","trivia-next-topic"].includes(b.action));
-  return `
+  return { plan: settled && id!==CINEMA_ID ? roundPlan(id,true) : "", controls: `
     <div class="show-action-footer show-flow-actions">
-      ${settled && id!==CINEMA_ID?roundPlan(id,true):""}
       ${buttons
         .map((button) => {
           const tone = button.tone || "secondary-btn";
@@ -5084,7 +5100,7 @@ function renderFlowActionButtons(buttons) {
         })
         .join("")}
     </div>
-  `;
+  ` };
 }
 
 function renderLiveRoundFlowRail(gameId, liveStep) {
@@ -5438,7 +5454,7 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
     const deltaB = winnerTeamKey === "teamB" ? winnerPayout : winnerTeamKey === "teamA" ? -roundState.betTeamB : 0;
     return `
       <section class="show-stage-stack show-stage-result-card">
-        <p class="show-info-label">Câștigător</p>
+        <p class="show-info-label">${winnerTeamKey === "draw" ? "Rezultat" : "Câștigător"}</p>
         <p class="show-stage-result-headline">${escapeHtml(winnerLabel)}</p>
         <p class="show-round-copy">${escapeHtml(productTitle || "Selected product")} (${escapeHtml(
           categoryTitle || "Category"
@@ -5452,7 +5468,7 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
             <p class="show-info-sub">Prețul din magazin se poate schimba.</p>
           </div>
         </div>
-        <div class="show-vs-input-grid">
+        <div class="show-vs-input-grid price-result-estimates">
           <article class="show-stage-mini-card">
             <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} · Estimare în ${priceUnit(item)}</p>
             <p class="show-info-value">${productMoney(item, roundState.answerTeamA)}</p>
@@ -5633,36 +5649,39 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
           : "draw");
     const winnerLabel = winner === "refused" ? "Ambele oferte refuzate" :
       winner === "draw" ? "Egalitate" : state.teams[winner].name;
+    if (roundState.payoutApplied) {
+      return `<section class="show-stage-stack car-judge">
+        <p class="kicker">Verdict · ${client.name}</p>
+        <p class="show-stage-result-headline">${escapeHtml(winnerLabel)}</p>
+        <p class="show-round-copy">${escapeHtml(state.teams.teamA.name)} · ${roundState.scoreTeamA}/10 &nbsp; | &nbsp; ${escapeHtml(state.teams.teamB.name)} · ${roundState.scoreTeamB}/10</p>
+        ${roundState.settlementWinner ? samsarOfferVerdicts(roundState, client) : ""}
+        ${samsarPayoutDetails(roundState, winner)}
+        ${samsarJuryPanel(roundState,client)}
+        <details><summary>Vezi profilul clientului</summary>${carBrief(client)}${carCriteria(client)}</details>
+      </section>`;
+    }
     return `
       <section class="show-stage-stack car-judge">
         <p class="kicker">Ce mai contează pentru ${client.name}</p>
         <h2>${client.extras.join(" · ")}</h2>
         <p class="show-round-copy">${client.clue}</p>
-        ${roundState.payoutApplied?"":`<details><summary>Vezi profilul și criteriile</summary>${carBrief(client)}${carCriteria(client)}</details>
+        <details><summary>Vezi profilul și criteriile</summary>${carBrief(client)}${carCriteria(client)}</details>
         ${carLinks(roundState)}
-        <p class="show-round-copy">Preia mediile din JSON sau introdu-le manual. Oferta câștigătoare primește 1 $ virtual pentru fiecare 1 € de profit pozitiv.</p>`}
+        <p class="show-round-copy">Preia mediile din JSON sau introdu-le manual. Oferta câștigătoare primește 1 $ virtual pentru fiecare 1 € de profit pozitiv.</p>
         <div class="show-vs-input-grid">
           <article class="show-stage-mini-card">
             <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} · Media din 10</p>
-            <input class="text-input show-stage-score-input" type="text" inputmode="decimal" ${roundState.payoutApplied?"disabled":""} value="${roundState.payoutApplied || roundState.scoreEnteredA ? roundState.scoreTeamA : ""}" data-show-samsar-score-teama>
+            <input class="text-input show-stage-score-input" type="text" inputmode="decimal" value="${roundState.scoreEnteredA ? roundState.scoreTeamA : ""}" data-show-samsar-score-teama>
             ${samsarPriceFields(roundState, "A")}
           </article>
           <article class="show-stage-mini-card">
             <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} · Media din 10</p>
-            <input class="text-input show-stage-score-input" type="text" inputmode="decimal" ${roundState.payoutApplied?"disabled":""} value="${roundState.payoutApplied || roundState.scoreEnteredB ? roundState.scoreTeamB : ""}" data-show-samsar-score-teamb>
+            <input class="text-input show-stage-score-input" type="text" inputmode="decimal" value="${roundState.scoreEnteredB ? roundState.scoreTeamB : ""}" data-show-samsar-score-teamb>
             ${samsarPriceFields(roundState, "B")}
           </article>
         </div>
-        ${roundState.payoutApplied ? "" : samsarJuryPanel(roundState,client)}
-        ${roundState.payoutApplied ? `<p class="show-stage-result-headline">${escapeHtml(winnerLabel)}</p>
-        <p class="show-round-copy">${escapeHtml(state.teams.teamA.name)} ${roundState.scoreTeamA} - ${roundState.scoreTeamB} ${escapeHtml(
-          state.teams.teamB.name
-        )}</p>
-        ${roundState.settlementWinner ? samsarOfferVerdicts(roundState, client) : ""}
-        ${samsarPayoutDetails(roundState, winner)}
-        ` : ""}
-        ${roundState.payoutApplied ? samsarJuryPanel(roundState,client) : ""}
-        <p class="show-round-copy">${escapeHtml(roundState.payoutApplied ? "Rezultatul a fost salvat." : "Confirmă rezultatul pentru a actualiza bugetele.")}</p>
+        ${samsarJuryPanel(roundState,client)}
+        <p class="show-round-copy">Confirmă rezultatul pentru a actualiza bugetele.</p>
       </section>
     `;
   }
@@ -6187,7 +6206,8 @@ function buildLiveRoundHostDrawer(gameId) {
 
 function buildLiveRoundContent(gameId) {
   const liveStep = getLiveRoundStep(gameId);
-  const stageControls = renderShowStageControls(gameId, liveStep);
+  const activeTeam = liveRoundActiveTeam(gameId, liveStep);
+  const stageControls = renderShowStageControls(gameId, liveStep, activeTeam);
   const stageExperience = buildLiveRoundExperienceContent(gameId, liveStep);
   const stageActions = buildLiveRoundQuickActions(gameId, liveStep);
   return `
@@ -6195,17 +6215,18 @@ function buildLiveRoundContent(gameId) {
       liveStep
     )}">
       <div class="show-live-top-layout">
-        ${renderLiveRoundTeamSummary("teamA")}
+        ${renderLiveRoundTeamSummary("teamA", activeTeam)}
         <section class="show-live-control-hub">
           ${stageControls}
         </section>
-        ${renderLiveRoundTeamSummary("teamB")}
+        ${renderLiveRoundTeamSummary("teamB", activeTeam)}
       </div>
       <section class="show-live-stage-main">
         ${stageExperience}
       </section>
+      ${stageActions.plan}
       <footer class="show-live-bottom-actions">
-        ${stageActions}
+        ${stageActions.controls}
       </footer>
     </section>
   `;
@@ -6862,6 +6883,13 @@ function tryForceRevealForCurrentGame() {
 function handleShowOverlayAction(action, trigger) {
   if (!action) {
     return;
+  }
+  if (["confirm-lineup-start","manual-apply","next-round","film-next-round","trivia-next-topic","pretul-next-topic","finish-game-return"].includes(action)) {
+    const pendingPlan = elements.showScreenContent?.querySelector("[data-plan-saved]");
+    if (pendingPlan && showRoundPlanStatus(pendingPlan)) {
+      pendingPlan.focus();
+      return;
+    }
   }
   const answerLockRequiredActions = new Set(["trivia-correct", "trivia-wrong"]);
 

@@ -55,6 +55,11 @@ function gameCover(id) {
   const {tile:index, color} = covers[id];
   return `<span class="art" style="--shade:${color};--x:${((index % 4) * 100) / 3}%;--y:${index < 4 ? 0 : 100}%"></span>`;
 }
+function gameStakeLabel(id) {
+  const maxBet = getBetPercent(id);
+  return maxBet ? `Miză maximă ${maxBet}%` : "Fără miză";
+}
+
 function lobby() {
   const done = state.showUi.completedGameIds;
   return `<div class="lobby-head">
@@ -73,7 +78,7 @@ function lobby() {
       return `<button class="cover" data-show-select-game="${id}" style="--delay:${index * 32}ms">
         ${gameCover(id)}
         <span class="number">${skipped ? "Omis" : played ? icon("check") + " Jucat" : paused ? "Continuă" : String(index + 1).padStart(2, "0")}</span>
-        <span class="caption">${covers[id].title}<small>Miză maximă ${getBetPercent(id)}%</small></span>
+        <span class="caption">${covers[id].title}<small>${gameStakeLabel(id)}</small></span>
         <span class="launch">${icon("play")}</span>
       </button>`;
     }).join("")}</div>
@@ -85,7 +90,7 @@ function gameBrief(id) {
   const startLabel = state.showUi.lineupReadyByGame[id] ? "Continuă runda" : "Începe runda";
   return `<section class="brief">
     <div class="poster">${gameCover(id)}</div>
-    <div><p class="kicker">${getGameRoundLimit(id)===1?"1 rundă":getGameRoundLimit(id)+" runde"} &nbsp; / &nbsp; Miză maximă ${getBetPercent(id)}%</p>
+    <div><p class="kicker">${getGameRoundLimit(id)===1?"1 rundă":getGameRoundLimit(id)+" runde"} &nbsp; / &nbsp; ${gameStakeLabel(id)}</p>
     <h1>${title}</h1><p>${rules}</p></div>
     </section>
     ${id === "trivia" ? triviaSelector() : ""}

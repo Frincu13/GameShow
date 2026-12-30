@@ -138,12 +138,13 @@ function cinemaPlan(result){
   const label=result||done?"Câte runde mai jucăm?":"Câte runde jucăm?";
   return `<form class="cinema-plan" data-cinema-plan>
     <label>${label}
-      <input class="text-input" data-cinema-limit type="number" inputmode="numeric" min="${min}" step="1" value="${remaining}" required>
+      <input class="text-input" data-cinema-limit data-plan-saved="${remaining}" type="number" inputmode="numeric" min="${min}" step="1" value="${remaining}" required>
     </label>
     <button class="secondary-btn" type="submit" data-cinema-apply-plan>Aplică</button>
     <span>${done} jucate · ${remaining} programate
       <small>${uniqueLeft>0?uniqueLeft+" carduri încă nejucate":"Toate cardurile au fost jucate"} · ${remaining>uniqueLeft?"Cardurile se reiau după epuizare":"Urmează "+(done%2?b:a)}</small>
     </span>
+    ${roundPlanFeedback(min)}
     ${result?"":'<button class="secondary-btn" type="button" data-cinema-editor>Personalizează cardurile</button>'}
   </form>`;
 }
@@ -159,6 +160,7 @@ document.addEventListener("submit",event=>{
   state.filmGame.limit=limit;
   saveState();
   renderShowUi();
+  studioNotice("Plan de runde salvat.");
 });
 
 function cinemaOpeningCard(round){
