@@ -855,7 +855,7 @@ function productMoney(item,value) {
 
 const DEFAULT_SAMSAR_ROUNDS = customers.map((c,i)=>({
   id:"samsar-round-"+(i+1), personaTitle:c.name,
-  personaRequirements:[c.bio,c.trip,c.story,c.clue,carBudget(c),...c.criteria].join(" · ")
+  personaRequirements:[c.bio,c.trip,c.story,c.clue,carBudget(c),...c.criteria,...c.preferences].join(" · ")
 }));
 
 const cupRounds = [

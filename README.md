@@ -80,7 +80,7 @@ Fontul Outfit și pictogramele Lucide au licențele în assets.
 
 ## Cel mai bun samsar
 
-Jocul include 18 clienți și pornește cu șase runde. Fiecare client are o poveste, șase criterii vizibile și un indiciu pentru o singură surpriză.
+Jocul include 18 clienți și pornește cu șase runde. Fiecare client are o poveste, șase criterii vizibile și un indiciu pentru o singură surpriză. Cerințele verificabile cer o dovadă, iar preferințele punctează cât de bine îi servește mașina clientului. Ambele oferte pot primi punctul dacă îndeplinesc același criteriu.
 
 1. Echipele caută în 3–5 minute câte o mașină dintr-un anunț real. Gazda introduce linkul și prețurile de cumpărare și de vânzare, în euro.
 2. După introducerea ofertelor, gazda dezvăluie surpriza și apasă „Copiază cazul pentru ChatGPT”. Arbitrul verifică anunțurile și întoarce câte șapte note de 0 sau 1 pentru fiecare ofertă, cu explicații. Pentru o dotare opțională, arbitrul caută dovezi în fotografii, descriere sau lista de echipare a mașinii din anunț.

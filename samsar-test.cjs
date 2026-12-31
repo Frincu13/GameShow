@@ -28,6 +28,7 @@ const assert=require("node:assert/strict");
       const sellB=cap+([6,8].includes(i)?1:0);
       const prices={buyA:String(sellA-2000),sellA:String(sellA),buyB:String(Math.max(1,sellB+(i===2?1000:-5000))),sellB:String(sellB)};
       assert.equal(await p.locator(".car-list li").count(),6);
+      assert.deepEqual(await p.locator(".car-profile-criteria h4").allTextContents(),["De verificat","Preferințele clientului"]);
       const brief=await p.innerText(".car-brief");
       assert(brief.includes(c.name) && c.extras.every(e=>!brief.includes(e)));
       assert.equal(await p.locator(".car-profile-heading h2").innerText(),c.name);
@@ -64,7 +65,7 @@ const assert=require("node:assert/strict");
       }
       await p.click("[data-copy-case]");
       const text=await p.evaluate(()=>window.testCase);
-      for(const key of [c.name,...c.criteria,...c.extras,i+"A",i+"B","vanzare_eur",String(sellB),"nota_pret","verdict_pret","gameshow-samsar-v3","examinează fotografiile","specificațiile pentru versiunea","dovadă pentru vehiculul concret","comparatii"]) {
+      for(const key of [c.name,...c.criteria,...c.preferences,...c.extras,i+"A",i+"B","vanzare_eur",String(sellB),"nota_pret","verdict_pret","gameshow-samsar-v4","examinează fotografiile","specificațiile pentru versiunea","dovadă pentru vehiculul concret","[De verificat]","[Preferință]","[Surpriză]","comparatii"]) {
         assert(text.includes(key),key);
       }
       assert.doesNotMatch(text,/plafon efectiv|maxim absolut/i);
