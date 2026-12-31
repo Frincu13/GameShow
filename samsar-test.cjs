@@ -27,7 +27,7 @@ const assert=require("node:assert/strict");
       const sellA=c.budget[1]+(i===8?cap-c.budget[1]+1:0);
       const sellB=cap+([6,8].includes(i)?1:0);
       const prices={buyA:String(sellA-2000),sellA:String(sellA),buyB:String(Math.max(1,sellB+(i===2?1000:-5000))),sellB:String(sellB)};
-      assert.equal(await p.locator(".car-list li").count(),3);
+      assert.equal(await p.locator(".car-list li").count(),6);
       const brief=await p.innerText(".car-brief");
       assert(brief.includes(c.name) && c.extras.every(e=>!brief.includes(e)));
       assert.equal(await p.locator(".car-profile-heading h2").innerText(),c.name);
@@ -64,7 +64,7 @@ const assert=require("node:assert/strict");
       }
       await p.click("[data-copy-case]");
       const text=await p.evaluate(()=>window.testCase);
-      for(const key of [c.name,...c.criteria,...c.extras,i+"A",i+"B","vanzare_eur",String(sellB),"nota_pret","verdict_pret","gameshow-samsar-v2","examinează fotografiile","specificațiile pentru versiunea","dovadă pentru vehiculul concret","comparatii"]) {
+      for(const key of [c.name,...c.criteria,...c.extras,i+"A",i+"B","vanzare_eur",String(sellB),"nota_pret","verdict_pret","gameshow-samsar-v3","examinează fotografiile","specificațiile pentru versiunea","dovadă pentru vehiculul concret","comparatii"]) {
         assert(text.includes(key),key);
       }
       assert.doesNotMatch(text,/plafon efectiv|maxim absolut/i);
@@ -75,13 +75,13 @@ const assert=require("node:assert/strict");
         const read=()=>p.click("[data-read-jury]");
         const sample=await p.evaluate(() => {
           const round=getOrCreateSamsarRoundState();
-          const make = confirmed => Array.from({length:4}, (_, i) => ({
+          const make = confirmed => Array.from({length:7}, (_, i) => ({
             nota: i < confirmed ? 1 : 0,
             motiv: "Datele din ofertă au fost analizate.",
           }));
-          return {schema:SAMSAR_JURY_VERSION,caz:round.juryCaseId,status:"evaluat",A:make(2),B:make(4),rezumat:"Cerințele celor două oferte au fost verificate."};
+          return {schema:SAMSAR_JURY_VERSION,caz:round.juryCaseId,status:"evaluat",A:make(2),B:make(7),rezumat:"Cerințele celor două oferte au fost verificate."};
         });
-        if(i!==4) sample.comparatii=Array.from({length:4},(_,j)=>"Explicația comparativă pentru criteriul "+(j+1)+".");
+        if(i!==4) sample.comparatii=Array.from({length:7},(_,j)=>"Explicația comparativă pentru criteriul "+(j+1)+".");
         if(i===0) {
           await draft.fill("nu este json");
           await read();
@@ -97,7 +97,7 @@ const assert=require("node:assert/strict");
           const invalidPoints={...sample,B:[{...sample.B[0],nota:2},...sample.B.slice(1)]};
           await draft.fill(JSON.stringify(invalidPoints));
           await read();
-          assert.match(await p.locator("[data-jury-feedback]").innerText(),/patru note de 0 sau 1/);
+          assert.match(await p.locator("[data-jury-feedback]").innerText(),/șapte note de 0 sau 1/);
           assert.equal(await p.inputValue("[data-show-samsar-score-teama]"),"");
         }
         await draft.fill("```json\n"+JSON.stringify(sample)+"\n```");
@@ -109,7 +109,7 @@ const assert=require("node:assert/strict");
         assert.equal(await recap.locator("p").isVisible(),false);
 
         const rows=breakdown.locator(".car-jury-criterion");
-        assert.equal(await rows.count(),4);
+        assert.equal(await rows.count(),7);
         assert.match(await rows.first().locator("summary").innerText(),/Lupii · 1 punct/);
         assert.equal(await rows.first().locator(".car-jury-reasons").isVisible(),false);
         await rows.first().locator("summary").click();
@@ -126,7 +126,7 @@ const assert=require("node:assert/strict");
         if(i===0) {
           await p.reload();
           await p.locator("[data-jury-preview]").waitFor();
-          assert.equal(await p.inputValue("[data-show-samsar-score-teamb]"),"4");
+          assert.equal(await p.inputValue("[data-show-samsar-score-teamb]"),"7");
 
           await rows.first().locator("summary").click();
           assert.match(await rows.first().locator(".car-jury-reasons").innerText(),/Explicația comparativă pentru criteriul 1/);

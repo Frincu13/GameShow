@@ -80,11 +80,11 @@ Fontul Outfit și pictogramele Lucide au licențele în assets.
 
 ## Cel mai bun samsar
 
-Jocul include 18 clienți și pornește cu șase runde. Fiecare client are o poveste, trei criterii vizibile și un indiciu pentru o singură surpriză.
+Jocul include 18 clienți și pornește cu șase runde. Fiecare client are o poveste, șase criterii vizibile și un indiciu pentru o singură surpriză.
 
 1. Echipele caută în 3–5 minute câte o mașină dintr-un anunț real. Gazda introduce linkul și prețurile de cumpărare și de vânzare, în euro.
-2. După introducerea ofertelor, gazda dezvăluie surpriza și apasă „Copiază cazul pentru ChatGPT”. Arbitrul verifică anunțurile și întoarce câte patru note de 0 sau 1 pentru fiecare ofertă, cu explicații. Pentru o dotare opțională, arbitrul caută dovezi în fotografii, descriere sau lista de echipare a mașinii din anunț.
-3. Gazda lipește răspunsul și apasă „Verifică JSON și preia punctele”. Jocul afișează punctele pe criterii. Motivul fiecărei comparații se poate deschide la nevoie. Gazda poate introduce totalurile manual.
+2. După introducerea ofertelor, gazda dezvăluie surpriza și apasă „Copiază cazul pentru ChatGPT”. Arbitrul verifică anunțurile și întoarce câte șapte note de 0 sau 1 pentru fiecare ofertă, cu explicații. Pentru o dotare opțională, arbitrul caută dovezi în fotografii, descriere sau lista de echipare a mașinii din anunț.
+3. Gazda lipește răspunsul și apasă „Verifică JSON și preia punctele”. Jocul afișează punctele pe criterii. Motivul fiecărei comparații se poate deschide la nevoie. Gazda poate introduce sau corecta manual totalurile de la 0 la 7.
 4. După confirmare, oferta acceptată cu mai multe puncte câștigă. Dacă o singură ofertă e acceptată, ea câștigă. La egalitate sau când clientul refuză ambele oferte, runda se încheie fără plată.
 
 Echipa câștigătoare primește 1 $ virtual pentru fiecare 1 € de profit pozitiv, rotunjit la dolar. La 20.000 € cumpărare și 25.000 € vânzare, profitul este de 5.000 $ virtuali.

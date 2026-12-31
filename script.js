@@ -2139,11 +2139,12 @@ function sanitizeSamsarRoundsData(rawRoundsData) {
 function sanitizeSamsarRoundState(rawRoundState) {
   const legacy = Boolean(rawRoundState?.payoutApplied && rawRoundState?.juryRulesVersion !== SAMSAR_RULES_VERSION);
   const staleJury = !rawRoundState?.payoutApplied && rawRoundState?.juryRulesVersion !== SAMSAR_RULES_VERSION;
+  const safeRulesVersion = legacy ? (rawRoundState.juryRulesVersion ?? 0) : SAMSAR_RULES_VERSION;
   const safeState = {
-    juryRulesVersion: legacy ? (rawRoundState.juryRulesVersion ?? 0) : SAMSAR_RULES_VERSION,
+    juryRulesVersion: safeRulesVersion,
     juryCaseId: staleJury ? "" : sanitizeString(rawRoundState?.juryCaseId, "").slice(0, 60),
     juryDraft: staleJury ? "" : sanitizeString(rawRoundState?.juryDraft, "").slice(0, 16000),
-    juryReport: staleJury ? null : readJuryReport(rawRoundState?.juryReport, { legacy }),
+    juryReport: staleJury ? null : readJuryReport(rawRoundState?.juryReport, { rulesVersion: safeRulesVersion }),
     buyA: sanitizeString(rawRoundState?.buyA, "").slice(0, 16),
     sellA: sanitizeString(rawRoundState?.sellA, "").slice(0, 16),
     buyB: sanitizeString(rawRoundState?.buyB, "").slice(0, 16),
@@ -5592,7 +5593,7 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
       winner === "draw" ? "Egalitate" : state.teams[winner].name;
     if (roundState.payoutApplied) {
       const legacy = roundState.juryRulesVersion !== SAMSAR_RULES_VERSION;
-      const scoreMax = legacy ? 10 : SAMSAR_MAX_POINTS;
+      const scoreMax = samsarScoreLimit(roundState.juryRulesVersion);
       return `<section class="show-stage-stack car-judge">
         <p class="kicker">Verdict · ${legacy ? "Rundă anterioară" : escapeHtml(client.name)}</p>
         <p class="show-stage-result-headline">${escapeHtml(winnerLabel)}</p>
@@ -5616,12 +5617,12 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
           <div class="show-vs-input-grid">
             <article class="show-stage-mini-card">
               <label class="show-info-label" for="showSamsarManualA">${escapeHtml(state.teams.teamA.name)} · din ${SAMSAR_MAX_POINTS}</label>
-              <input id="showSamsarManualA" class="text-input show-stage-score-input" type="text" inputmode="numeric" placeholder="0–4" value="${roundState.scoreEnteredA ? roundState.scoreTeamA : ""}" data-show-samsar-score-teama>
+              <input id="showSamsarManualA" class="text-input show-stage-score-input" type="text" inputmode="numeric" placeholder="0–${SAMSAR_MAX_POINTS}" value="${roundState.scoreEnteredA ? roundState.scoreTeamA : ""}" data-show-samsar-score-teama>
               ${samsarPriceFields(roundState, "A")}
             </article>
             <article class="show-stage-mini-card">
               <label class="show-info-label" for="showSamsarManualB">${escapeHtml(state.teams.teamB.name)} · din ${SAMSAR_MAX_POINTS}</label>
-              <input id="showSamsarManualB" class="text-input show-stage-score-input" type="text" inputmode="numeric" placeholder="0–4" value="${roundState.scoreEnteredB ? roundState.scoreTeamB : ""}" data-show-samsar-score-teamb>
+              <input id="showSamsarManualB" class="text-input show-stage-score-input" type="text" inputmode="numeric" placeholder="0–${SAMSAR_MAX_POINTS}" value="${roundState.scoreEnteredB ? roundState.scoreTeamB : ""}" data-show-samsar-score-teamb>
               ${samsarPriceFields(roundState, "B")}
             </article>
           </div>
@@ -7074,7 +7075,7 @@ function handleShowOverlayAction(action, trigger) {
     const invalidScore = [...document.querySelectorAll(".car-judge .show-stage-score-input")].find(field => !isSamsarScoreValid(field.value));
     if (invalidScore) {
       invalidScore.focus();
-      studioNotice("Introdu pentru fiecare echipă un punctaj între 0 și 4.");
+      studioNotice(`Introdu pentru fiecare echipă un punctaj între 0 și ${SAMSAR_MAX_POINTS}.`);
       return;
     }
     syncSamsarOverlayIntoHostInputs();
