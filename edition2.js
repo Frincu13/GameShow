@@ -48,14 +48,7 @@ const questions = [
     "50 mm",
     "85 mm",
   ],
-  [
-    "Seară de poker",
-    "În clasamentul standard de poker, ce mână bate o culoare, dar pierde în fața unui careu?",
-    "Full house",
-    "Chintă",
-    "Trei de un fel",
-    "Chintă de culoare",
-  ],
+  ["La linia de aruncare", "La baschet, câte puncte valorează o aruncare liberă reușită?", "Un punct", "Două puncte", "Trei puncte", "Depinde de distanță"],
   [
     "Autocorrect",
     "Care variantă e scrisă corect?",
@@ -583,25 +576,25 @@ const questions = [
 // Variant 1 has one clue per subject. Subjects never replace the clues on the board.
 const firstBoard = [
   ["Medicină", "Traseu roșu", "În ce cameră a inimii ajunge sângele oxigenat care vine prin venele pulmonare?", "Atriul stâng", "Atriul drept", "Ventriculul drept", "Ventriculul stâng"],
-  ["Chimie", "Două trepte", "Cum se compară concentrația ionilor H⁺ dintr-o soluție cu pH 3 cu cea dintr-o soluție cu pH 5?", "De 100 de ori mai mare", "De 10 ori mai mare", "De 100 de ori mai mică", "De 10 ori mai mică"],
+  ["Chimie", "Spumă în pahar", "Ce gaz formează bulele când amesteci oțet cu bicarbonat de sodiu?", "Dioxid de carbon", "Oxigen", "Hidrogen", "Azot"],
   ["IT", "Copia din sertar", "Browserul întreabă dacă o pagină salvată în cache s-a schimbat. Ce cod HTTP îi spune că poate folosi copia pe care o are deja?", "304", "204", "301", "412"],
   ["Șah", "Înapoi acasă", "Regele s-a mutat mai devreme și a revenit pe pătratul de start. Turnurile nu s-au mutat. Pe ce parte mai poate face rocadă?", "Pe nicio parte", "Doar pe partea regelui", "Doar pe partea damei", "Pe oricare parte, dacă drumul e liber"],
   ["Formula 1", "Duminică perfectă", "Câte puncte primește câștigătorul unei curse principale de Formula 1 cu punctaj integral, fără alte bonusuri, în sezonul 2024?", "25", "26", "20", "18"],
   ["Cocktailuri", "Un strop în plus", "Un barman pune Campari și vermut roșu dulce peste gheață, apoi completează cu apă carbogazoasă. Ce cocktail a pregătit?", "Americano", "Negroni", "Boulevardier", "Aperol Spritz"],
   ["Muzică românească", "Pe repeat", "Cu cine cântă Delia pe piesa «Weekend», lansată în 2017?", "The Motans", "Carla’s Dreams", "Smiley", "Vunk"],
   ["Artă", "Timpul se topește", "Ce pictor a pus ceasuri moi, care par să se topească, în «Persistența memoriei»?", "Salvador Dalí", "René Magritte", "Pablo Picasso", "Claude Monet"],
-  ["Istoria României", "O diplomă veche", "Cine a emis în 1581 diploma de fondare a Colegiului Major Iezuit din Cluj?", "Ștefan Báthory", "Gabriel Bethlen", "Ioan Sigismund", "Gheorghe Rákóczi I"],
+  ["Istoria României", "Din tată în fiu", "Ce rege al Ungariei, născut la Cluj, a fost fiul lui Iancu de Hunedoara?", "Matia Corvin", "Sigismund de Luxemburg", "Ladislau al V-lea", "Vladislav al II-lea"],
   ["Cinema", "Scaunul regizorului", "Cine a regizat lungmetrajele «Pulp Fiction» și «Django Unchained»?", "Quentin Tarantino", "Martin Scorsese", "Christopher Nolan", "David Fincher"],
-  ["Știință de zi cu zi", "Iarna în cafenea", "De ce ți se aburesc ochelarii când intri de la frig într-o încăpere caldă?", "Vaporii din aer se condensează pe lentilele reci", "Aerul cald dilată lentilele și le face opace", "Vaporii trec prin lentile și se adună în interior", "Apa de pe lentile se evaporă și formează picături"],
-  ["Design interior", "O pată de culoare", "Într-un living cu pereți crem și o canapea gri, vrei să adaugi verde ca accent. Unde pui verdele ca să rămână un accent discret?", "La perne și la o vază", "Pe toți pereții", "Pe canapea și pe ambele fotolii", "Pe covorul mare și pe toate draperiile"],
+  ["Știință de zi cu zi", "La aceeași temperatură", "O lingură de metal și una de lemn au stat toată noaptea în aceeași cameră. De ce metalul pare mai rece la atingere?", "Preia căldura din mână mai repede", "Are o temperatură mai joasă decât lemnul", "Stochează mai mult aer rece decât lemnul", "Reflectă mai multă lumină decât lemnul"],
+  ["Design interior", "Nuanțe seara", "Compari două becuri cu aceeași temperatură de culoare. Ce valoare verifici ca să alegi becul care redă mai fidel culorile mobilei?", "Indicele de redare a culorilor (CRI)", "Fluxul luminos (lm)", "Unghiul fasciculului (°)", "Eficiența luminoasă (lm/W)"],
   ["Televiziune", "Ultima oprire", "În ce țară s-a încheiat «Drumul Împăraților», sezonul din 2021 al emisiunii Asia Express?", "Israel", "Turcia", "Georgia", "Iordania"],
   ["Matematică", "Pizza XXL", "Dublezi diametrul unei pizza rotunde. De câte ori crește suprafața ei?", "De 4 ori", "De 2 ori", "De 3 ori", "De 8 ori"],
-  ["Dezvoltarea copilului", "Piesa lipsă", "La un puzzle, educatoarea îi dă copilului indicii la început. Pe măsură ce se descurcă, intervine tot mai rar. Cum se numește strategia?", "Sprijin temporar, retras treptat", "Învățare prin încercare și eroare fără ghidaj", "Recompensarea fiecărui răspuns corect", "Repetarea aceleiași demonstrații la fiecare pas"],
+  ["Dezvoltarea copilului", "Două castele", "Doi copii construiesc lângă același covor, se uită unul la altul, dar își fac fiecare castelul lui și nu schimbă piese. Ce tip de joc descrie situația?", "Joc paralel", "Joc asociativ", "Joc cooperativ", "Joc de spectatori"],
   ["Construcții", "Cine ține greul?", "Cum se numește elementul orizontal care susține zidăria de deasupra unei uși sau ferestre?", "Buiandrug", "Glaf", "Montant", "Soclu"],
   ["Fotbal", "De la margine", "În care situație regula ofsaidului nu se aplică dacă jucătorul primește mingea direct?", "Aruncare de la margine", "Lovitură liberă directă", "Lovitură liberă indirectă", "Pasă cu capul în joc deschis"],
   ["Gastronomie", "Fără smântână", "Ce tip de carne de porc se folosește în rețeta romană clasică de paste carbonara?", "Guanciale", "Prosciutto cotto", "Mortadella", "Speck"],
   ["Automobile", "Sub capotă", "Ce componentă folosește energia gazelor de evacuare ca să comprime aerul admis în motor?", "Turbocompresorul", "Alternatorul", "Catalizatorul", "Intercoolerul"],
-  ["Economie", "Mai mulți bani, același coș", "Salariul tău crește cu 10%, iar prețurile cresc cu 25%. Cu cât scade puterea ta de cumpărare?", "Cu 12%", "Cu 15%", "Cu 10%", "Cu 25%"],
+  ["Poker", "Seară de poker", "Ce combinație bate o culoare, dar pierde în fața unui careu, în clasamentul standard de poker?", "Full house", "Chintă", "Trei de un fel", "Chintă de culoare"],
 ];
 
 const triviaBoards = [
@@ -619,7 +612,7 @@ const extraQuestions = [
   ["După degustare","Cine a dat verdictul la jocul de amuletă din episodul 2 al sezonului 12 din Chefi la cuțite?","Dani Oțil","Răzvan Simion","Florin Ristei","Liviu Vârciu"],
   ["Seară în oraș","Ce nuanță percepi de obicei ca fiind mai caldă la un bec alb?","2.700 K","4.000 K","5.000 K","6.500 K"],
   ["Până la fluier","Care e numărul maxim de jucători ai unei echipe pe teren în handbalul de sală, cu tot cu portar?","7","6","8","9"],
-  ["Scaune muzicale","Se joacă 4 runde și după fiecare iese exact un copil. La final rămân 3. Câți copii au început jocul?","7","6","8","12"],
+  ["Mai mulți bani, același coș", "Salariul tău crește cu 10%, iar prețurile cresc cu 25%. Cu cât scade puterea ta de cumpărare?", "Cu 12%", "Cu 15%", "Cu 10%", "Cu 25%"],
   ["Sala plină","În ce oraș se află Sala Unirii în care delegații au votat unirea Transilvaniei cu România în 1918?","Alba Iulia","Cluj-Napoca","Sibiu","Blaj"],
   ["La tastatură","Într-o foaie de calcul, ce celulă urmează imediat la dreapta lui Z7?","AA7","Z8","A8","AZ7"],
   ["Vara americană","Pe cine a eliminat naționala României cu 3–2 în optimile Mondialului de fotbal din 1994?","Argentina","Brazilia","Suedia","Columbia"],
@@ -823,11 +816,11 @@ const reserveProducts=[
   {"id":"13","category":"Periferice","productTitle":"Logitech G502 HERO","imageHint":"Mouse cu fir","actualPriceLei":199.9,"quickSpecs":["Mouse cu fir","Negru · USB"],"productUrl":"https://altex.ro/mouse-gaming-logitech-g502-hero-high-performance-24-000-dpi-negru/cpd/MOU910005470/","imageUrl":"assets/reserve1.jpg"},
   {"id":"14","category":"Îngrijire","productTitle":"Philips Seria 3000","imageHint":"BHD321/00","actualPriceLei":139.9,"quickSpecs":["BHD321/00","1.600 W · 2 viteze"],"productUrl":"https://altex.ro/uscator-de-par-philips-seria-3000-bhd321-00-1600w-2-viteze-2-trepte-temperatura-portocaliu/cpd/USCBHD321/","imageUrl":"assets/reserve2.jpg"},
   {"id":"15","category":"Fitness","productTitle":"Techfit XB200","imageHint":"Bicicletă de fitness","actualPriceLei":599,"quickSpecs":["Bicicletă de fitness","8 trepte · volantă de 2,6 kg"],"productUrl":"https://altex.ro/bicicleta-fitness-techfit-xb200-8-trepte-volanta-2-6kg-greutate-suportata-120kg-negru/cpd/BICXB200/","imageUrl":"assets/reserve3.jpg"},
-  {"id":"16","category":"Mobilier","productTitle":"TOBIAS","imageHint":"Scaun transparent","actualPriceLei":399,"quickSpecs":["Scaun transparent","Cadru cromat"],"productUrl":"https://www.ikea.com/ro/ro/p/tobias-scaun-trnsp-cromat-80349671/","imageUrl":"assets/item0.jpg"},
-  {"id":"17","category":"Plante","productTitle":"OLIVBLAD","imageHint":"Suport de plante","actualPriceLei":79.9,"quickSpecs":["Suport de plante","Negru · 58 cm"],"productUrl":"https://www.ikea.com/ro/ro/p/olivblad-suport-plante-interior-exterior-negru-50486650/","imageUrl":"assets/item5.jpg"},
+  {"id": "16", "category": "Bricolaj", "productTitle": "Bosch IXO 7 Basic", "imageHint": "Șurubelniță electrică", "actualPriceLei": 249.99, "quickSpecs": ["Șurubelniță electrică", "5,5 Nm · acumulator 2 Ah"], "productUrl": "https://altex.ro/surubelnita-electrica-bosch-ixo-7-basic-235rpm-mandrina-hex-5-5nm-2ah/cpd/SEA06039E0021/", "imageUrl": "assets/price-bosch.jpg"},
+  {"id": "17", "category": "Mic dejun", "productTitle": "Gorenje WM1400SB", "imageHint": "Aparat de făcut vafe", "actualPriceLei": 249.0, "quickSpecs": ["Aparat de făcut vafe", "1.400 W · argintiu-negru"], "productUrl": "https://altex.ro/aparat-de-facut-waffe-gorenje-wm1400sb-1400w-argintiu-negru/cpd/WM1400SB/", "imageUrl": "assets/price-gorenje.jpg"},
   {"id":"18","category":"Dressing","productTitle":"BRIMNES","imageHint":"Dulap alb cu două uși","actualPriceLei":499,"quickSpecs":["Dulap alb cu două uși","78 × 190 cm"],"productUrl":"https://www.ikea.com/ro/ro/p/brimnes-dulap-2-usi-alb-40400478/","imageUrl":"assets/item7.jpg"},
-  {"id":"19","category":"Textile","productTitle":"STOENSE","imageHint":"Covor cu fir scurt","actualPriceLei":699,"quickSpecs":["Covor cu fir scurt","200 × 300 cm"],"productUrl":"https://www.ikea.com/ro/ro/p/stoense-covor-fir-scurt-alb-murdar-20426808/","imageUrl":"assets/item8.jpg"},
-  {"id":"20","category":"Oglinzi","productTitle":"LINDBYN","imageHint":"Ramă neagră","actualPriceLei":299,"quickSpecs":["Ramă neagră","60 × 120 cm"],"productUrl":"https://www.ikea.com/ro/ro/p/lindbyn-oglinda-negru-30458610/","imageUrl":"assets/item9.jpg"},
+  {"id": "19", "category": "Ustensile de bucătărie", "productTitle": "Heinner Raspberry HKS-5-RSB", "imageHint": "Cântar digital de bucătărie", "actualPriceLei": 39.99, "quickSpecs": ["Cântar digital de bucătărie", "5 kg · sticlă securizată"], "productUrl": "https://www.emag.ro/cantar-de-bucatarie-heinner-raspberry-5-kg-sticla-securizata-control-touch-cu-display-lcd-functie-tara-functie-cantarire-lichide-gradare-1-g-baterie-inclusa-cr2032-alb-hks-5-rsb/pd/D448B7YBM/", "imageUrl": "assets/price-heinner.jpg"},
+  {"id": "20", "category": "Întreținere auto", "productTitle": "Xiaomi Electric Air Compressor 2", "imageHint": "Compresor portabil cu acumulator", "actualPriceLei": 232.99, "quickSpecs": ["Compresor portabil cu acumulator", "BHR7112GL"], "productUrl": "https://altex.ro/compresor-auto-xiaomi-bhr7112gl-portabil-cu-acumulator/cpd/6B2A9109B1E89/", "imageUrl": "assets/price-xiaomi.jpg"},
   {"id":"21","category":"Vase de gătit","productTitle":"KLIPPFISK","imageHint":"Tigaie antiaderentă","actualPriceLei":149.9,"quickSpecs":["Tigaie antiaderentă","Diametru 28 cm"],"productUrl":"https://www.ikea.com/ro/ro/p/klippfisk-tigaie-strat-antiaderent-lemn-gri-inchis-albastru-80602511/","imageUrl":"assets/item11.jpg"},
   {"id":"22","category":"Console","productTitle":"Nintendo Switch OLED","imageHint":"Alb","actualPriceLei":1079.92,"quickSpecs":["Alb","Pachet cu Everybody 1-2-Switch!"],"productUrl":"https://altex.ro/consola-nintendo-switch-oled-white-everybody-1-2-switch/cpd/CNSNSWSET525EV/","imageUrl":"assets/reserve4.jpg"},
   {"id":"23","category":"Relaxare","productTitle":"Hamac 68491B-P GP","imageHint":"Bare din lemn și pernă","actualPriceLei":79.9,"quickSpecs":["Bare din lemn și pernă","Lungime 200 cm"],"productUrl":"https://www.dedeman.ro/ro/hamac-cu-bare-de-lemn-si-perna-68491b-p-gp-100/-80-x-200-cm/p/8053008","imageUrl":"assets/reserve5.jpg"},
@@ -850,7 +843,7 @@ function shopName(item) {
   if (!/^https:\/\/[^/]+\//.test(item?.productUrl)) return "Magazin";
   let host;
   try { host=new URL(item.productUrl).hostname; } catch { return "Magazin"; }
-  return ({"altex.ro":"Altex","www.dedeman.ro":"Dedeman","www.ikea.com":"IKEA","vanzari.dacia.ro":"Dacia"})[host] || "Magazin";
+  return ({"altex.ro":"Altex","www.dedeman.ro":"Dedeman","www.ikea.com":"IKEA","www.emag.ro":"eMAG","vanzari.dacia.ro":"Dacia"})[host] || "Magazin";
 }
 function priceUnit(item) {
   return shopName(item)==="Dacia"?"EUR":"lei";

@@ -117,8 +117,8 @@ const path = require("node:path");
         }
         if (action === "manual-apply" && i !== 1) await click("[data-show-manual-winner]");
         if (action === "samsar-apply") {
-          await page.fill("[data-show-samsar-score-teama]", "8");
-          await page.fill("[data-show-samsar-score-teamb]", "8");
+          await page.fill("[data-show-samsar-score-teama]", "3");
+          await page.fill("[data-show-samsar-score-teamb]", "3");
           for (const team of ["A", "B"]) {
             await page.fill(`[data-samsar-price="buy${team}"]`, "8000");
             await page.fill(`[data-samsar-price="sell${team}"]`, "10000");

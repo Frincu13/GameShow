@@ -33,7 +33,7 @@ const covers = {
     "tile": 4,
     "title": "Cel mai bun samsar",
     "color": "#c25105",
-    "rules": "Fiecare echipă caută o mașină reală și propune un preț de vânzare. Dezvăluiți surprizele și trimiteți cazul la arbitraj. Ofertele prea scumpe pot fi refuzate. Dintre ofertele acceptate câștigă media mai mare, iar echipa încasează profitul."
+    "rules": "Fiecare echipă caută o mașină reală și propune un preț de vânzare. Fiecare dintre cele trei cerințe aduce un punct. După ce introduceți ofertele, dezvăluiți surpriza pentru al patrulea punct. Dintre ofertele acceptate de client câștigă cea cu mai multe puncte, iar echipa încasează profitul."
   },
   "film-joc-franciza-fun-fact": {
     "tile": 3,

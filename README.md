@@ -80,13 +80,11 @@ Fontul Outfit și pictogramele Lucide au licențele în assets.
 
 ## Cel mai bun samsar
 
-Aveți 18 clienți, dintre care 6 sunt incluși implicit. Fiecare reprezentant caută o mașină dintr-un anunț real. Cele două preferințe suplimentare se pot deduce din poveste. În timpul duelului, indiciile pentru ele pot fi afișate codificat.
+Jocul include 18 clienți și pornește cu șase runde. Fiecare client are o poveste, trei criterii vizibile și un indiciu pentru o singură surpriză.
 
-1. Pentru fiecare ofertă, introduceți linkul, prețul de cumpărare și prețul de vânzare propus clientului, în euro.
-2. Dezvăluiți preferințele și apăsați „Copiază cazul pentru ChatGPT”. Promptul include profilul complet al clientului, ambele oferte și formatul JSON. Arbitrul verifică pozele și documentația versiunii. Dotările opționale cer dovezi pentru mașina din ofertă. Dacă un anunț nu se deschide, adăugați în același chat capturi sau detaliile solicitate.
-3. Lipiți răspunsul în joc și apăsați „Verifică JSON și preia notele”. Jocul validează răspunsul pentru oferta curentă și arată mediile și plata propusă. „Vezi notele pe criterii” afișează punctajele celor două echipe. Deschideți „Vezi motivul” la criteriul pe care vreți să îl discutați. Puteți introduce mediile și manual.
-4. Verificați verdictul și confirmați plata. Dacă ați schimbat o ofertă după copiere, copiați cazul din nou și cereți o evaluare actualizată.
+1. Echipele caută în 3–5 minute câte o mașină dintr-un anunț real. Gazda introduce linkul și prețurile de cumpărare și de vânzare, în euro.
+2. După introducerea ofertelor, gazda dezvăluie surpriza și apasă „Copiază cazul pentru ChatGPT”. Arbitrul verifică anunțurile și întoarce câte patru note de 0 sau 1 pentru fiecare ofertă, cu explicații. Pentru o dotare opțională, arbitrul caută dovezi în fotografii, descriere sau lista de echipare a mașinii din anunț.
+3. Gazda lipește răspunsul și apasă „Verifică JSON și preia punctele”. Jocul afișează punctele pe criterii. Motivul fiecărei comparații se poate deschide la nevoie. Gazda poate introduce totalurile manual.
+4. După confirmare, oferta acceptată cu mai multe puncte câștigă. Dacă o singură ofertă e acceptată, ea câștigă. La egalitate sau când clientul refuză ambele oferte, runda se încheie fără plată.
 
-Fiecare ofertă primește nouă note cu ponderi egale. Clientul acceptă un preț de vânzare până la 10% peste limita superioară a bugetului țintă, fără a depăși maximul absolut al profilului. Nota de preț este 10 până la limita țintei, 7 până la plafon inclusiv și 0 peste. Jocul afișează „Interesat” la sau sub plafon și „Refuzat” peste plafon. Mediile se rotunjesc la două zecimale.
-
-Câștigă oferta cu media mai mare dintre cele pentru care clientul a afișat „Interesat”. Echipa câștigătoare primește 1 $ virtual pentru fiecare 1 € de profit pozitiv, rotunjit la dolar. De exemplu, la 20.000 € cumpărare și 25.000 € vânzare, câștigul este de 5.000 $ virtuali. Egalitatea și refuzul ambelor oferte încheie runda fără plată.
+Echipa câștigătoare primește 1 $ virtual pentru fiecare 1 € de profit pozitiv, rotunjit la dolar. La 20.000 € cumpărare și 25.000 € vânzare, profitul este de 5.000 $ virtuali.

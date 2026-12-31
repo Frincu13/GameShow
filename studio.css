@@ -1510,9 +1510,6 @@ details[open] > summary {
 .car-list li {padding-inline-start:4px}
 .car-list li + li {margin-top:3px}
 .car-list li::marker {color:var(--lime);font-weight:700}
-.car-profile-codes {margin-top:12px}
-.car-profile-codes ol {margin:0;padding-inline-start:1.45em}
-.show-stage .car-profile-codes code {background:#2b3553;color:#f0f3ff}
 .car-budget-details {border-top:1px solid #ffffff24;padding-top:8px;color:#c1cce8;font-size:14px}
 .car-budget-details summary,.car-profile-review summary {cursor:pointer}
 .car-profile-review {border:1px solid #ffffff24;border-radius:12px;padding:8px 12px;text-align:left}

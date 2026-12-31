@@ -42,6 +42,7 @@ const assert=require("node:assert/strict");
       if(i===3) {
         const cards = await ids();
         assert.equal(cards.length,12);
+        assert.equal(cards[2],"film-item-32");
         assert.equal(await p.locator("[data-show-film-topic]:enabled").count(),10);
         await p.reload();
         assert.deepEqual(await ids(),cards);
@@ -62,9 +63,13 @@ const assert=require("node:assert/strict");
         advance(); advance();
         const picture=q(".cinema-round img");
         const number=round.selectedItemId.replace("film-item-","").padStart(2,"0");
-        if(!picture?.getAttribute("src").endsWith("/"+number+".jpg"))throw Error("Wrong picture for card "+number);
-        await picture.decode();
-        if(!q(".cinema-round figcaption")?.innerText)throw Error("Missing clue "+number);
+        if(["04","09","17","21","26"].includes(number)){
+          if(picture || !q(".cinema-clue p:last-child")?.innerText)throw Error("Missing text clue for card "+number);
+        }else{
+          if(!picture?.getAttribute("src").endsWith("/"+number+".jpg"))throw Error("Wrong picture for card "+number);
+          await picture.decode();
+          if(!q(".cinema-round figcaption")?.innerText)throw Error("Missing clue "+number);
+        }
         for(const key of FILM_COMPONENT_KEYS){
           if(key==="funFact"){
             if(document.documentElement.scrollWidth>innerWidth)throw Error("Bonus choices overflow "+i);

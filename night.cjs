@@ -117,7 +117,7 @@ const assert = require("node:assert/strict");
           }
           for (const suffix of ["a", "b"]) {
             const score = q("[data-show-samsar-score-team" + suffix + "]:enabled");
-            if (score) set(score, "8");
+            if (score) set(score, "3");
           }
           if (q("[data-show-curse-bet]")) {
             for (const key of ["teamA", "teamB"])

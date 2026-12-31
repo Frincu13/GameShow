@@ -2137,12 +2137,13 @@ function sanitizeSamsarRoundsData(rawRoundsData) {
 }
 
 function sanitizeSamsarRoundState(rawRoundState) {
+  const legacy = Boolean(rawRoundState?.payoutApplied && rawRoundState?.juryRulesVersion !== SAMSAR_RULES_VERSION);
   const staleJury = !rawRoundState?.payoutApplied && rawRoundState?.juryRulesVersion !== SAMSAR_RULES_VERSION;
   const safeState = {
-    juryRulesVersion: SAMSAR_RULES_VERSION,
+    juryRulesVersion: legacy ? (rawRoundState.juryRulesVersion ?? 0) : SAMSAR_RULES_VERSION,
     juryCaseId: staleJury ? "" : sanitizeString(rawRoundState?.juryCaseId, "").slice(0, 60),
-    juryDraft: sanitizeString(rawRoundState?.juryDraft, "").slice(0, 16000),
-    juryReport: staleJury ? null : readJuryReport(rawRoundState?.juryReport),
+    juryDraft: staleJury ? "" : sanitizeString(rawRoundState?.juryDraft, "").slice(0, 16000),
+    juryReport: staleJury ? null : readJuryReport(rawRoundState?.juryReport, { legacy }),
     buyA: sanitizeString(rawRoundState?.buyA, "").slice(0, 16),
     sellA: sanitizeString(rawRoundState?.sellA, "").slice(0, 16),
     buyB: sanitizeString(rawRoundState?.buyB, "").slice(0, 16),
@@ -2171,7 +2172,7 @@ function sanitizeSamsarRoundState(rawRoundState) {
   safeState.activePlayerTeamBId = sanitizeString(rawRoundState.activePlayerTeamBId, "");
   safeState.scoreTeamA = carScore(sanitizeNumber(rawRoundState.scoreTeamA, 0));
   safeState.scoreTeamB = carScore(sanitizeNumber(rawRoundState.scoreTeamB, 0));
-  if (staleJury && rawRoundState.juryReport) {
+  if (staleJury) {
     safeState.scoreEnteredA = safeState.scoreEnteredB = false;
     safeState.scoreTeamA = safeState.scoreTeamB = 0;
   }
@@ -5590,37 +5591,38 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
     const winnerLabel = winner === "refused" ? "Ambele oferte refuzate" :
       winner === "draw" ? "Egalitate" : state.teams[winner].name;
     if (roundState.payoutApplied) {
+      const legacy = roundState.juryRulesVersion !== SAMSAR_RULES_VERSION;
+      const scoreMax = legacy ? 10 : SAMSAR_MAX_POINTS;
       return `<section class="show-stage-stack car-judge">
-        <p class="kicker">Verdict · ${client.name}</p>
+        <p class="kicker">Verdict · ${legacy ? "Rundă anterioară" : escapeHtml(client.name)}</p>
         <p class="show-stage-result-headline">${escapeHtml(winnerLabel)}</p>
-        <p class="show-round-copy">${escapeHtml(state.teams.teamA.name)} · ${roundState.scoreTeamA}/10 &nbsp; | &nbsp; ${escapeHtml(state.teams.teamB.name)} · ${roundState.scoreTeamB}/10</p>
-        ${roundState.settlementWinner ? samsarOfferVerdicts(roundState, client) : ""}
+        <p class="show-round-copy">${escapeHtml(state.teams.teamA.name)} · ${roundState.scoreTeamA}/${scoreMax} &nbsp; | &nbsp; ${escapeHtml(state.teams.teamB.name)} · ${roundState.scoreTeamB}/${scoreMax}</p>
+        ${!legacy && roundState.settlementWinner ? samsarOfferVerdicts(roundState, client) : ""}
         ${samsarPayoutDetails(roundState, winner)}
         ${samsarJuryPanel(roundState,client)}
-        ${carBriefDetails(client)}
+        ${legacy ? "" : carBriefDetails(client)}
       </section>`;
     }
     return `
       <section class="show-stage-stack car-judge">
-        <p class="kicker">Ce mai contează pentru ${client.name}</p>
-        <h2>${client.extras.join(" · ")}</h2>
+        <p class="kicker">Surpriza lui ${escapeHtml(client.name)}</p>
+        <h2>${escapeHtml(client.extras[0])}</h2>
         ${carBriefDetails(client)}
         ${carLinks(roundState)}
-        <p class="show-round-copy">Preia mediile din JSON sau introdu-le manual. Oferta câștigătoare primește 1 $ virtual pentru fiecare 1 € de profit pozitiv.</p>
+        <p class="show-round-copy">Preia punctele din JSON sau introdu totalurile manual.</p>
         <div class="show-vs-input-grid">
           <article class="show-stage-mini-card">
-            <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} · Media din 10</p>
-            <input class="text-input show-stage-score-input" type="text" inputmode="decimal" value="${roundState.scoreEnteredA ? roundState.scoreTeamA : ""}" data-show-samsar-score-teama>
+            <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} · Puncte din ${SAMSAR_MAX_POINTS}</p>
+            <input class="text-input show-stage-score-input" type="text" inputmode="numeric" value="${roundState.scoreEnteredA ? roundState.scoreTeamA : ""}" data-show-samsar-score-teama>
             ${samsarPriceFields(roundState, "A")}
           </article>
           <article class="show-stage-mini-card">
-            <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} · Media din 10</p>
-            <input class="text-input show-stage-score-input" type="text" inputmode="decimal" value="${roundState.scoreEnteredB ? roundState.scoreTeamB : ""}" data-show-samsar-score-teamb>
+            <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} · Puncte din ${SAMSAR_MAX_POINTS}</p>
+            <input class="text-input show-stage-score-input" type="text" inputmode="numeric" value="${roundState.scoreEnteredB ? roundState.scoreTeamB : ""}" data-show-samsar-score-teamb>
             ${samsarPriceFields(roundState, "B")}
           </article>
         </div>
         ${samsarJuryPanel(roundState,client)}
-        <p class="show-round-copy">Confirmă rezultatul pentru a actualiza bugetele.</p>
       </section>
     `;
   }
@@ -5997,7 +5999,7 @@ function buildLiveRoundQuickActions(gameId, liveStep) {
     if (liveStep === "bet-screen") {
       actions.push({ tone: "primary-btn", action: "live-step-live-duel", label: "Căutați mașinile" });
     } else if (liveStep === "live-duel") {
-      actions.push({ tone: "primary-btn", action: "live-step-result-screen", label: "Dezvăluie surprizele" });
+      actions.push({ tone: "primary-btn", action: "live-step-result-screen", label: "Dezvăluie surpriza" });
     } else if (liveStep === "result-screen") {
       if (!roundSettled) {
         actions.push({ tone: "primary-btn", action: "samsar-apply", label: "Salvează rezultatul" });
@@ -7057,7 +7059,7 @@ function handleShowOverlayAction(action, trigger) {
     const invalidScore = [...document.querySelectorAll(".car-judge .show-stage-score-input")].find(field => !isSamsarScoreValid(field.value));
     if (invalidScore) {
       invalidScore.focus();
-      studioNotice("Introdu ambele medii între 0 și 10.");
+      studioNotice("Introdu pentru fiecare echipă un punctaj între 0 și 4.");
       return;
     }
     syncSamsarOverlayIntoHostInputs();
@@ -7768,7 +7770,7 @@ function renderSettingsRulesSnapshot() {
   elements.settingsFilmRuleLine.textContent =
     "Film sau joc: echipele alternează. Un răspuns corect aduce 1.000 $, iar curiozitatea ghicită pe nevăzute aduce 10.000 $.";
   elements.settingsSamsarRuleLine.textContent =
-    "Cel mai bun samsar: un reprezentant pe echipă, un client pe rundă. Câștigă media mai mare dintre ofertele acceptate. Premiul este profitul din vânzare.";
+    "Cel mai bun samsar: un reprezentant pe echipă, un client pe rundă. Dintre ofertele acceptate câștigă cea cu mai multe puncte. Premiul este profitul din vânzare.";
   elements.settingsShotFakeRuleLine.textContent =
     "Shot Fake: one shot team (no bet) vs one detector team (bet), discover success pays fixed bonus + detector bet x active opponents, no-discover gives only fixed bonus to shot team; side bets/manual adjust supported.";
   elements.settingsCurseRuleLine.textContent =
@@ -8935,7 +8937,7 @@ function renderSamsarControls() {
   elements.samsarBetTeamAInput.max = String(maxBetA);
   elements.samsarBetTeamBInput.max = String(maxBetB);
   elements.samsarRuleInfo.textContent =
-    "Câștigă media mai mare dintre ofertele acceptate. Premiul este diferența pozitivă dintre vânzare și cumpărare.";
+    "Dintre ofertele acceptate câștigă cea cu mai multe puncte. Premiul este diferența pozitivă dintre vânzare și cumpărare.";
   elements.samsarRoundResult.textContent = roundState.lastResult || "Rezultatul rundei va aparea aici.";
 
   if (elements.samsarRoundButtons) {
@@ -9053,6 +9055,10 @@ function applySamsarRoundResult() {
   const profitB = samsarProfit(roundState, "B");
   if (profitA === null || profitB === null) {
     studioNotice("Introdu prețul de cumpărare și de vânzare pentru ambele echipe.");
+    return false;
+  }
+  if (!roundState.scoreEnteredA || !roundState.scoreEnteredB) {
+    studioNotice("Introdu punctajul ambelor echipe.");
     return false;
   }
   roundState.scoreTeamA = carScore(sanitizeNumber(elements.samsarScoreTeamAInput.value, roundState.scoreTeamA));
