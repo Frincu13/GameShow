@@ -394,7 +394,7 @@ function samsarJuryPanel(round,client) {
     `${escapeHtml(state.teams[result].name)} +${formatMoney(Math.max(0, Math.round(samsarProfit(round, result.slice(-1)))))} profit`;
   return `
     ${round.payoutApplied ? "" : `<section class="car-jury">
-      <h3>Arbitraj cu ChatGPT</h3>
+      <h3>Arbitraj opțional cu ChatGPT</h3>
       <p>Completează ofertele, copiază cazul și lipește aici răspunsul JSON.</p>
       <button class="secondary-btn" data-copy-case>Copiază cazul pentru ChatGPT</button>
       <textarea hidden data-case-text aria-label="Caz pentru ChatGPT" rows="6" readonly></textarea>
@@ -406,7 +406,7 @@ function samsarJuryPanel(round,client) {
     ${report ? `<section class="car-jury" data-jury-preview tabindex="-1" aria-labelledby="jury-verdict-title">
       <h3 id="jury-verdict-title">${round.payoutApplied ? "Evaluarea ofertelor" : "Previzualizare verdict"}</h3>
       ${round.payoutApplied ? "" : samsarOfferVerdicts(round,client)}
-      ${round.payoutApplied ? "" : `<strong>${preview}</strong>`}
+      ${round.payoutApplied ? "" : `<strong>${preview}</strong><button class="secondary-btn" data-edit-samsar-score>Modifică manual</button>`}
       ${samsarJuryBreakdown(report, client, round.juryRulesVersion !== SAMSAR_RULES_VERSION)}
       <details class="car-jury-recap"><summary>Vezi rezumatul arbitrului</summary>
         <p>${escapeHtml(report.rezumat)}</p>
@@ -536,6 +536,7 @@ document.addEventListener("input",e=>{
 document.addEventListener("click",e=>{
   if (e.target.closest("[data-copy-case]")) copyCase();
   if (e.target.closest("[data-read-jury]")) importSamsarJury();
+  if (e.target.closest("[data-edit-samsar-score]")) document.getElementById("showSamsarManualA")?.focus();
 });
 function carScore(v) {
   return Math.min(10,Math.max(0,Math.round((Number(String(v).replace(",","."))||0)*100)/100));

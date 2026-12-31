@@ -5600,6 +5600,7 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
         ${!legacy && roundState.settlementWinner ? samsarOfferVerdicts(roundState, client) : ""}
         ${samsarPayoutDetails(roundState, winner)}
         ${samsarJuryPanel(roundState,client)}
+        ${!legacy && !roundState.juryReport ? `<p class="show-round-copy">Punctaj introdus manual.</p>` : ""}
         ${legacy ? "" : carBriefDetails(client)}
       </section>`;
     }
@@ -5609,19 +5610,22 @@ function buildLiveRoundFocusContent(gameId, liveStep) {
         <h2>${escapeHtml(client.extras[0])}</h2>
         ${carBriefDetails(client)}
         ${carLinks(roundState)}
-        <p class="show-round-copy">Preia punctele din JSON sau introdu totalurile manual.</p>
-        <div class="show-vs-input-grid">
-          <article class="show-stage-mini-card">
-            <p class="show-info-label">${escapeHtml(state.teams.teamA.name)} · Puncte din ${SAMSAR_MAX_POINTS}</p>
-            <input class="text-input show-stage-score-input" type="text" inputmode="numeric" value="${roundState.scoreEnteredA ? roundState.scoreTeamA : ""}" data-show-samsar-score-teama>
-            ${samsarPriceFields(roundState, "A")}
-          </article>
-          <article class="show-stage-mini-card">
-            <p class="show-info-label">${escapeHtml(state.teams.teamB.name)} · Puncte din ${SAMSAR_MAX_POINTS}</p>
-            <input class="text-input show-stage-score-input" type="text" inputmode="numeric" value="${roundState.scoreEnteredB ? roundState.scoreTeamB : ""}" data-show-samsar-score-teamb>
-            ${samsarPriceFields(roundState, "B")}
-          </article>
-        </div>
+        <section class="car-manual-score" aria-labelledby="samsar-manual-title">
+          <h3 id="samsar-manual-title">Punctaj manual</h3>
+          <p>Scrie punctele fiecărei echipe sau corectează-le pe cele importate. Poți salva direct, fără JSON.</p>
+          <div class="show-vs-input-grid">
+            <article class="show-stage-mini-card">
+              <label class="show-info-label" for="showSamsarManualA">${escapeHtml(state.teams.teamA.name)} · din ${SAMSAR_MAX_POINTS}</label>
+              <input id="showSamsarManualA" class="text-input show-stage-score-input" type="text" inputmode="numeric" placeholder="0–4" value="${roundState.scoreEnteredA ? roundState.scoreTeamA : ""}" data-show-samsar-score-teama>
+              ${samsarPriceFields(roundState, "A")}
+            </article>
+            <article class="show-stage-mini-card">
+              <label class="show-info-label" for="showSamsarManualB">${escapeHtml(state.teams.teamB.name)} · din ${SAMSAR_MAX_POINTS}</label>
+              <input id="showSamsarManualB" class="text-input show-stage-score-input" type="text" inputmode="numeric" placeholder="0–4" value="${roundState.scoreEnteredB ? roundState.scoreTeamB : ""}" data-show-samsar-score-teamb>
+              ${samsarPriceFields(roundState, "B")}
+            </article>
+          </div>
+        </section>
         ${samsarJuryPanel(roundState,client)}
       </section>
     `;
@@ -6005,6 +6009,9 @@ function buildLiveRoundQuickActions(gameId, liveStep) {
         actions.push({ tone: "primary-btn", action: "samsar-apply", label: "Salvează rezultatul" });
       }
       if (roundSettled) {
+        if (resultUndoStack.at(-1)?.label === `${getGameLabel(gameId)} · runda ${state.progress.currentRound}`) {
+          actions.push({ tone: "secondary-btn", action: "samsar-correct", label: "Corectează punctajul" });
+        }
         actions.push({
           tone: "primary-btn",
           action: flowComplete ? "finish-game-return" : "next-round",
@@ -7053,6 +7060,14 @@ function handleShowOverlayAction(action, trigger) {
   }
   if (action === "film-reset-used") {
     resetFilmUsedItems();
+    return;
+  }
+  if (action === "samsar-correct") {
+    const currentRound = `${getGameLabel("cel-mai-bun-samsar")} · runda ${state.progress.currentRound}`;
+    if (state.progress.currentGame === "cel-mai-bun-samsar" &&
+        getOrCreateSamsarRoundState().payoutApplied && resultUndoStack.at(-1)?.label === currentRound) {
+      undoLastAppliedResult();
+    }
     return;
   }
   if (action === "samsar-apply") {

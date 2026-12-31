@@ -144,6 +144,11 @@ const assert=require("node:assert/strict");
           await p.locator("[data-jury-preview]").waitFor();
         }
       } else {
+        if(i===1) {
+          await p.fill("[data-jury-json]","JSON incomplet");
+          await p.click("[data-read-jury]");
+          assert.match(await p.locator("[data-jury-feedback]").innerText(),/JSON valid/);
+        }
         await p.fill("[data-show-samsar-score-teama]","2");
         await p.fill("[data-show-samsar-score-teamb]",i%2?"2":"3");
         if(i===1) {
@@ -174,6 +179,18 @@ const assert=require("node:assert/strict");
         before[0] + (i===6 ? bonus : 0),
         before[1] + (i===6 ? 0 : bonus),
       ]);
+      if(i===0) {
+        p.once("dialog", dialog => dialog.accept());
+        await p.getByRole("button",{name:"Corectează punctajul"}).click();
+        assert.deepEqual(await p.evaluate(()=>[state.teams.teamA.money,state.teams.teamB.money]),before);
+        await p.getByRole("button",{name:"Modifică manual"}).click();
+        assert.equal(await p.evaluate(()=>document.activeElement.id),"showSamsarManualA");
+        await p.fill("#showSamsarManualB","0");
+        assert.equal(await p.locator("[data-jury-preview]").count(),0);
+        await next();
+        assert.equal(await p.innerText(".car-judge .show-stage-result-headline"),"Lupii");
+        assert.deepEqual(await p.evaluate(()=>[state.teams.teamA.money,state.teams.teamB.money]),[before[0]+2000,before[1]]);
+      }
       await next();
     }
     assert.deepEqual(errors,[]);

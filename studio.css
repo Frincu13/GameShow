@@ -1555,6 +1555,8 @@ details[open] > summary {
   .show-live-screen[data-game-stage="cel-mai-bun-samsar"] .show-live-bottom-actions {position:static}
 }
 
+.car-manual-score {display:grid;gap:8px;width:100%;text-align:left}
+.car-manual-score :is(h3,p){margin:0}
 .car-judge .show-stage-score-input {text-align:center}
 
 @media(min-width:1000px) and (max-height:900px) {
